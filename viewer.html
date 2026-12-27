@@ -176,12 +176,8 @@
   .ytProgRow{position:relative;width:auto;height:26px;display:flex;align-items:center;margin:0 9px;touch-action:none}
   .ytTrack{position:relative;width:100%;height:4px;border-radius:999px;background:rgba(15,23,42,.16);transition:height .14s ease;z-index:1}
   .ytProgRow.scrubbing .ytTrack{height:6px}
-  .ytSunWave{position:absolute;left:0;right:0;bottom:calc(50% + 1px);width:100%;height:15px;pointer-events:none;z-index:0;overflow:visible;transition:bottom .14s ease,height .14s ease}
-  .ytProgRow.scrubbing .ytSunWave{bottom:calc(50% + 2px);height:19px}
-  .ytSunWave path{transform-box:fill-box;transform-origin:center bottom;will-change:transform}
-  #ytSunPathBack{animation:ytWaveBreath 4.6s ease-in-out infinite}
-  #ytSunPathFront{animation:ytWaveBreath 4.6s ease-in-out -2.3s infinite}
-  @keyframes ytWaveBreath{0%,100%{transform:scaleY(.84)}50%{transform:scaleY(1.08)}}
+  .ytSunWave{position:absolute;left:0;right:0;bottom:calc(50% + 1px);width:100%;height:17px;pointer-events:none;z-index:0;overflow:visible;transition:bottom .14s ease,height .14s ease}
+  .ytProgRow.scrubbing .ytSunWave{bottom:calc(50% + 2px);height:21px}
   .ytFill{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:#ef4444;width:var(--yt-pct,0%)}
   #ytChgZones2{position:absolute;inset:0;pointer-events:none;z-index:2;border-radius:999px;overflow:hidden;clip-path:inset(0 calc(100% - var(--yt-pct,0%)) 0 0)}
   #ytChgZones2 i{position:absolute;top:0;bottom:0;background:#dc2626;box-sizing:border-box;border-left:1px solid #fff;border-right:1px solid #fff;opacity:1}
@@ -666,7 +662,7 @@
           <button type="button" data-mt="hybrid" style="flex:1;padding:5px 0;border:0;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;background:#f1f5f9;color:#334155">위성</button>
           <button type="button" data-mt="terrain" style="flex:1;padding:5px 0;border:0;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;background:#f1f5f9;color:#334155">지형</button>
         </div>
-        <div class="topMenuVer">Version 641</div>
+        <div class="topMenuVer">Version 642</div>
       </div>
     </div>
     <div id="gmapLightBg" aria-hidden="true" style="position:absolute;inset:0;z-index:0;background:#e8ebe4;pointer-events:none"></div>
@@ -3676,6 +3672,38 @@ function smoothWavePath_(pts) {
   const last = pts[pts.length - 1];
   return d + ` L ${last[0].toFixed(1)} ${last[1].toFixed(1)} L 1000 100 Z`;
 }
+let __sunWaveData = null; // { N, nights: [] }
+let __sunWaveRaf = 0;
+function renderSunWavePaths_(tSec) {
+  const wd = __sunWaveData;
+  const pBack = $('ytSunPathBack'), pFront = $('ytSunPathFront');
+  if (!wd || !pBack || !pFront) return;
+  const N = wd.N, nights = wd.nights;
+  const backPts = [], frontPts = [];
+  for (let i = 0; i <= N; i++) {
+    const u = i / N;
+    const x = u * 1000;
+    const nightT = nights[i];
+    const wB = 0.64 + 0.36 * Math.sin(u * 20 - tSec * 1.45);
+    const wF = 0.60 + 0.40 * Math.sin(u * 16 + tSec * 1.05 + 1.8);
+    backPts.push([x, 100 - nightT * 92 * wB]);
+    frontPts.push([x, 100 - nightT * 70 * wF]);
+  }
+  pBack.setAttribute('d', smoothWavePath_(backPts));
+  pFront.setAttribute('d', smoothWavePath_(frontPts));
+}
+function stopSunWaveAnim_() {
+  if (__sunWaveRaf) { cancelAnimationFrame(__sunWaveRaf); __sunWaveRaf = 0; }
+}
+function startSunWaveAnim_() {
+  if (__sunWaveRaf || !__sunWaveData) return;
+  const tick = (now) => {
+    if (!__sunWaveData) { __sunWaveRaf = 0; return; }
+    if (!document.hidden) renderSunWavePaths_(now * 0.001);
+    __sunWaveRaf = requestAnimationFrame(tick);
+  };
+  __sunWaveRaf = requestAnimationFrame(tick);
+}
 function paintYtSunTrack2D(segs) {
   const trk = document.querySelector('#ytProgRow2 .ytTrack');
   if (trk) trk.style.background = '';
@@ -3683,16 +3711,16 @@ function paintYtSunTrack2D(segs) {
   const gBack = $('ytSunGradBack'), gFront = $('ytSunGradFront');
   if (!pBack || !pFront || !gBack || !gFront) return;
   if (!segs || !segs.length) {
+    __sunWaveData = null; stopSunWaveAnim_();
     pBack.setAttribute('d', ''); pFront.setAttribute('d', '');
     return;
   }
   const N = 60;
-  const backPts = [], frontPts = [];
+  const nights = [];
   let sBack = '', sFront = '';
   let anyActive = false;
   for (let i = 0; i <= N; i++) {
     const u = i / N;
-    const x = u * 1000;
     let el = 30;
     let seg = segs[segs.length - 1];
     for (let j = 0; j < segs.length; j++) {
@@ -3719,22 +3747,21 @@ function paintYtSunTrack2D(segs) {
     }
     const nightT = el >= 6 ? 0 : Math.max(0, Math.min(1, (6 - el) / 12));
     if (nightT > 0.01) anyActive = true;
-    const hBack = nightT * 88 * (0.78 + 0.22 * Math.sin(u * 18 + 0.7));
-    const hFront = nightT * 66 * (0.72 + 0.28 * Math.sin(u * 15 + 2.5));
-    backPts.push([x, 100 - hBack]);
-    frontPts.push([x, 100 - hFront]);
+    nights.push(nightT);
     const pct = (u * 100).toFixed(1) + '%';
     sBack += `<stop offset="${pct}" stop-color="${sunWaveColor_(el, false)}"/>`;
     sFront += `<stop offset="${pct}" stop-color="${sunWaveColor_(el, true)}"/>`;
   }
   if (!anyActive) {
+    __sunWaveData = null; stopSunWaveAnim_();
     pBack.setAttribute('d', ''); pFront.setAttribute('d', '');
     return;
   }
   gBack.innerHTML = sBack;
   gFront.innerHTML = sFront;
-  pBack.setAttribute('d', smoothWavePath_(backPts));
-  pFront.setAttribute('d', smoothWavePath_(frontPts));
+  __sunWaveData = { N, nights };
+  renderSunWavePaths_(performance.now() * 0.001);
+  startSunWaveAnim_();
 }
 function solarElevationDeg(ms, lat, lng) {
   if (!isFinite(ms) || !isFinite(lat) || !isFinite(lng)) return 30;
