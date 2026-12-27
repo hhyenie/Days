@@ -174,8 +174,10 @@
     white-space:nowrap;text-shadow:0 1px 2px rgba(255,255,255,.95)}
   /* 유튜브 스타일 2줄 플레이어 */
   .ytProgRow{position:relative;width:auto;height:26px;display:flex;align-items:center;margin:0 9px;touch-action:none}
-  .ytTrack{position:relative;width:100%;height:4px;border-radius:999px;background:rgba(15,23,42,.16);transition:height .14s ease}
+  .ytTrack{position:relative;width:100%;height:4px;border-radius:999px;background:rgba(15,23,42,.16);transition:height .14s ease;z-index:1}
   .ytProgRow.scrubbing .ytTrack{height:6px}
+  .ytSunGlow{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);height:10px;border-radius:999px;filter:blur(4.5px);opacity:.82;pointer-events:none;z-index:0;transition:height .14s ease}
+  .ytProgRow.scrubbing .ytSunGlow{height:13px}
   .ytFill{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:#ef4444;width:var(--yt-pct,0%)}
   #ytChgZones2{position:absolute;inset:0;pointer-events:none;z-index:2;border-radius:999px;overflow:hidden;clip-path:inset(0 calc(100% - var(--yt-pct,0%)) 0 0)}
   #ytChgZones2 i{position:absolute;top:0;bottom:0;background:#dc2626;box-sizing:border-box;border-left:1px solid #fff;border-right:1px solid #fff;opacity:1}
@@ -660,7 +662,7 @@
           <button type="button" data-mt="hybrid" style="flex:1;padding:5px 0;border:0;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;background:#f1f5f9;color:#334155">위성</button>
           <button type="button" data-mt="terrain" style="flex:1;padding:5px 0;border:0;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;background:#f1f5f9;color:#334155">지형</button>
         </div>
-        <div class="topMenuVer">Version 635</div>
+        <div class="topMenuVer">Version 636</div>
       </div>
     </div>
     <div id="gmapLightBg" aria-hidden="true" style="position:absolute;inset:0;z-index:0;background:#e8ebe4;pointer-events:none"></div>
@@ -885,6 +887,7 @@
             <div class="pinCtl">
             <div class="ytProgRow" id="ytProgRow2">
               <div class="ytTip" id="ytTip2">00:00 · 0.0km</div>
+              <span class="ytSunGlow" id="ytSunGlow2" aria-hidden="true"></span>
               <div class="ytTrack">
                 <div class="ytFill" id="ytFill2"></div>
                 <span id="ytChgZones2" aria-hidden="true"></span>
@@ -3620,20 +3623,23 @@ function sunTrackColor_(el) {
     const r = Math.round(a[0] + (b[0] - a[0]) * k);
     const g = Math.round(a[1] + (b[1] - a[1]) * k);
     const bl = Math.round(a[2] + (b[2] - a[2]) * k);
-    return `rgb(${r},${g},${bl})`;
+    const al = (a[3] + (b[3] - a[3]) * k).toFixed(3);
+    return `rgba(${r},${g},${bl},${al})`;
   };
-  const DAY = [186, 230, 253];   // #bae6fd (낮)
-  const DUSK = [245, 158, 11];   // #f59e0b (노을·저녁)
-  const NIGHT = [49, 46, 129];   // #312e81 (밤)
-  if (el >= 6) return 'rgb(186,230,253)';
-  if (el <= -6) return 'rgb(49,46,129)';
+  const DAY = [245, 158, 11, 0];     // 낮: 완전 투명
+  const DUSK = [245, 158, 11, 0.85]; // 노을·저녁: 따뜻한 주황 (#f59e0b)
+  const NIGHT = [79, 70, 229, 0.82]; // 밤: 남보라·인디고 (#4f46e5)
+  if (el >= 6) return 'rgba(245,158,11,0)';
+  if (el <= -6) return 'rgba(79,70,229,0.82)';
   if (el >= 0) return mix(DUSK, DAY, el / 6);
   return mix(NIGHT, DUSK, (el + 6) / 6);
 }
 function paintYtSunTrack2D(segs) {
+  const glow = $('ytSunGlow2');
   const trk = document.querySelector('#ytProgRow2 .ytTrack');
-  if (!trk) return;
-  if (!segs || !segs.length) { trk.style.background = ''; return; }
+  if (trk) trk.style.background = '';
+  if (!glow) return;
+  if (!segs || !segs.length) { glow.style.background = 'transparent'; return; }
   const N = 48;
   const stops = [];
   for (let i = 0; i <= N; i++) {
@@ -3643,7 +3649,7 @@ function paintYtSunTrack2D(segs) {
       if (u <= segs[j].to || j === segs.length - 1) { seg = segs[j]; break; }
     }
     const tr = seg.trip;
-    if (!tr || !tr.points || !tr.points.length) { stops.push(`#cbd5e1 ${(u * 100).toFixed(1)}%`); continue; }
+    if (!tr || !tr.points || !tr.points.length) { stops.push(`rgba(255,255,255,0) ${(u * 100).toFixed(1)}%`); continue; }
     const loc = (u - seg.from) / Math.max(1e-9, seg.to - seg.from);
     const dr = Math.max(1e-6, seg.driveRatio || 1);
     const f = Math.max(0, Math.min(1, loc / dr));
@@ -3658,13 +3664,13 @@ function paintYtSunTrack2D(segs) {
     const pi = Math.min(tr.points.length - 1, Math.floor(f * tr.points.length));
     const pt = tr.points[pi];
     if (!isFinite(ms) || !pt || !isFinite(pt[0]) || !isFinite(pt[1])) {
-      stops.push(`#cbd5e1 ${(u * 100).toFixed(1)}%`);
+      stops.push(`rgba(255,255,255,0) ${(u * 100).toFixed(1)}%`);
       continue;
     }
     const el = solarElevationDeg(ms, pt[0], pt[1]);
     stops.push(`${sunTrackColor_(el)} ${(u * 100).toFixed(1)}%`);
   }
-  trk.style.background = `linear-gradient(to right, ${stops.join(', ')})`;
+  glow.style.background = `linear-gradient(to right, ${stops.join(', ')})`;
 }
 function solarElevationDeg(ms, lat, lng) {
   if (!isFinite(ms) || !isFinite(lat) || !isFinite(lng)) return 30;
