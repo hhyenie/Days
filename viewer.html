@@ -660,7 +660,7 @@
           <button type="button" data-mt="hybrid" style="flex:1;padding:5px 0;border:0;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;background:#f1f5f9;color:#334155">위성</button>
           <button type="button" data-mt="terrain" style="flex:1;padding:5px 0;border:0;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;background:#f1f5f9;color:#334155">지형</button>
         </div>
-        <div class="topMenuVer">Version 634</div>
+        <div class="topMenuVer">Version 635</div>
       </div>
     </div>
     <div id="gmapLightBg" aria-hidden="true" style="position:absolute;inset:0;z-index:0;background:#e8ebe4;pointer-events:none"></div>
@@ -2998,6 +2998,7 @@ function build2DTimeline() {
   });
   state.segs2 = segs;
   state.totalKm2 = kAcc;
+  try { paintYtSunTrack2D(segs); } catch { /* noop */ }
   const _chgBox = $('ytChgZones2');
   if (_chgBox) {
     let _chgHtml = '';
@@ -3612,6 +3613,58 @@ function draw2D(u) {
       updateDayNight2D(_nowMs, st.pt, false);
     }
   }
+}
+function sunTrackColor_(el) {
+  const mix = (a, b, t) => {
+    const k = Math.max(0, Math.min(1, t));
+    const r = Math.round(a[0] + (b[0] - a[0]) * k);
+    const g = Math.round(a[1] + (b[1] - a[1]) * k);
+    const bl = Math.round(a[2] + (b[2] - a[2]) * k);
+    return `rgb(${r},${g},${bl})`;
+  };
+  const DAY = [186, 230, 253];   // #bae6fd (낮)
+  const DUSK = [245, 158, 11];   // #f59e0b (노을·저녁)
+  const NIGHT = [49, 46, 129];   // #312e81 (밤)
+  if (el >= 6) return 'rgb(186,230,253)';
+  if (el <= -6) return 'rgb(49,46,129)';
+  if (el >= 0) return mix(DUSK, DAY, el / 6);
+  return mix(NIGHT, DUSK, (el + 6) / 6);
+}
+function paintYtSunTrack2D(segs) {
+  const trk = document.querySelector('#ytProgRow2 .ytTrack');
+  if (!trk) return;
+  if (!segs || !segs.length) { trk.style.background = ''; return; }
+  const N = 48;
+  const stops = [];
+  for (let i = 0; i <= N; i++) {
+    const u = i / N;
+    let seg = segs[segs.length - 1];
+    for (let j = 0; j < segs.length; j++) {
+      if (u <= segs[j].to || j === segs.length - 1) { seg = segs[j]; break; }
+    }
+    const tr = seg.trip;
+    if (!tr || !tr.points || !tr.points.length) { stops.push(`#cbd5e1 ${(u * 100).toFixed(1)}%`); continue; }
+    const loc = (u - seg.from) / Math.max(1e-9, seg.to - seg.from);
+    const dr = Math.max(1e-6, seg.driveRatio || 1);
+    const f = Math.max(0, Math.min(1, loc / dr));
+    const t0 = tripTsOf(tr.dt, tr.st);
+    let t1 = tripTsOf(tr.dt, tr.et);
+    if (isFinite(t0) && isFinite(t1) && t1 < t0) t1 += 86400000;
+    let ms = (isFinite(t0) && isFinite(t1)) ? t0 + (t1 - t0) * f : t0;
+    if (seg.dayChange && dr < 1 && loc > dr && isFinite(t1) && isFinite(seg.nextDayMs) && seg.nextDayMs > t1) {
+      const ovF = Math.max(0, Math.min(1, (loc - dr) / Math.max(1e-6, 1 - dr)));
+      ms = t1 + (seg.nextDayMs - t1) * ovF;
+    }
+    const pi = Math.min(tr.points.length - 1, Math.floor(f * tr.points.length));
+    const pt = tr.points[pi];
+    if (!isFinite(ms) || !pt || !isFinite(pt[0]) || !isFinite(pt[1])) {
+      stops.push(`#cbd5e1 ${(u * 100).toFixed(1)}%`);
+      continue;
+    }
+    const el = solarElevationDeg(ms, pt[0], pt[1]);
+    stops.push(`${sunTrackColor_(el)} ${(u * 100).toFixed(1)}%`);
+  }
+  trk.style.background = `linear-gradient(to right, ${stops.join(', ')})`;
 }
 function solarElevationDeg(ms, lat, lng) {
   if (!isFinite(ms) || !isFinite(lat) || !isFinite(lng)) return 30;
