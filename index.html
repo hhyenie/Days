@@ -661,7 +661,7 @@
           <button type="button" data-mt="hybrid" style="flex:1;padding:5px 0;border:0;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;background:#f1f5f9;color:#334155">위성</button>
           <button type="button" data-mt="terrain" style="flex:1;padding:5px 0;border:0;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;background:#f1f5f9;color:#334155">지형</button>
         </div>
-        <div class="topMenuVer">Version 621</div>
+        <div class="topMenuVer">Version 622</div>
       </div>
     </div>
     <div id="gmapLightBg" aria-hidden="true" style="position:absolute;inset:0;z-index:0;background:#e8ebe4;pointer-events:none"></div>
@@ -5850,7 +5850,8 @@ function updateMeta() {
       : (shortPlace(t.aa || t.a, 99) || '출발') + ' → ' + (shortPlace(t.ba || t.b, 99) || '도착');
     const baseTitle = rawTitle.replace(/^📅\s*/, '');
     $('tt2').textContent = baseTitle;
-    const kwhRatio = battKwhPerPct();
+    $('addrRow').textContent = [t.a, t.b].filter(Boolean).join(' → ');
+     const kwhRatio = battKwhPerPct();
     const e1 = energyKwhOf(t);
     const k1 = e1 != null ? e1 : (kwhRatio != null && t.sb != null && t.eb != null ? Math.max(0, Number(t.sb) - Number(t.eb)) * kwhRatio : null);
     const spanTime = (t.st && t.et) ? (t.st + ' ~ ' + t.et) : (t.st || t.et || '');
@@ -5927,7 +5928,8 @@ function updateMeta() {
       if (odoLast) break;
     }
     $('tt2').textContent = baseTitle;
-    const spanTime = (first.st && last.et) ? (first.st + ' ~ ' + last.et) : (first.st || last.et || '');
+    $('addrRow').textContent = [first.a, last.b].filter(Boolean).join(' → ');
+     const spanTime = (first.st && last.et) ? (first.st + ' ~ ' + last.et) : (first.st || last.et || '');
     const totalMin = sel.reduce((sum, tr) => sum + ((tr.d != null && isFinite(tr.d)) ? Number(tr.d) : 0), 0);
     $('tm2').textContent = [spanTime, totalMin > 0 ? ('총 ' + fmtDurHm(totalMin)) : '', fmtKm(state.totalKm2) + 'km', chgTxt, odoLast].filter(Boolean).join(' · ');
     $('rt2').textContent = ''; $('rt2').hidden = true;
