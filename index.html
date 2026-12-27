@@ -138,7 +138,7 @@
 <header>
   <div class="brand">
     <span>Days</span>
-    <span class="ver">v.024</span>
+    <span class="ver">v.025</span>
   </div>
   <div class="hBtns">
     <a class="iconBtn" id="backViewer" href="viewer.html">지도</a>
@@ -202,16 +202,32 @@
   const $ = (id) => document.getElementById(id);
   const CACHE_TTL_MS = 60 * 60 * 1000; // 캐시 1시간 지나면 백그라운드 재조회
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const CACHE_PREFIX = 'tepilot_cal_v3_';
-  const MON_CACHE_PREFIX = 'tepilot_mon_v3_';
-  const RNG_CACHE_PREFIX = 'tepilot_rng_v3_';
+  const CACHE_PREFIX = 'days_cal_v1_';
+  const MON_CACHE_PREFIX = 'days_mon_v1_';
+  const RNG_CACHE_PREFIX = 'days_rng_v1_';
   const FRESH_MS = 45 * 1000; // 오늘·이번 달도 이 안에서는 재조회 생략 (즉시 표시 유지)
   const qs = new URLSearchParams(location.search);
 
-  let api = qs.get('api') || localStorage.getItem('tepilot_api') || '';
-  let key = qs.get('k') || localStorage.getItem('tepilot_key') || '';
-  if (qs.get('api')) localStorage.setItem('tepilot_api', api);
-  if (qs.get('k')) localStorage.setItem('tepilot_key', key);
+  /* 구 저장 키(레거시) 1회 이전: 설정은 days_*로 복사(원래 키는 남겨 되돌리기 안전), 옛 캐시는 정리 */
+  try {
+    const LEGACY_COPY = { days_api: 'tepilot_api', days_key: 'tepilot_key' };
+    for (const nk in LEGACY_COPY) {
+      const ov = localStorage.getItem(LEGACY_COPY[nk]);
+      if (ov != null && localStorage.getItem(nk) == null) localStorage.setItem(nk, ov);
+    }
+    const LEGACY_CACHE = ['tepilot_cal_v3_', 'tepilot_mon_v3_', 'tepilot_rng_v3_'];
+    const rm = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && LEGACY_CACHE.some(p => k.startsWith(p))) rm.push(k);
+    }
+    rm.forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+  } catch (e) {}
+
+  let api = qs.get('api') || localStorage.getItem('days_api') || '';
+  let key = qs.get('k') || localStorage.getItem('days_key') || '';
+  if (qs.get('api')) localStorage.setItem('days_api', api);
+  if (qs.get('k')) localStorage.setItem('days_key', key);
 
   const kstToday = () => {
     const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
@@ -873,8 +889,8 @@
   $('saveCfg').addEventListener('click', () => {
     api = $('inApi').value.trim();
     key = $('inKey').value.trim();
-    if (api) localStorage.setItem('tepilot_api', api);
-    if (key) localStorage.setItem('tepilot_key', key);
+    if (api) localStorage.setItem('days_api', api);
+    if (key) localStorage.setItem('days_key', key);
     $('setupCard').hidden = true;
     selectRange(rangeStart, rangeEnd);
   });

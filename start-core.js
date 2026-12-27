@@ -1,4 +1,4 @@
-/* TePilot 운전 시작 — 공통 코어
+/* Days 운전 시작 — 공통 코어
    설정·텔레그램 전송·내비 열기·스와이프 장면 전환을 담당한다.
    애니메이션은 scenes/ 아래 장면 모듈이 맡는다. 새 애니를 추가하려면
    장면 모듈을 만들고 아래 SCENES 목록에 한 줄 등록하면 된다.
@@ -23,17 +23,34 @@ const SCENES = [
 ];
 
 const $ = (id) => document.getElementById(id);
-const LS_API = 'tepilot_api';
-const LS_K = 'tepilot_start_k';
-const LS_NAV = 'tepilot_start_nav';
-const LS_SEND_ON = 'tepilot_start_send_on';
-const LS_NAV_ON = 'tepilot_start_nav_on';
+const LS_API = 'days_api';
+const LS_K = 'days_start_k';
+const LS_NAV = 'days_start_nav';
+const LS_SEND_ON = 'days_start_send_on';
+const LS_NAV_ON = 'days_start_nav_on';
+
+/* 구 저장 키(레거시) 1회 이전: 설정은 days_*로 복사(원래 키는 남겨 되돌리기 안전) */
+(function migrateLegacyStorage() {
+  try {
+    const COPY = {
+      days_api: 'tepilot_api',
+      days_start_k: 'tepilot_start_k',
+      days_start_nav: 'tepilot_start_nav',
+      days_start_send_on: 'tepilot_start_send_on',
+      days_start_nav_on: 'tepilot_start_nav_on'
+    };
+    for (const nk in COPY) {
+      const ov = localStorage.getItem(COPY[nk]);
+      if (ov != null && localStorage.getItem(nk) == null) localStorage.setItem(nk, ov);
+    }
+  } catch (e) {}
+})();
 
 const NAV_APPS = {
   naver: {
     name: '네이버지도',
-    android: 'intent://map?appname=TePilot#Intent;scheme=nmap;package=com.nhn.android.nmap;end',
-    fallback: 'nmap://map?appname=TePilot'
+    android: 'intent://map?appname=Days#Intent;scheme=nmap;package=com.nhn.android.nmap;end',
+    fallback: 'nmap://map?appname=Days'
   },
   tmap: {
     name: '티맵',
@@ -358,7 +375,7 @@ function onSendFail(kind, big, small) {
 function doSend() {
   setStatus('', '텔레그램으로 보내는 중…', '');
   const url = new URL(api);
-  const cb = '__tepilot_start_' + Date.now() + '_' + Math.floor(Math.random() * 1e4);
+  const cb = '__days_start_' + Date.now() + '_' + Math.floor(Math.random() * 1e4);
   url.searchParams.set('action', 'start');
   url.searchParams.set('k', key);
   url.searchParams.set('callback', cb);
@@ -608,8 +625,8 @@ function checkForUpdate() {
       if (!Number.isFinite(remoteVer) || remoteVer <= localVer) return;
       const targetStr = String(remoteVer);
       try {
-        if (sessionStorage.getItem('tepilot_upd_tried') === targetStr) return;
-        sessionStorage.setItem('tepilot_upd_tried', targetStr);
+        if (sessionStorage.getItem('days_upd_tried') === targetStr) return;
+        sessionStorage.setItem('days_upd_tried', targetStr);
       } catch (e) {}
       if (state !== 'idle' && state !== 'switching') return;
       const toast = $('updToast');

@@ -642,8 +642,8 @@
         <button id="exTop" class="topMenuItem" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><span>영상 저장</span></button>
         <button id="copyLinkTop" class="topMenuItem" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span>링크 복사</span></button>
         <a id="startTop" class="topMenuItem" href="start.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m10 8.5 5 3.5-5 3.5z"/></svg><span>운전 시작</span></a>
-        <a class="topMenuItem" href="https://github.com/hhyenie/TePilot/blob/main/INSTALL.md" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span>설치 안내</span></a>
-        <a class="topMenuItem" href="https://github.com/hhyenie/TePilot/blob/main/MANUAL.md" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>사용설명서</span></a>
+        <a class="topMenuItem" href="https://github.com/hhyenie/Days/blob/main/INSTALL.md" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span>설치 안내</span></a>
+        <a class="topMenuItem" href="https://github.com/hhyenie/Days/blob/main/MANUAL.md" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>사용설명서</span></a>
         <div class="stepRow"><span class="stepLabel">주행 줌</span><button class="stepBtn" type="button" data-step="za2:-1" aria-label="주행 줌 감소">−</button><button class="stepVal" id="zv2" type="button" title="자동값으로 초기화">12.0</button><button class="stepBtn" type="button" data-step="za2:1" aria-label="주행 줌 증가">+</button><input id="za2" type="range" min="70" max="180" step="1" value="120" hidden></div>
         <div class="stepRow"><span class="stepLabel">경로 줌</span><button class="stepBtn" type="button" data-step="fa2:-1" aria-label="경로 줌 감소">−</button><button class="stepVal" id="fv2" type="button" title="자동값으로 초기화">기본</button><button class="stepBtn" type="button" data-step="fa2:1" aria-label="경로 줌 증가">+</button><input id="fa2" type="range" min="-15" max="15" step="1" value="0" hidden></div>
         <div class="stepRow"><span class="stepLabel">차 크기</span><button class="stepBtn" type="button" data-step="cs2:-5" aria-label="차 크기 감소">−</button><button class="stepVal" id="cv2" type="button" title="100%로 초기화">100%</button><button class="stepBtn" type="button" data-step="cs2:5" aria-label="차 크기 증가">+</button><input id="cs2" type="range" min="50" max="160" step="5" value="100" hidden></div>
@@ -660,7 +660,7 @@
           <button type="button" data-mt="hybrid" style="flex:1;padding:5px 0;border:0;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;background:#f1f5f9;color:#334155">위성</button>
           <button type="button" data-mt="terrain" style="flex:1;padding:5px 0;border:0;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;background:#f1f5f9;color:#334155">지형</button>
         </div>
-        <div class="topMenuVer">Version 633</div>
+        <div class="topMenuVer">Version 634</div>
       </div>
     </div>
     <div id="gmapLightBg" aria-hidden="true" style="position:absolute;inset:0;z-index:0;background:#e8ebe4;pointer-events:none"></div>
@@ -759,7 +759,7 @@
         if (mv && lv) { var m = mv.textContent.match(/\d+/); if (m) lv.textContent = 'v' + m[0]; }
       })();
       /* 초기 로딩 오버레이 안전장치: 메인 스크립트가 뜨지 못해도 15초 뒤에는 반드시 걷힌다 */
-      window.__tepilotBootGuard = setTimeout(function () {
+      window.__daysBootGuard = setTimeout(function () {
         var o = document.getElementById('loadOverlay');
         if (o) { o.classList.remove('on'); o.setAttribute('aria-hidden', 'true'); }
       }, 15000);
@@ -782,7 +782,7 @@
         <button id="apiSave" type="button">저장</button>
       </div>
       <div class="brow">
-        <a href="https://github.com/hhyenie/TePilot/blob/main/INSTALL.md" target="_blank" rel="noopener" style="color:#93c5fd;font-size:13px">설치 안내</a>
+        <a href="https://github.com/hhyenie/Days/blob/main/INSTALL.md" target="_blank" rel="noopener" style="color:#93c5fd;font-size:13px">설치 안내</a>
         <button id="bannerClose" class="ghost" type="button">닫기</button>
       </div>
     </div>
@@ -928,11 +928,37 @@
 <script>
 'use strict';
 /* ================================================================
-   TePilot 통합 뷰어 (평면모드 Google Maps 2D  ↔  입체모드 index.html?embed=1)
+   Days 통합 뷰어 (평면모드 Google Maps 2D  ↔  입체모드 index.html?embed=1)
    - 지도/경로 데이터: Apps Script /exec JSONP (?format=json&callback=…)
    - 공개 저장소: 실제 키/시트 주소/경로는 코드에 넣지 않습니다.
-     ?api=·?k= 는 런타임 URL 로만 받고, api 주소만 localStorage('tepilot_api')에 저장.
+     ?api=·?k= 는 런타임 URL 로만 받고, api 주소만 localStorage('days_api')에 저장.
    ================================================================ */
+/* 구 저장 키(레거시) 1회 이전: 설정은 days_*로 복사(원래 키는 남겨 되돌리기 안전), 옛 캐시는 정리 */
+(function migrateLegacyStorage() {
+  try {
+    const COPY = {
+      days_api: 'tepilot_api',
+      days_key: 'tepilot_key',
+      days_gmap_key: 'tepilot_gmap_key',
+      days_daynight: 'tepilot_daynight',
+      days_badge_mode: 'tepilot_badge_mode',
+      days_map_type: 'tepilot_map_type',
+      days_preload: 'tepilot_preload',
+      days_last_ver: 'tepilot_last_ver'
+    };
+    for (const nk in COPY) {
+      const ov = localStorage.getItem(COPY[nk]);
+      if (ov != null && localStorage.getItem(nk) == null) localStorage.setItem(nk, ov);
+    }
+    const DROP = ['tepilot_v1_', 'tepilot_v2_'];
+    const rm = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && DROP.some(p => k.startsWith(p))) rm.push(k);
+    }
+    rm.forEach(k => { try { localStorage.removeItem(k); } catch {} });
+  } catch {}
+})();
 const $ = id => document.getElementById(id);
 const DUR_CYCLE = [10, 20, 30, 60, 120, 5];
 const DUR3D = [5, 10, 20, 30, 60, 120];
@@ -1668,7 +1694,7 @@ function loadJsonp(api, params, timeoutMs = 12000) {
     if (url.protocol !== 'https:' || url.hostname !== 'script.google.com') {
       reject(new Error('Apps Script 주소(https://script.google.com/…)만 사용할 수 있습니다')); return;
     }
-    const cb = '__tepilot_cb_' + (++jsonpSeq) + '_' + Date.now();
+    const cb = '__days_cb_' + (++jsonpSeq) + '_' + Date.now();
     url.searchParams.set('format', 'json');
     url.searchParams.set('src', 'days');
     url.searchParams.set('callback', cb);
@@ -1719,7 +1745,7 @@ function showBanner(msg, kind, apiVal) {
 function hideBanner() { $('banner').hidden = true; }
 
 /* ================= 데이터 로드 ================= */
-const TP_CACHE_PREFIX = 'tepilot_v2_';
+const TP_CACHE_PREFIX = 'days_v1_';
 const TP_CACHE_MAX = 12;
 function tpCacheKey(params) {
   return TP_CACHE_PREFIX + [
@@ -1747,7 +1773,6 @@ function tpCachePrune() {
     for (let i = localStorage.length - 1; i >= 0; i--) {
       const k = localStorage.key(i);
       if (!k) continue;
-      if (k.startsWith('tepilot_v1_')) { localStorage.removeItem(k); continue; }
       if (!k.startsWith(TP_CACHE_PREFIX)) continue;
       let ts = 0;
       try { ts = Number(JSON.parse(localStorage.getItem(k) || '{}').ts) || 0; } catch {}
@@ -1791,13 +1816,13 @@ function tpListSig(list) {
 async function loadData() {
   const q = new URLSearchParams(location.search);
   const apiParam = (q.get('api') || '').trim();
-  if (apiParam) { try { localStorage.setItem('tepilot_api', apiParam); } catch { /* noop */ } }
+  if (apiParam) { try { localStorage.setItem('days_api', apiParam); } catch { /* noop */ } }
   let api = apiParam;
-  if (!api) { try { api = (localStorage.getItem('tepilot_api') || '').trim(); } catch { /* noop */ } }
+  if (!api) { try { api = (localStorage.getItem('days_api') || '').trim(); } catch { /* noop */ } }
   state.api = api;
   state.k = (q.get('k') || '').trim();
-  if (state.k) { try { localStorage.setItem('tepilot_key', state.k); } catch { /* noop */ } }
-  else { try { state.k = (localStorage.getItem('tepilot_key') || '').trim(); } catch { /* noop */ } }
+  if (state.k) { try { localStorage.setItem('days_key', state.k); } catch { /* noop */ } }
+  else { try { state.k = (localStorage.getItem('days_key') || '').trim(); } catch { /* noop */ } }
   const rawDay = String(q.get('day') || '').trim();
   const isLatest = rawDay.toLowerCase() === 'latest' || q.get('latest') === '1';
   const calTopEl = $('datePill');
@@ -1957,13 +1982,13 @@ function applyData(trips, title) {
    - 마커는 HTML 오버레이(OverlayView)로 올려 기존 CSS(.poi-pill·.chargeMark·.startDotMark·.endDotMark·.car-ic2…)와
      디자인·z-index 순서(Leaflet y+zIndexOffset 방식)를 그대로 유지합니다.
    - 2D MP4 저장(ex2MakeMap)은 약관·CORS 때문에 지금처럼 OSM 타일(Leaflet)을 그대로 씁니다.
-   - API 키는 ?gkey= 로 받아 기기 localStorage('tepilot_gmap_key')에만 저장합니다(저장소에 넣지 않음). */
+   - API 키는 ?gkey= 로 받아 기기 localStorage('days_gmap_key')에만 저장합니다(저장소에 넣지 않음). */
 const GMAP_TILE = 256;
 function gmKeyResolve() {
   let k = '';
   try { k = (new URLSearchParams(location.search).get('gkey') || '').trim(); } catch { /* noop */ }
-  if (k) { try { localStorage.setItem('tepilot_gmap_key', k); } catch { /* noop */ } return k; }
-  try { k = (localStorage.getItem('tepilot_gmap_key') || '').trim(); } catch { /* noop */ }
+  if (k) { try { localStorage.setItem('days_gmap_key', k); } catch { /* noop */ } return k; }
+  try { k = (localStorage.getItem('days_gmap_key') || '').trim(); } catch { /* noop */ }
   return k;
 }
 let GMAP_KEY = gmKeyResolve();
@@ -1990,13 +2015,13 @@ function ensureGoogleMaps() {
       clearTimeout(timer);
       if (ok) resolve(); else reject(err || new Error('load'));
     };
-    window.__tepilotGMapReady = () => finish(true);
+    window.__daysGMapReady = () => finish(true);
     window.gm_authFailure = () => {
       showGmapSetup('Google Maps 인증 오류', 'API 키·결제 설정·웹사이트 제한(https://hhyenie.github.io/*)을 확인해 주세요. 키를 다시 입력할 수 있어요.');
     };
     const sc = document.createElement('script');
     sc.src = 'https://maps.googleapis.com/maps/api/js?key=' + encodeURIComponent(GMAP_KEY) +
-             '&v=weekly&language=ko&region=KR&callback=__tepilotGMapReady';
+             '&v=weekly&language=ko&region=KR&callback=__daysGMapReady';
     sc.async = true;
     sc.onerror = () => finish(false, new Error('load'));
     timer = setTimeout(() => finish(false, new Error('timeout')), 15000);
@@ -2489,7 +2514,7 @@ function createGmap2D() {
   const el = $('leafletMap');
   const bgEl = $('gmapLightBg');
   let dnOn = true;
-  try { if (localStorage.getItem('tepilot_daynight') === '0') dnOn = false; } catch {}
+  try { if (localStorage.getItem('days_daynight') === '0') dnOn = false; } catch {}
   state.dayNight = dnOn;
   if ($('mapArea')) $('mapArea').style.background = '#181c24';
   if (el) {
@@ -2686,7 +2711,7 @@ function sheetOccH() {
   }
   return Math.max(0, Math.min(window.innerHeight * 0.72, window.innerHeight - top));
 }
-window.__tepilotSheetOccH = sheetOccH;
+window.__daysSheetOccH = sheetOccH;
 function centerForSheet2D(pt, z) {
   if (!state.map || !pt) return pt;
   const occ = sheetOccH();
@@ -3797,7 +3822,7 @@ function renderYtChapters2() {
         const ytR = $('ytProgRow2');
         if (ytR) ytR.style.setProperty('--yt-pct', (seg.from * 100).toFixed(2) + '%');
         $('rg2').value = String(Math.round(seg.from * 1000));
-        postTo3D({ type: 'tepilot:scrub', ratio: seg.from });
+        postTo3D({ type: 'days:scrub', ratio: seg.from });
         return;
       }
       const wasPlaying = state.playing;
@@ -4578,7 +4603,7 @@ function currentBattPct2D(pos) {
 const BADGE_MODES = ['clock', 'km', 'batt'];
 let badgeMode = (() => {
   try {
-    const v = localStorage.getItem('tepilot_badge_mode');
+    const v = localStorage.getItem('days_badge_mode');
     return BADGE_MODES.includes(v) ? v : 'km';
   } catch (e) { return 'km'; }
 })();
@@ -4816,7 +4841,7 @@ function formatCarBadge2D(pos) {
 function cycleBadgeMode() {
   const idx = BADGE_MODES.indexOf(badgeMode);
   badgeMode = BADGE_MODES[(idx + 1) % BADGE_MODES.length];
-  try { localStorage.setItem('tepilot_badge_mode', badgeMode); } catch (e) {}
+  try { localStorage.setItem('days_badge_mode', badgeMode); } catch (e) {}
   if (state.car && state.car.setTooltipContent) {
     state.car.setTooltipContent(formatCarBadge2D());
   }
@@ -5936,7 +5961,7 @@ function updateMeta() {
 
 /* ================= 입체모드 (index.html 엔진 통합, iframe 없음) ================= */
 function postTo3D(msg) {
-  try { if (window.__tepilot3D) window.__tepilot3D.send(msg); } catch { /* noop */ }
+  try { if (window.__days3D) window.__days3D.send(msg); } catch { /* noop */ }
 }
 function ensureFrame() {
   // 통합 엔진은 페이지 로드 때 함께 초기화됩니다. 지도 준비 전에는 로딩 표시만 유지합니다.
@@ -5953,14 +5978,14 @@ function sendTripsTo3D(force) {
     t.displayKm].join('/')).join(',') + '|' +
     (state.selectedIds ? state.selectedIds.join(',') : 'all');
   if (!force && state.lastSent3DSig === sig) {
-    postTo3D({ type: 'tepilot:setOpts', tilt: $('tilt3').checked, terrain: $('terr3').checked, carSize: state.carSize });
+    postTo3D({ type: 'days:setOpts', tilt: $('tilt3').checked, terrain: $('terr3').checked, carSize: state.carSize });
     return;
   }
   state.lastSent3DSig = sig;
   state.send3DTs = performance.now();
   const sel = state.trips.length > 1 ? selectedTrips() : state.trips;
   postTo3D({
-    type: 'tepilot:loadTrips',
+    type: 'days:loadTrips',
     trips: state.trips.map(t => ({
       id: t.id, dateKey: t.dt, time: t.st,
       from: t.aa || t.a, to: t.ba || t.b,
@@ -5970,7 +5995,7 @@ function sendTripsTo3D(force) {
     duration: state.dur3 || undefined
   });
   // 패널 토글 상태를 함께 맞춥니다.
-  postTo3D({ type: 'tepilot:setOpts', tilt: $('tilt3').checked, terrain: $('terr3').checked, carSize: state.carSize });
+  postTo3D({ type: 'days:setOpts', tilt: $('tilt3').checked, terrain: $('terr3').checked, carSize: state.carSize });
 }
 function update3DPanel(st) {
   state.threeState = st;
@@ -6075,7 +6100,7 @@ function sendScrub3() {
   scrub3Timer = setTimeout(() => {
     const ratio = Number($('rg3').value) / 1000;
     state.pendingScrub3 = { ratio, until: performance.now() + 3000 };
-    postTo3D({ type: 'tepilot:scrub', ratio });
+    postTo3D({ type: 'days:scrub', ratio });
   }, 40);
 }
 let zoom3Raf = 0;
@@ -6088,7 +6113,7 @@ function sendZoom3() {
     state.pendingZoom3 = { za, fa, until: performance.now() + 3000 };
     $('zv3').textContent = state.baseZoom3 != null ? (state.baseZoom3 + za).toFixed(1) : fmtAdj(za);
     $('fv3').textContent = state.baseFit3 != null ? (state.baseFit3 + fa).toFixed(1) : fmtAdj(fa);
-    postTo3D({ type: 'tepilot:setZoom', zoomAdj: za, fitAdj: fa });
+    postTo3D({ type: 'days:setZoom', zoomAdj: za, fitAdj: fa });
   });
 }
 
@@ -6112,7 +6137,7 @@ function hideLoadOverlay(fast) {
   clearTimeout(state.loadOverlayHideT);
   clearTimeout(state.loadOverlayShowT);
   clearTimeout(state.loadOverlayTimer);
-  try { clearTimeout(window.__tepilotBootGuard); } catch { /* noop */ }
+  try { clearTimeout(window.__daysBootGuard); } catch { /* noop */ }
   el.classList.toggle('fast', !!fast);
   el.classList.remove('on');
   el.setAttribute('aria-hidden', 'true');
@@ -6123,7 +6148,7 @@ function hideInitialOverlayWhen2DReady() {
   const hide = () => {
     if (done) return;
     done = true;
-    if (state.mode === '3d') return;   // 입체모드로 전환됐으면 tepilot:ready(또는 15초 타이머)가 걷습니다
+    if (state.mode === '3d') return;   // 입체모드로 전환됐으면 days:ready(또는 15초 타이머)가 걷습니다
     hideLoadOverlay(false);
   };
   const afterPaint = () => requestAnimationFrame(() => requestAnimationFrame(hide));
@@ -6169,7 +6194,7 @@ function applyCarSize(v, opts = {}) {
   const changed = n !== state.carSize;
   state.carSize = n;
   updateCarSizeDOM();
-  if (changed && !opts.from3D) postTo3D({ type: 'tepilot:setOpts', carSize: n });
+  if (changed && !opts.from3D) postTo3D({ type: 'days:setOpts', carSize: n });
 }
 function setMode(mode, opts = {}) {
   mode = mode === '3d' ? '3d' : '2d';
@@ -6210,20 +6235,20 @@ function setMode(mode, opts = {}) {
     ensureFrame();
     if (state.frameReady) {
       sendTripsTo3D();
-      postTo3D({ type: 'tepilot:resize' });
-      postTo3D({ type: 'tepilot:setIntroMode', on: true });
+      postTo3D({ type: 'days:resize' });
+      postTo3D({ type: 'days:setIntroMode', on: true });
       // 공통 타임바 위치를 입체에도 그대로 이어받습니다.
       state.pendingScrub3 = { ratio: state.p, until: performance.now() + 3000 };
       $('rg2').value = String(Math.round(state.p * 1000));
       if ($('ytTime2')) $('ytTime2').textContent = fmtYtSec(state.p * state.dur) + ' / ' + fmtYtSec(state.dur);
-      postTo3D({ type: 'tepilot:scrub', ratio: state.p });
+      postTo3D({ type: 'days:scrub', ratio: state.p });
     }
   } else {
     // 평면모드 전환: 딱딱한 컷 대신 짧은 페이드 전환
     showLoadOverlay('2D 지도 전환 중…', true);
     state.loadOverlayShowT = setTimeout(() => hideLoadOverlay(true), 260);
-    if (state.threeState && state.threeState.playing) postTo3D({ type: 'tepilot:playPause' });
-    postTo3D({ type: 'tepilot:setIntroMode', on: false });
+    if (state.threeState && state.threeState.playing) postTo3D({ type: 'days:playPause' });
+    postTo3D({ type: 'days:setIntroMode', on: false });
     const tl3 = $('threeLayer'), lm2 = $('leafletMap');
     lm2.style.visibility = '';
     if ($('sp2')) $('sp2').textContent = fmtDurBtn(state.dur);
@@ -6311,7 +6336,7 @@ function initPinch3D() {
         const dt = Math.max(1, now - lastMoveT);
         vel = { x: dx * k / dt * 16, y: dy * k / dt * 16 };
         lastMoveT = now;
-        postTo3D({ type: 'tepilot:setZoom', panX: state.pan3.x, panY: state.pan3.y });
+        postTo3D({ type: 'days:setZoom', panX: state.pan3.x, panY: state.pan3.y });
       }
       return;
     }
@@ -6319,14 +6344,14 @@ function initPinch3D() {
     const delta = Math.log2(dist() / startDist);
     state.zoomAdj3 = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, startZa + delta));
     syncZoomSliders();
-    postTo3D({ type: 'tepilot:setZoom', zoomAdj: state.zoomAdj3 });
+    postTo3D({ type: 'days:setZoom', zoomAdj: state.zoomAdj3 });
   });
   el.addEventListener('wheel', e => {
     e.preventDefault();
     const d = e.deltaY < 0 ? 0.25 : -0.25;
     state.zoomAdj3 = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, (state.zoomAdj3 ?? 0) + d));
     syncZoomSliders();
-    postTo3D({ type: 'tepilot:setZoom', zoomAdj: state.zoomAdj3 });
+    postTo3D({ type: 'days:setZoom', zoomAdj: state.zoomAdj3 });
   }, { passive: false });
   const end = e => {
     const wasSingle = pts.size === 1;
@@ -6348,7 +6373,7 @@ function initPinch3D() {
           const ease = 1 - (1 - f) ** 3;
           state.zoomAdj3 = from + (to - from) * ease;
           syncZoomSliders();
-          postTo3D({ type: 'tepilot:setZoom', zoomAdj: state.zoomAdj3 });
+          postTo3D({ type: 'days:setZoom', zoomAdj: state.zoomAdj3 });
           if (f < 1) requestAnimationFrame(anim);
         };
         requestAnimationFrame(anim);
@@ -6362,7 +6387,7 @@ function initPinch3D() {
         if (Math.hypot(vel.x, vel.y) < 0.5) return;
         state.pan3 = state.pan3 || { x: 0, y: 0 };
         state.pan3.x += vel.x; state.pan3.y += vel.y;
-        postTo3D({ type: 'tepilot:setZoom', panX: state.pan3.x, panY: state.pan3.y });
+        postTo3D({ type: 'days:setZoom', panX: state.pan3.x, panY: state.pan3.y });
         inertiaRaf = requestAnimationFrame(step);
       };
       inertiaRaf = requestAnimationFrame(step);
@@ -6425,9 +6450,9 @@ function bindUI() {
       const playing3 = !!(state.threeState && state.threeState.playing);
       if (!playing3 && state.preloadOn) {
         showExportOverlay('지도 타일 미리 불러오는 중…', 0, false);
-        postTo3D({ type: 'tepilot:preloadAndPlay' });
+        postTo3D({ type: 'days:preloadAndPlay' });
       } else {
-        postTo3D({ type: 'tepilot:playPause' });
+        postTo3D({ type: 'days:playPause' });
       }
       return;
     }
@@ -6459,7 +6484,7 @@ function bindUI() {
       const ytR = $('ytProgRow2');
       if (ytR) ytR.style.setProperty('--yt-pct', (targetU * 100).toFixed(2) + '%');
       $('rg2').value = String(Math.round(targetU * 1000));
-      postTo3D({ type: 'tepilot:scrub', ratio: targetU });
+      postTo3D({ type: 'days:scrub', ratio: targetU });
       return;
     }
     state.returning = false;
@@ -6512,7 +6537,7 @@ function bindUI() {
         $('ytTip2').textContent = formatDriveBadge2D(stPos);
       }
       state.pendingScrub3 = { ratio, until: performance.now() + 800 };
-      postTo3D({ type: 'tepilot:scrub', ratio });
+      postTo3D({ type: 'days:scrub', ratio });
       return;
     }
     pause2D();
@@ -6533,7 +6558,7 @@ function bindUI() {
     $('sp2').textContent = fmtDurBtn(state.dur);
     if ($('ytTime2')) $('ytTime2').textContent = fmtYtSec(state.p * state.dur) + ' / ' + fmtYtSec(state.dur);
     if (state.mode === '3d') {
-      postTo3D({ type: 'tepilot:setDuration', sec: state.dur });
+      postTo3D({ type: 'days:setDuration', sec: state.dur });
     }
   });
   const dayToggleBtn = $('dayToggle');
@@ -6543,7 +6568,7 @@ function bindUI() {
       const target = dayToggleBtn.dataset.targetUrl;
       if (!target) return;
       if (dayToggleBtn.dataset.toggleKind === 'toDay') {
-        try { sessionStorage.setItem('tepilot_single_url', location.href); } catch {}
+        try { sessionStorage.setItem('days_single_url', location.href); } catch {}
       }
       location.href = target;
     });
@@ -6555,12 +6580,12 @@ function bindUI() {
         // 이동해 둔 상태에서는 먼저 차를 중앙으로 복귀
         state.track3 = true;
         state.pan3 = { x: 0, y: 0 }; state.pinchAdj3 = 0;
-        postTo3D({ type: 'tepilot:setZoom', panX: 0, panY: 0, pinchAdj: 0 });
+        postTo3D({ type: 'days:setZoom', panX: 0, panY: 0, pinchAdj: 0 });
       } else {
         state.track3 = state.track3 === false ? true : false;
       }
       updateTrackBtn();
-      postTo3D({ type: 'tepilot:setOpts', track: state.track3 });
+      postTo3D({ type: 'days:setOpts', track: state.track3 });
       return;
     }
     state.track = !state.track;
@@ -6572,8 +6597,8 @@ function bindUI() {
   });
 
   // 3D 컨트롤
-  $('pb3').addEventListener('click', () => postTo3D({ type: 'tepilot:playPause' }));
-  $('rs3').addEventListener('click', () => postTo3D({ type: 'tepilot:restart' }));
+  $('pb3').addEventListener('click', () => postTo3D({ type: 'days:playPause' }));
+  $('rs3').addEventListener('click', () => postTo3D({ type: 'days:restart' }));
   const rg3 = $('rg3');
   rg3.addEventListener('pointerdown', () => { state.dragging3d.rg = true; });
   ['pointerup', 'pointercancel', 'change'].forEach(ev => rg3.addEventListener(ev, () => { state.dragging3d.rg = false; }));
@@ -6582,7 +6607,7 @@ function bindUI() {
     b.addEventListener('click', () => {
       state.dur3 = Number(b.dataset.dur);
       document.querySelectorAll('#dur3 button').forEach(x => x.classList.toggle('on', x === b));
-      postTo3D({ type: 'tepilot:setDuration', sec: state.dur3 });
+      postTo3D({ type: 'days:setDuration', sec: state.dur3 });
     });
   });
   const za3 = $('za3'), fa3 = $('fa3');
@@ -6592,8 +6617,8 @@ function bindUI() {
       el.addEventListener(ev, () => { state.dragging3d[el === za3 ? 'za' : 'fa'] = false; }));
     el.addEventListener('input', sendZoom3);
   });
-  $('tilt3').addEventListener('change', () => postTo3D({ type: 'tepilot:setOpts', tilt: $('tilt3').checked }));
-  $('terr3').addEventListener('change', () => postTo3D({ type: 'tepilot:setOpts', terrain: $('terr3').checked }));
+  $('tilt3').addEventListener('change', () => postTo3D({ type: 'days:setOpts', tilt: $('tilt3').checked }));
+  $('terr3').addEventListener('change', () => postTo3D({ type: 'days:setOpts', terrain: $('terr3').checked }));
   const za2 = $('za2'), fa2 = $('fa2');
   za2.addEventListener('input', () => {
     const absZ = Math.max(7, Math.min(18, Number(za2.value) / 10));
@@ -6601,7 +6626,7 @@ function bindUI() {
     if (state.mode === '3d') {
       if (state.baseZoom3 != null) {
         state.zoomAdj3 = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, absZ - state.baseZoom3));
-        postTo3D({ type: 'tepilot:setZoom', zoomAdj: state.zoomAdj3, fitAdj: state.fitAdj3 ?? 0 });
+        postTo3D({ type: 'days:setZoom', zoomAdj: state.zoomAdj3, fitAdj: state.fitAdj3 ?? 0 });
       }
       return;
     }
@@ -6618,7 +6643,7 @@ function bindUI() {
     if (state.mode === '3d') {
       state.fitAdj3 = adj;
       $('fv2').textContent = state.baseFit3 != null ? (state.baseFit3 + adj).toFixed(1) : fmtAdj(adj);
-      postTo3D({ type: 'tepilot:setZoom', zoomAdj: state.zoomAdj3 ?? 0, fitAdj: adj });
+      postTo3D({ type: 'days:setZoom', zoomAdj: state.zoomAdj3 ?? 0, fitAdj: adj });
       return;
     }
     state.fitAdj = adj;
@@ -6706,7 +6731,7 @@ function bindUI() {
     btn.classList.toggle('setOn', open);
     btn.setAttribute('aria-expanded', open ? 'true' : 'false');
     if (state.mode === '2d' && state.map) setTimeout(() => { try { gmResize2D(); } catch { /* noop */ } }, 40);
-    if (state.mode === '3d') postTo3D({ type: 'tepilot:resize' });
+    if (state.mode === '3d') postTo3D({ type: 'days:resize' });
   };
   const d2 = $('details2'), panelEl = $('panel'), clipEl = $('panelBody'), upperEl = $('sheetUpper'), footerEl = $('sheetFooter'), tr2El = $('tr2');
   // 4단계 바텀시트
@@ -7125,7 +7150,7 @@ function bindUI() {
   }
   if ($('ldCancelBtn')) $('ldCancelBtn').addEventListener('click', () => {
     if (ex2.busy) ex2.cancel = true;
-    else if (state.exporting) postTo3D({ type: 'tepilot:cancelExport' });
+    else if (state.exporting) postTo3D({ type: 'days:cancelExport' });
   });
   const startExportNow = (which) => {
     if ($('ldConfirmBtns')) $('ldConfirmBtns').hidden = true;
@@ -7137,9 +7162,9 @@ function bindUI() {
     if (state.exporting) return;
     // 2D 모드에서도 3D 영상을 바로 저장할 수 있게 최신 주행을 엔진에 전달
     sendTripsTo3D(true);
-    postTo3D({ type: 'tepilot:setDuration', sec: state.dur });
+    postTo3D({ type: 'days:setDuration', sec: state.dur });
     showExportOverlay('영상 저장 준비 중…', 0, true);
-    postTo3D({ type: 'tepilot:exportMp4' });
+    postTo3D({ type: 'days:exportMp4' });
   };
   if ($('ldNoBtn')) $('ldNoBtn').addEventListener('click', () => hideExportOverlay(0));
   if ($('ld2dBtn')) $('ld2dBtn').addEventListener('click', () => startExportNow('2d'));
@@ -7158,7 +7183,7 @@ function bindUI() {
   if ($('mapTypeRow')) {
     const allowedMt = new Set(['roadmap', 'hybrid', 'terrain']);
     let savedMt = 'roadmap';
-    try { const v = localStorage.getItem('tepilot_map_type'); if (v && allowedMt.has(v)) savedMt = v; } catch {}
+    try { const v = localStorage.getItem('days_map_type'); if (v && allowedMt.has(v)) savedMt = v; } catch {}
     state.mapType = savedMt;
     const syncMtBtns = () => {
       $('mapTypeRow').querySelectorAll('button[data-mt]').forEach(btn => {
@@ -7174,7 +7199,7 @@ function bindUI() {
         const mt = btn.getAttribute('data-mt');
         if (!allowedMt.has(mt)) return;
         state.mapType = mt;
-        try { localStorage.setItem('tepilot_map_type', mt); } catch {}
+        try { localStorage.setItem('days_map_type', mt); } catch {}
         syncMtBtns();
         if (state.map && typeof state.map.setMapTypeId === 'function') {
           try { state.map.setMapTypeId(mt); } catch {}
@@ -7187,24 +7212,24 @@ function bindUI() {
   }
   if ($('preloadChk')) {
     let savedPl = false;
-    try { savedPl = localStorage.getItem('tepilot_preload') === '1'; } catch {}
+    try { savedPl = localStorage.getItem('days_preload') === '1'; } catch {}
     state.preloadOn = savedPl;
     $('preloadChk').checked = savedPl;
     $('preloadChk').addEventListener('change', (e) => {
       const on = !!e.target.checked;
       state.preloadOn = on;
-      try { localStorage.setItem('tepilot_preload', on ? '1' : '0'); } catch {}
+      try { localStorage.setItem('days_preload', on ? '1' : '0'); } catch {}
     });
   }
   if ($('dayNightChk')) {
     let savedDn = true;
-    try { const v = localStorage.getItem('tepilot_daynight'); if (v === '0') savedDn = false; } catch {}
+    try { const v = localStorage.getItem('days_daynight'); if (v === '0') savedDn = false; } catch {}
     state.dayNight = savedDn;
     $('dayNightChk').checked = savedDn;
     $('dayNightChk').addEventListener('change', (e) => {
       const on = !!e.target.checked;
       state.dayNight = on;
-      try { localStorage.setItem('tepilot_daynight', on ? '1' : '0'); } catch {}
+      try { localStorage.setItem('days_daynight', on ? '1' : '0'); } catch {}
       // 이중 벡터 크로스페이드이므로 새로고침 없이 즉시 전환!
       window.__lastNightAlpha = -1;
       if (!on) updateDayNight2D(NaN, null, true);
@@ -7250,7 +7275,7 @@ function bindUI() {
       const curVer = vm[1];
       $('refreshVer').textContent = curVer.slice(-1);
       try {
-        const prevVer = localStorage.getItem('tepilot_last_ver');
+        const prevVer = localStorage.getItem('days_last_ver');
         if (prevVer && prevVer !== curVer && $('refreshTop')) {
           const rb = $('refreshTop');
           rb.classList.remove('verUp');
@@ -7258,7 +7283,7 @@ function bindUI() {
           rb.classList.add('verUp');
           setTimeout(() => rb.classList.remove('verUp'), 2600);
         }
-        localStorage.setItem('tepilot_last_ver', curVer);
+        localStorage.setItem('days_last_ver', curVer);
       } catch (e) {}
     }
   }
@@ -7289,7 +7314,7 @@ function bindUI() {
       $('bannerMsg').style.color = '#fecaca';
       return;
     }
-    try { localStorage.setItem('tepilot_api', v); } catch { /* noop */ }
+    try { localStorage.setItem('days_api', v); } catch { /* noop */ }
     hideBanner();
     loadData();
   });
@@ -7301,9 +7326,9 @@ function bindUI() {
   updateTrackBtn();
 
   // 3D 엔진 메시지 (통합 콜백)
-  window.__tepilotViewerOn3DMessage = d => {
+  window.__daysViewerOn3DMessage = d => {
     if (!d || typeof d !== 'object' || typeof d.type !== 'string') return;
-    if (d.type === 'tepilot:ready') {
+    if (d.type === 'days:ready') {
       if (!state.frameReady || !state.mlReadySeen) {
         state.frameReady = true;
         // 3D 지도(MapLibre)가 준비되기 전에는 로딩 화면을 유지해
@@ -7321,23 +7346,23 @@ function bindUI() {
       // (load 이벤트의 중복 ready는 1.5초 간격으로 걸러냅니다)
       if (!state.send3DTs || performance.now() - state.send3DTs > 1500) {
         sendTripsTo3D(true);
-        if (state.dur3 != null) postTo3D({ type: 'tepilot:setDuration', sec: state.dur3 });
+        if (state.dur3 != null) postTo3D({ type: 'days:setDuration', sec: state.dur3 });
       }
       if (state.mode === '3d' && state.mlReadySeen) hideLoadOverlay(false);
-    } else if (d.type === 'tepilot:mlReady') {
+    } else if (d.type === 'days:mlReady') {
       state.mlReadySeen = true;
       clearTimeout(state.mlRevealTimer);
       $('threeLoading').hidden = true;
       if (state.mode === '3d') hideLoadOverlay(false);
-    } else if (d.type === 'tepilot:state') {
+    } else if (d.type === 'days:state') {
       update3DPanel(d);
-    } else if (d.type === 'tepilot:preloadProgress') {
+    } else if (d.type === 'days:preloadProgress') {
       if (d.done) {
         hideExportOverlay(0);
       } else {
         showExportOverlay('지도 타일 미리 불러오는 중…', typeof d.value === 'number' ? d.value : 0, false);
       }
-    } else if (d.type === 'tepilot:exportProgress') {
+    } else if (d.type === 'days:exportProgress') {
       updateExportProgress(d);
     }
   };
@@ -7345,7 +7370,7 @@ function bindUI() {
   // 화면 회전/크기 변경
   window.addEventListener('resize', () => {
     if (state.mode === '2d') setTimeout(() => { try { gmResize2D(); } catch { /* noop */ } }, 80);
-    if (state.frameReady) postTo3D({ type: 'tepilot:resize' });
+    if (state.frameReady) postTo3D({ type: 'days:resize' });
     clearTimeout(window.__sheetResizeT);
     window.__sheetResizeT = setTimeout(() => { if (window.__syncSheetNow) window.__syncSheetNow(); }, 60);
   });
@@ -7360,7 +7385,7 @@ function bindUI() {
     const ki = $('gmKeyIn');
     const k = ki ? ki.value.trim() : '';
     if (!k) { if (ki) ki.focus(); return; }
-    try { localStorage.setItem('tepilot_gmap_key', k); } catch { /* noop */ }
+    try { localStorage.setItem('days_gmap_key', k); } catch { /* noop */ }
     const u = new URL(location.href);
     u.searchParams.delete('gkey');
     location.replace(u.toString());
@@ -7388,7 +7413,7 @@ function bindUI() {
     else if (state.map && state.trips && state.trips.length) hideInitialOverlayWhen2DReady();
   });
   // 디버깅·검증용 참조 (비밀값 없음)
-  window.__tepilotViewer = { setMode, loadData, decodePolyline, encodePolyline, buildSampleTrips, exportViewer2D, ex2Snapshot, ex2FrameAt };
+  window.__daysViewer = { setMode, loadData, decodePolyline, encodePolyline, buildSampleTrips, exportViewer2D, ex2Snapshot, ex2FrameAt };
 })();
 </script>
 
@@ -7402,7 +7427,7 @@ function bindUI() {
 
 'use strict';
 /* ================================================================
-   TePilot 경로 애니메이션
+   Days 경로 애니메이션
    - 운행 기록 파일/경로는 브라우저 안에서만 처리됩니다.
    - 지도는 MapLibre GL JS + OpenFreeMap 벡터 타일 + Mapterhorn DEM 3D 지형입니다.
      불러오지 못하면 Esri 래스터 타일 렌더러로 자동 대체됩니다.
@@ -8167,14 +8192,14 @@ const PURE = (() => {
   function transformStyle(style, opts = {}) {
     const st = JSON.parse(JSON.stringify(style));
     st.sources = st.sources || {};
-    st.sources['tepilot-dem'] = {
+    st.sources['days-dem'] = {
       type: 'raster-dem',
       tiles: ['https://tiles.mapterhorn.com/{z}/{x}/{y}.webp'],
       encoding: 'terrarium', tileSize: 512, maxzoom: 12,
       attribution: '© Mapterhorn'
     };
     if (opts.terrain !== false) {
-      st.terrain = { source: 'tepilot-dem', exaggeration: 1.15 };
+      st.terrain = { source: 'days-dem', exaggeration: 1.15 };
     }
     st.sky = {
       'sky-color': '#b9d6ee', 'horizon-color': '#eef3e8',
@@ -8185,7 +8210,7 @@ const PURE = (() => {
     let firstSymbol = st.layers.findIndex(l => l.type === 'symbol');
     if (firstSymbol < 0) firstSymbol = st.layers.length;
     st.layers.splice(firstSymbol, 0, {
-      id: 'tepilot-hillshade', type: 'hillshade', source: 'tepilot-dem',
+      id: 'days-hillshade', type: 'hillshade', source: 'days-dem',
       layout: { visibility: opts.terrain === false ? 'none' : 'visible' },
       paint: {
         'hillshade-shadow-color': 'rgba(72,88,62,0.38)',
@@ -8230,7 +8255,7 @@ const PURE = (() => {
     // 구·동 이름 전용 레이어 (기본 스타일에서는 작거나 충돌로 사라짐)
     if (st.sources && st.sources.openmaptiles) {
       st.layers.push({
-        id: 'tepilot-place-suburb', type: 'symbol', source: 'openmaptiles',
+        id: 'days-place-suburb', type: 'symbol', source: 'openmaptiles',
         'source-layer': 'place', minzoom: 9,
         filter: ['match', ['get', 'class'],
                  ['suburb', 'neighbourhood', 'quarter', 'borough'], true, false],
@@ -9224,20 +9249,20 @@ function routeLayerDefs() {
   const width = ['interpolate', ['exponential', 1.12], ['zoom'],
                  5, 1.4, 9, 2.8, 13, 5.2, 17, 8.6];
   return [
-    { id: 'tepilot-route-full', type: 'line', source: 'tepilot-route-full',
+    { id: 'days-route-full', type: 'line', source: 'days-route-full',
       layout: { 'line-cap': 'round', 'line-join': 'round' },
       paint: { 'line-color': '#e0231c', 'line-opacity': 0, 'line-width': width } },
-    { id: 'tepilot-route-conn', type: 'line', source: 'tepilot-route-conn',
+    { id: 'days-route-conn', type: 'line', source: 'days-route-conn',
       layout: { 'line-cap': 'round', 'line-join': 'round' },
       paint: { 'line-color': 'rgba(90,95,105,0.85)',
                'line-dasharray': [1.6, 1.3],
                'line-width': ['interpolate', ['exponential', 1.12], ['zoom'], 5, 1.8, 11, 4.5, 17, 7.8] } },
-    { id: 'tepilot-route-casing', type: 'line', source: 'tepilot-route-driven',
+    { id: 'days-route-casing', type: 'line', source: 'days-route-driven',
       layout: { 'line-cap': 'round', 'line-join': 'round' },
       paint: { 'line-color': 'rgba(80,12,8,0)',
                'line-width': ['interpolate', ['exponential', 1.12], ['zoom'],
                               5, 2.1, 9, 4.0, 13, 6.8, 17, 10.6] } },
-    { id: 'tepilot-route-driven', type: 'line', source: 'tepilot-route-driven',
+    { id: 'days-route-driven', type: 'line', source: 'days-route-driven',
       layout: { 'line-cap': 'round', 'line-join': 'round' },
       paint: { 'line-color': '#e0231c', 'line-width': width } }
   ];
@@ -9262,10 +9287,10 @@ function applyIntroRouteLineWidths() {
   const map = state.ml.map;
   if (!map) return;
   const fixed = {
-    'tepilot-route-full': ['interpolate', ['exponential', 1.1], ['zoom'], 5, 8.6, 9, 10.5, 13, 13.5, 17, 17.5],
-    'tepilot-route-driven': ['interpolate', ['exponential', 1.1], ['zoom'], 5, 8.6, 9, 10.5, 13, 13.5, 17, 17.5],
-    'tepilot-route-casing': ['interpolate', ['exponential', 1.1], ['zoom'], 5, 10.5, 9, 12.8, 13, 16.0, 17, 20.5],
-    'tepilot-route-conn': ['interpolate', ['exponential', 1.1], ['zoom'], 5, 5.0, 11, 8.5, 17, 12.0]
+    'days-route-full': ['interpolate', ['exponential', 1.1], ['zoom'], 5, 8.6, 9, 10.5, 13, 13.5, 17, 17.5],
+    'days-route-driven': ['interpolate', ['exponential', 1.1], ['zoom'], 5, 8.6, 9, 10.5, 13, 13.5, 17, 17.5],
+    'days-route-casing': ['interpolate', ['exponential', 1.1], ['zoom'], 5, 10.5, 9, 12.8, 13, 16.0, 17, 20.5],
+    'days-route-conn': ['interpolate', ['exponential', 1.1], ['zoom'], 5, 5.0, 11, 8.5, 17, 12.0]
   };
   for (const [id, expr] of Object.entries(fixed)) {
     if (!map.getLayer(id)) continue;
@@ -9275,7 +9300,7 @@ function applyIntroRouteLineWidths() {
 function ensureRouteLayers() {
   const map = state.ml.map;
   if (!map) return;
-  for (const id of ['tepilot-route-full', 'tepilot-route-conn', 'tepilot-route-driven']) {
+  for (const id of ['days-route-full', 'days-route-conn', 'days-route-driven']) {
     if (!map.getSource(id)) {
       map.addSource(id, { type: 'geojson',
         data: { type: 'FeatureCollection', features: [] } });
@@ -9291,13 +9316,13 @@ function ensureRouteLayers() {
 }
 function applyTerrain() {
   const map = state.ml.map;
-  if (!map || !map.getSource('tepilot-dem')) return;
+  if (!map || !map.getSource('days-dem')) return;
   const on = $('terrain').checked;
   try {
-    map.setTerrain(on ? { source: 'tepilot-dem', exaggeration: 1.15 } : null);
+    map.setTerrain(on ? { source: 'days-dem', exaggeration: 1.15 } : null);
   } catch { /* 지형 미지원 환경 */ }
-  if (map.getLayer('tepilot-hillshade')) {
-    map.setLayoutProperty('tepilot-hillshade', 'visibility', on ? 'visible' : 'none');
+  if (map.getLayer('days-hillshade')) {
+    map.setLayoutProperty('days-hillshade', 'visibility', on ? 'visible' : 'none');
   }
 }
 function resizeMap() {
@@ -9345,7 +9370,7 @@ async function initMapLibre() {
     applyTerrain();
     state.ml.active = true;
     state.ml.ready = true;
-    if (EMBED) embedPost({ type: 'tepilot:mlReady' });
+    if (EMBED) embedPost({ type: 'days:mlReady' });
     mapNotice('');
     resizeMap();
     rebuildTimeline();
@@ -9354,7 +9379,7 @@ async function initMapLibre() {
     state.ml.active = false;
     state.ml.ready = false;
     state.ml.failed = true;
-    if (EMBED) embedPost({ type: 'tepilot:mlReady' });
+    if (EMBED) embedPost({ type: 'days:mlReady' });
     if (state.ml.map) { try { state.ml.map.remove(); } catch { /* noop */ } state.ml.map = null; }
     mapNotice('3D 지도(MapLibre)를 불러오지 못해 기본 지도로 표시합니다. (' + e.message + ')');
     rebuildTimeline();
@@ -9411,7 +9436,7 @@ function drawML() {
     : st.phase === 'outro' ? 1 - st.frac
     : st.phase === 'hold' ? 0 : 1;
   const sheetPadB = state.exporting ? 0
-    : (typeof window.__tepilotSheetOccH === 'function') ? window.__tepilotSheetOccH() : 0;
+    : (typeof window.__daysSheetOccH === 'function') ? window.__daysSheetOccH() : 0;
   const topPad3 = state.exporting ? vH * 0.16 * followWeight
     : sheetPadB > 20 ? Math.min(56, vH * 0.12) : vH * 0.16 * followWeight;
   map.jumpTo({
@@ -9427,9 +9452,9 @@ function drawML() {
     window.__lastDistFrac = _f3;
     window.__updateBattLive(_f3, !!(state.playing || state.t > 0), st.segIdx, !!state.playing);
   }
-  map.getSource('tepilot-route-full')?.setData(gj.full);
-  map.getSource('tepilot-route-conn')?.setData(gj.connectors);
-  map.getSource('tepilot-route-driven')?.setData(gj.driven);
+  map.getSource('days-route-full')?.setData(gj.full);
+  map.getSource('days-route-conn')?.setData(gj.connectors);
+  map.getSource('days-route-driven')?.setData(gj.driven);
   const scale = PURE.overlayScale(vW, vH, cv.width, cv.height);
   if (ovCv.width !== cv.width || ovCv.height !== cv.height) {
     ovCv.width = cv.width; ovCv.height = cv.height;
@@ -9599,7 +9624,7 @@ const EXPORT_W = 1920, EXPORT_H = 1080, EXPORT_FPS = 30;
 const EXPORT_HINT = 'MP4는 1920×1080 · 30fps 고정으로 저장됩니다. Chrome / Edge에서 가장 잘 동작하며, 저장 전에 지도 타일을 미리 불러옵니다.';
 function exportFilename(ext) {
   const d = new Date(), p = n => String(n).padStart(2, '0');
-  return `tepilot-route-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}` +
+  return `days-route-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}` +
          `-${p(d.getHours())}${p(d.getMinutes())}.${ext}`;
 }
 function downloadBlob(blob, name) {
@@ -9621,7 +9646,7 @@ function setExportUI(on, frac, msg) {
     const now = performance.now();
     if (now - embedProgStamp >= 80) {
       embedProgStamp = now;
-      embedPost({ type: 'tepilot:exportProgress', value: frac ?? 0, status: msg || '', done: false });
+      embedPost({ type: 'days:exportProgress', value: frac ?? 0, status: msg || '', done: false });
     }
   }
 }
@@ -9664,7 +9689,7 @@ function createExportMap(liveMap) {
       reject(new Error('내보내기용 지도를 만들지 못했습니다: ' + (e.message || e)));
       return;
     }
-    map._tepilotDiv = div;
+    map._daysDiv = div;
     map.on('error', () => { /* 타일/소스 오류는 렌더링을 막지 않습니다 */ });
     let settled = false;
     const timer = setTimeout(() => {
@@ -9679,7 +9704,7 @@ function createExportMap(liveMap) {
       settled = true;
       clearTimeout(timer);
       try {
-        for (const id of ['tepilot-route-full', 'tepilot-route-conn', 'tepilot-route-driven']) {
+        for (const id of ['days-route-full', 'days-route-conn', 'days-route-driven']) {
           if (!map.getSource(id)) map.addSource(id, { type: 'geojson',
             data: { type: 'FeatureCollection', features: [] } });
         }
@@ -9776,7 +9801,7 @@ async function exportVideo(opts) {
     if (expMap) {
       const curExp = state._expMap || expMap;
       state.ml.map = liveMap;
-      const div = curExp._tepilotDiv;
+      const div = curExp._daysDiv;
       try { curExp.remove(); } catch { /* noop */ }
       if (div) div.remove();
     }
@@ -9800,7 +9825,7 @@ async function exportVideo(opts) {
     seek(prevT);
     if (EMBED) {
       embedPostState(true);
-      embedPost({ type: 'tepilot:exportProgress', value: exportErr ? 0 : 1,
+      embedPost({ type: 'days:exportProgress', value: exportErr ? 0 : 1,
         status: !exportErr ? 'MP4 저장 완료'
           : exportErr.message === 'cancelled' ? '영상 저장을 취소했습니다'
           : ('영상 저장에 실패했습니다: ' + exportErr.message),
@@ -9813,8 +9838,8 @@ function configureExportMap(map) {
   state.ml.map = map;
   // 내보내기 전용 지도에서는 대용량 DEM·프레임버퍼를 쓰는 3D 지형을 끕니다.
   try { map.setTerrain(null); } catch { /* noop */ }
-  try { if (map.getLayer('tepilot-hillshade'))
-    map.setLayoutProperty('tepilot-hillshade', 'visibility', 'none'); } catch { /* noop */ }
+  try { if (map.getLayer('days-hillshade'))
+    map.setLayoutProperty('days-hillshade', 'visibility', 'none'); } catch { /* noop */ }
   if (state.introExport) {
     applyIntroRouteLineWidths();
   } else {
@@ -9840,7 +9865,7 @@ async function rebuildExportMap() {
     state._expMap = m;
     configureExportMap(m);
     try { if (old) old.remove(); } catch { /* noop */ }
-    if (old && old._tepilotDiv) old._tepilotDiv.remove();
+    if (old && old._daysDiv) old._daysDiv.remove();
     return true;
   } catch (e) {
     console.warn('내보내기용 지도를 다시 만들지 못했습니다:', e);
@@ -10058,7 +10083,7 @@ function embedOriginAllowed(origin) {
 }
 function embedPost(msg) {
   // 통합 모드: iframe postMessage 대신 뷰어 콜백 직접 호출
-  try { if (window.__tepilotViewerOn3DMessage) window.__tepilotViewerOn3DMessage(msg); }
+  try { if (window.__daysViewerOn3DMessage) window.__daysViewerOn3DMessage(msg); }
   catch { /* noop */ }
 }
 function embedFitCanvas() {
@@ -10073,7 +10098,7 @@ function embedFitCanvas() {
 }
 function embedStateMsg() {
   return {
-    type: 'tepilot:state',
+    type: 'days:state',
     playing: !!state.playing,
     t: Number(state.t) || 0,
     duration: state.timeline ? state.timeline.duration : 0,
@@ -10163,10 +10188,10 @@ function embedTripsFromMessage(list) {
 }
 function embedOnMessage(ev) {
   const d = ev.data;
-  if (!d || typeof d !== 'object' || typeof d.type !== 'string' || !d.type.startsWith('tepilot:')) return;
-  if (state.exporting && d.type !== 'tepilot:cancelExport') return; // 저장 중에는 패널 조작/리사이즈 메시지를 무시합니다
+  if (!d || typeof d !== 'object' || typeof d.type !== 'string' || !d.type.startsWith('days:')) return;
+  if (state.exporting && d.type !== 'days:cancelExport') return; // 저장 중에는 패널 조작/리사이즈 메시지를 무시합니다
   switch (d.type) {
-    case 'tepilot:loadTrips': {
+    case 'days:loadTrips': {
       if (!state.mlInitStarted) { state.mlInitStarted = true; initMapLibre(); }
       const trips = embedTripsFromMessage(d.trips);
       if (!trips.length) return;
@@ -10180,33 +10205,33 @@ function embedOnMessage(ev) {
       embedPostState(true);
       break;
     }
-    case 'tepilot:playPause': {
+    case 'days:playPause': {
       $('playBtn').click();
       break;
     }
-    case 'tepilot:preloadAndPlay': {
+    case 'days:preloadAndPlay': {
       if (!state.journey || state.playing) { $('playBtn').click(); break; }
-      embedPost({ type: 'tepilot:preloadProgress', value: 0, done: false });
+      embedPost({ type: 'days:preloadProgress', value: 0, done: false });
       preloadActive(f => {
-        embedPost({ type: 'tepilot:preloadProgress', value: f, done: false });
+        embedPost({ type: 'days:preloadProgress', value: f, done: false });
       }, 24).then(() => {
-        embedPost({ type: 'tepilot:preloadProgress', value: 1, done: true });
+        embedPost({ type: 'days:preloadProgress', value: 1, done: true });
         if (state.timeline && state.t >= state.timeline.duration - 0.05) seek(0);
         setPlaying(true);
         embedPostState(true);
       }).catch(() => {
-        embedPost({ type: 'tepilot:preloadProgress', value: 1, done: true });
+        embedPost({ type: 'days:preloadProgress', value: 1, done: true });
         setPlaying(true);
         embedPostState(true);
       });
       break;
     }
-    case 'tepilot:restart': {
+    case 'days:restart': {
       if (state.timeline) seek(0);
       embedPostState(true);
       break;
     }
-    case 'tepilot:scrub': {
+    case 'days:scrub': {
       if (!state.timeline) break;
       const r = +d.ratio;
       if (!isFinite(r)) break;
@@ -10216,8 +10241,8 @@ function embedOnMessage(ev) {
       embedPostState(true);
       break;
     }
-    case 'tepilot:setDuration': embedSetDuration(d.sec); break;
-    case 'tepilot:setZoom': {
+    case 'days:setDuration': embedSetDuration(d.sec); break;
+    case 'days:setZoom': {
       if (d.zoomAdj != null) embedSetZoomAdj(d.zoomAdj);
       if (d.fitAdj != null) embedSetFitAdj(d.fitAdj);
       if (d.pinchAdj != null) state.pinchAdj = Math.max(-3, Math.min(4, +d.pinchAdj || 0));
@@ -10225,7 +10250,7 @@ function embedOnMessage(ev) {
       rebuildTimeline(); draw(); embedPostState(true);
       break;
     }
-    case 'tepilot:setOpts': {
+    case 'days:setOpts': {
       if (typeof d.tilt === 'boolean') $('tilt').checked = d.tilt;
       if (typeof d.terrain === 'boolean') { $('terrain').checked = d.terrain; applyTerrain(); }
       if (d.carSize != null && isFinite(+d.carSize)) {
@@ -10245,13 +10270,13 @@ function embedOnMessage(ev) {
       rebuildTimeline(); draw(); embedPostState(true);
       break;
     }
-    case 'tepilot:exportMp4':
+    case 'days:exportMp4':
       exportVideo({ intro: true });
       break;
-    case 'tepilot:exportIntro':
+    case 'days:exportIntro':
       exportVideo({ intro: true });
       break;
-    case 'tepilot:setIntroMode': {
+    case 'days:setIntroMode': {
       const on = !!d.on;
       state.introExport = on;
       if (on) {
@@ -10267,21 +10292,21 @@ function embedOnMessage(ev) {
       embedPostState(true);
       break;
     }
-    case 'tepilot:cancelExport': state.exportCancel = true; break;
-    case 'tepilot:resize': embedFitCanvas(); resizeMap(); rebuildTimeline(); draw(); embedPostState(true); break;
+    case 'days:cancelExport': state.exportCancel = true; break;
+    case 'days:resize': embedFitCanvas(); resizeMap(); rebuildTimeline(); draw(); embedPostState(true); break;
   }
 }
-window.__tepilot3D = { send: d => embedOnMessage({ data: d }) };
+window.__days3D = { send: d => embedOnMessage({ data: d }) };
 /* ================= 초기화: URL 파라미터 ================= */
 (function init() {
   drawPlaceholder('3D 지도 불러오는 중…');
   embedFitCanvas();
   // MapLibre 초기화는 첫 loadTrips 수신 때로 미룹니다 (2D 전용 사용 시 부담 방지).
   if (EMBED) {
-    embedPost({ type: 'tepilot:ready' });
+    embedPost({ type: 'days:ready' });
     embedPostState(true);
     window.addEventListener('load', () => {
-      embedPost({ type: 'tepilot:ready' });
+      embedPost({ type: 'days:ready' });
       embedPostState(true);
     });
   }
