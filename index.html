@@ -6826,7 +6826,7 @@ function bindUI() {
   };
   // 목표 상세 높이 T → #sheetUpper를 translateY(dy)로 이동 (합성 전용)
   const sheetDyOf = (m, T, docked) => SHEET_SHADOW_PAD + (docked ? (m.fullH - T) : (m.baseF - SHEET_SHADOW_PAD - T));
-  const syncFloatDock = (m, dy) => {
+  const syncFloatDock = (m, dy, docked) => {
     const pinTopY = Math.max(
       m.sheetTop + sheetDyOf(m, m.statH, false) - SHEET_SHADOW_PAD,
       m.sheetTop + dy - SHEET_SHADOW_PAD
@@ -6838,17 +6838,17 @@ function bindUI() {
     const lcEl = $('leftFloatCol');
     if (lcEl) {
       lcEl.style.transform = 'translateY(' + lcY.toFixed(2) + 'px)';
-      lcEl.classList.toggle('avoidTop', lcY < topLim);
+      lcEl.classList.toggle('avoidTop', !!docked || lcY < topLim);
     }
     if (tr2El) {
       tr2El.style.transform = 'translateY(' + trY.toFixed(2) + 'px)';
-      tr2El.classList.toggle('avoidTop', trY < topLim);
+      tr2El.classList.toggle('avoidTop', !!docked || trY < topLim);
     }
   };
   const applySheetTarget = (m, T, docked) => {
     const dy = sheetDyOf(m, T, docked);
     upperEl.style.transform = 'translateY(' + dy.toFixed(2) + 'px)';
-    syncFloatDock(m, dy);
+    syncFloatDock(m, dy, docked);
   };
   const setSheetStage = (stage, opts) => {
     if (!d2) return;
