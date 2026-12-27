@@ -1671,6 +1671,7 @@ function loadJsonp(api, params, timeoutMs = 12000) {
     }
     const cb = '__tepilot_cb_' + (++jsonpSeq) + '_' + Date.now();
     url.searchParams.set('format', 'json');
+    url.searchParams.set('src', 'days');
     url.searchParams.set('callback', cb);
     for (const [k, v] of Object.entries(params || {})) {
       if (v !== undefined && v !== null && v !== '') url.searchParams.set(k, v);
@@ -4620,6 +4621,7 @@ function weatherOfTrip(t) {
 let _wpLastTripId = null;
 function decodeAnnounceDust(t) {
   if (!t || t.__dustGrade !== undefined) return;
+  if (t.dust) { t.__dustGrade = t.dust; return; }
   const b64 = t.raw && t.raw['안내멘트'];
   if (!b64 || typeof DecompressionStream === 'undefined') { t.__dustGrade = ''; return; }
   t.__dustGrade = null;

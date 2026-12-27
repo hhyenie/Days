@@ -425,7 +425,7 @@
   const tripInflight = new Map();
   function fetchTrips(q) {
     if (tripInflight.has(q)) return tripInflight.get(q);
-    const url = `${api}${api.includes('?') ? '&' : '?'}format=json&${q}&k=${encodeURIComponent(key)}`;
+    const url = `${api}${api.includes('?') ? '&' : '?'}format=json&src=days&${q}&k=${encodeURIComponent(key)}`;
     const p = (async () => {
       const res = await jsonp(url);
       if (!res || !res.ok) throw new Error((res && res.error) || '조회 실패');
@@ -676,7 +676,7 @@
         }
       } catch (e) {}
       try {
-        const url = `${api}${api.includes('?') ? '&' : '?'}format=json&action=month&ym=${encodeURIComponent(ym)}&k=${encodeURIComponent(key)}`;
+        const url = `${api}${api.includes('?') ? '&' : '?'}format=json&src=days&action=month&ym=${encodeURIComponent(ym)}&k=${encodeURIComponent(key)}`;
         const res = await jsonp(url);
         if (!res || !res.ok || res.mode !== 'month' || !res.days) return;
         writeCacheEntry(MON_CACHE_PREFIX + ym, { ts: Date.now(), days: res.days });
