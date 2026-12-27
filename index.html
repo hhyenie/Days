@@ -33,6 +33,19 @@
   .calSummary .sumChg{display:inline-flex;align-items:center;gap:2px;color:var(--red);font-weight:800;vertical-align:middle}
   .calSummary .sumChg svg{transform:translateY(-0.5px)}
   .calSummary[hidden]{display:none}
+  .calTitleBtn{border:0;background:transparent;color:var(--ink);font:inherit;font-size:inherit;font-weight:800;padding:4px 8px;margin:-4px -8px;border-radius:10px;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+  .calTitleBtn:active{background:var(--panel)}
+  .calTitleBtn svg{opacity:.55}
+  .ymPicker{margin:0 0 10px;padding:10px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
+  .ymPicker[hidden]{display:none}
+  .ymYears{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}
+  .ymYears::-webkit-scrollbar{display:none}
+  .ymBtn{border:0;border-radius:9px;background:#fff;color:var(--ink);font-size:12.5px;font-weight:700;padding:7px 10px;cursor:pointer;white-space:nowrap;flex:0 0 auto;border:1px solid var(--line)}
+  .ymBtn.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+  .ymMonths{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+  .ymMonths .ymBtn{padding:7px 0;text-align:center}
+  .carBadge{display:inline-block;padding:1px 6px;border-radius:6px;font-size:10.5px;font-weight:800;background:#f1f5f9;color:#475569}
+  .carBadge.tesla{background:var(--blue-soft);color:var(--blue)}
   .calNav{display:flex;align-items:center;gap:4px}
   .navBtn{width:34px;height:34px;border:0;border-radius:10px;background:var(--panel);color:var(--ink);font-size:16px;font-weight:700;cursor:pointer;display:grid;place-items:center}
   .navBtn:active{transform:scale(.94)}
@@ -113,7 +126,7 @@
 <header>
   <div class="brand">
     <span>Days</span>
-    <span class="ver">v.020</span>
+    <span class="ver">v.021</span>
   </div>
   <div class="hBtns">
     <a class="iconBtn" id="backViewer" href="viewer.html">지도</a>
@@ -139,12 +152,16 @@
 
 <section class="card">
   <div class="calHead">
-    <div class="calTitle" id="calTitle">2026년 12월</div>
+    <button class="calTitle calTitleBtn" id="calTitleBtn" type="button" aria-expanded="false" aria-controls="ymPicker"><span id="calTitle">2026년 12월</span><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
     <div class="calNav">
       <button class="todayBtn" id="todayBtn" type="button">오늘</button>
       <button class="navBtn" id="prevMon" type="button" aria-label="이전 달">‹</button>
       <button class="navBtn" id="nextMon" type="button" aria-label="다음 달">›</button>
     </div>
+  </div>
+  <div class="ymPicker" id="ymPicker" hidden>
+    <div class="ymYears" id="ymYears"></div>
+    <div class="ymMonths" id="ymMonths"></div>
   </div>
   <div class="calSummary" id="calSummary" hidden></div>
   <div class="wkRow"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
@@ -172,9 +189,9 @@
   const $ = (id) => document.getElementById(id);
   const CACHE_TTL_MS = 60 * 60 * 1000; // 캐시 1시간 지나면 백그라운드 재조회
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const CACHE_PREFIX = 'tepilot_cal_v1_';
-  const MON_CACHE_PREFIX = 'tepilot_mon_v1_';
-  const RNG_CACHE_PREFIX = 'tepilot_rng_v1_';
+  const CACHE_PREFIX = 'tepilot_cal_v2_';
+  const MON_CACHE_PREFIX = 'tepilot_mon_v2_';
+  const RNG_CACHE_PREFIX = 'tepilot_rng_v2_';
   const FRESH_MS = 45 * 1000; // 오늘·이번 달도 이 안에서는 재조회 생략 (즉시 표시 유지)
   const qs = new URLSearchParams(location.search);
 
@@ -228,7 +245,7 @@
   // 목록 표시에 필요한 필드만 캐시에 남긴다 (enc 경로 인코딩·raw 등 무거운 필드 제외).
   function slimTrip(t) {
     // 시작 시 캐시 복원에서도 호출되므로 키 목록은 함수 안에 둔다 (const 초기화 순서 회피).
-    const keys = ['id', 'dt', 'st', 'et', 'a', 'b', 'aa', 'ba', 'k', 'km', 'd', 'sb', 'eb', 'fsdKm'];
+    const keys = ['id', 'dt', 'st', 'et', 'a', 'b', 'aa', 'ba', 'k', 'km', 'd', 'sb', 'eb', 'fsdKm', 'car'];
     const o = {};
     if (t && typeof t === 'object') keys.forEach(k => { if (t[k] !== undefined) o[k] = t[k]; });
     return o;
@@ -548,12 +565,16 @@
         ? Math.max(0, Math.min(100, Math.round(fsdKm / tripKm * 100)))
         : null;
 
+      const carStr = String(t.car || '').trim();
+      const carCls = carStr === '테슬라' ? 'carBadge tesla' : 'carBadge';
+
       a.innerHTML = `
         <div class="tTop">
           <div class="tRoute">${esc(from)} → ${esc(to)}</div>
           <div class="tTime">${esc(timeStr)}</div>
         </div>
         <div class="tMeta">
+          ${carStr ? `<span class="${carCls}">${esc(carStr)}</span>` : ''}
           <span><b>${Number(t.k ?? t.km ?? 0).toFixed(1)}km</b></span>
           <span>${fmtDurHm(t.d)}</span>
           ${battStr ? `<span>🔋 ${battStr}</span>` : ''}
@@ -726,6 +747,44 @@
     if (window.requestIdleCallback) requestIdleCallback(() => setTimeout(run, 300), { timeout: 3000 });
     else setTimeout(run, 1200);
   }
+
+  const maxY = Number(todayStr.slice(0, 4));
+  const minY = 2017;
+  let pickY = viewY;
+  function renderYmPicker() {
+    const yrs = $('ymYears'), mos = $('ymMonths');
+    yrs.innerHTML = '';
+    for (let y = maxY; y >= minY; y--) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ymBtn' + (y === pickY ? ' active' : '');
+      b.textContent = `${y}년`;
+      b.addEventListener('click', () => { pickY = y; renderYmPicker(); });
+      yrs.appendChild(b);
+    }
+    mos.innerHTML = '';
+    for (let m = 1; m <= 12; m++) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ymBtn' + (pickY === viewY && m === viewM ? ' active' : '');
+      b.textContent = `${m}월`;
+      b.addEventListener('click', () => {
+        viewY = pickY;
+        viewM = m;
+        $('ymPicker').hidden = true;
+        $('calTitleBtn').setAttribute('aria-expanded', 'false');
+        renderCal();
+        loadMonth(viewY, viewM).then(schedulePrefetch);
+      });
+      mos.appendChild(b);
+    }
+  }
+  $('calTitleBtn').addEventListener('click', () => {
+    const open = $('ymPicker').hidden;
+    $('ymPicker').hidden = !open;
+    $('calTitleBtn').setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) { pickY = viewY; renderYmPicker(); }
+  });
 
   $('prevMon').addEventListener('click', () => { viewM--; if (viewM < 1) { viewM = 12; viewY--; } renderCal(); loadMonth(viewY, viewM).then(schedulePrefetch); });
   $('nextMon').addEventListener('click', () => { viewM++; if (viewM > 12) { viewM = 1; viewY++; } renderCal(); loadMonth(viewY, viewM).then(schedulePrefetch); });
