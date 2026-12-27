@@ -661,7 +661,7 @@
           <button type="button" data-mt="hybrid" style="flex:1;padding:5px 0;border:0;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;background:#f1f5f9;color:#334155">위성</button>
           <button type="button" data-mt="terrain" style="flex:1;padding:5px 0;border:0;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;background:#f1f5f9;color:#334155">지형</button>
         </div>
-        <div class="topMenuVer">Version 629</div>
+        <div class="topMenuVer">Version 630</div>
       </div>
     </div>
     <div id="gmapLightBg" aria-hidden="true" style="position:absolute;inset:0;z-index:0;background:#e8ebe4;pointer-events:none"></div>
@@ -5046,7 +5046,8 @@ function toggleBattUnit() {
 }
 function renderBatt(sel) {
   const side = $('battSide'); if (!side) return false;
-  const trips = sel.filter(tr => tr.sb != null && tr.eb != null && isFinite(tr.sb) && isFinite(tr.eb));
+  const hasBattVal = v => v != null && String(v).trim() !== '' && isFinite(Number(v));
+  const trips = sel.filter(tr => hasBattVal(tr.sb) && hasBattVal(tr.eb));
   if (!trips.length) { side.hidden = true; window.__battLiveInfo = null; if (window.__battChargeAnim) { cancelAnimationFrame(window.__battChargeAnim); window.__battChargeAnim = 0; } if (window.__wholeChgAnim) { cancelAnimationFrame(window.__wholeChgAnim); window.__wholeChgAnim = 0; } updateChipsDriving(-1, false); return false; }
   let start = Number(trips[0].sb), end = Number(trips[trips.length - 1].eb);
   let used = trips.reduce((sum, tr) => sum + Math.max(0, Number(tr.sb) - Number(tr.eb)), 0);
