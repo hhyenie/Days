@@ -110,7 +110,7 @@
 <header>
   <div class="brand">
     <span>나:날 달력</span>
-    <span class="ver">v.018</span>
+    <span class="ver">v.019</span>
   </div>
   <div class="hBtns">
     <a class="iconBtn" id="backViewer" href="index.html">지도</a>
@@ -427,7 +427,7 @@
   const tripInflight = new Map();
   function fetchTrips(q) {
     if (tripInflight.has(q)) return tripInflight.get(q);
-    const url = `${api}${api.includes('?') ? '&' : '?'}format=json&src=days&${q}&k=${encodeURIComponent(key)}`;
+    const url = `${api}${api.includes('?') ? '&' : '?'}format=json&src=days&lite=1&${q}&k=${encodeURIComponent(key)}`;
     const p = (async () => {
       const res = await jsonp(url);
       if (!res || !res.ok) throw new Error((res && res.error) || '조회 실패');
