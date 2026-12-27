@@ -38,6 +38,13 @@
   .calSpin[hidden]{display:none}
   @keyframes calSpin{to{transform:rotate(360deg)}}
   .grid.loading{opacity:.52;transition:opacity .15s ease}
+  .cell.sel.awaitingEnd{box-shadow:0 0 0 3px rgba(62,106,225,.28),0 3px 10px rgba(62,106,225,.28);animation:selPulse 1.8s ease-in-out infinite}
+  @keyframes selPulse{0%,100%{box-shadow:0 0 0 3px rgba(62,106,225,.26),0 3px 10px rgba(62,106,225,.28)}50%{box-shadow:0 0 0 6px rgba(62,106,225,.12),0 3px 10px rgba(62,106,225,.28)}}
+  .selModeHint{margin:8px auto 0;display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:700;transition:background .15s ease,color .15s ease}
+  .selModeHint[hidden]{display:none}
+  .selModeHint.wait{background:var(--blue-soft);color:var(--blue);border:1px solid var(--blue-line)}
+  .selModeHint.done{background:var(--panel);color:var(--muted);border:1px solid var(--line)}
+  .selModeWrap{text-align:center}
   .calTitleBtn{border:0;background:transparent;color:var(--ink);font:inherit;font-size:inherit;font-weight:800;padding:4px 8px;margin:-4px -8px;border-radius:10px;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
   .calTitleBtn:active{background:var(--panel)}
   .calTitleBtn svg{opacity:.55}
@@ -131,7 +138,7 @@
 <header>
   <div class="brand">
     <span>Days</span>
-    <span class="ver">v.023</span>
+    <span class="ver">v.024</span>
   </div>
   <div class="hBtns">
     <a class="iconBtn" id="backViewer" href="viewer.html">지도</a>
@@ -171,6 +178,7 @@
   <div class="calSummary" id="calSummary" hidden></div>
   <div class="wkRow"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
   <div class="grid" id="calGrid"></div>
+  <div class="selModeWrap"><div class="selModeHint" id="selModeHint" hidden></div></div>
 </section>
 
 <section class="card" style="flex:1">
@@ -344,6 +352,7 @@
       const isE = dt === rangeEnd;
       const inR = dt > rangeStart && dt < rangeEnd;
       if (isS || isE) cls += ' sel';
+      if ((isS || isE) && awaitingEnd && rangeStart === rangeEnd) cls += ' awaitingEnd';
       if (inR) cls += ' inRange';
       if (isS && rangeStart !== rangeEnd) cls += ' rangeStart';
       if (isE && rangeStart !== rangeEnd) cls += ' rangeEnd';
@@ -387,6 +396,20 @@
     const spinEl = $('calSpin');
     if (spinEl) spinEl.hidden = !isLoadingMon;
     grid.classList.toggle('loading', isLoadingMon && monthNoCache.has(viewYmKey));
+    const hintEl = $('selModeHint');
+    if (hintEl) {
+      if (awaitingEnd && rangeStart === rangeEnd) {
+        hintEl.hidden = false;
+        hintEl.className = 'selModeHint wait';
+        hintEl.textContent = '다른 날을 탭하면 기간 선택';
+      } else if (rangeStart !== rangeEnd) {
+        hintEl.hidden = false;
+        hintEl.className = 'selModeHint done';
+        hintEl.textContent = '날짜를 탭하면 하루 새로 선택';
+      } else {
+        hintEl.hidden = true;
+      }
+    }
   }
 
   function onDateTap(dt) {
