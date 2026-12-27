@@ -661,7 +661,7 @@
           <button type="button" data-mt="hybrid" style="flex:1;padding:5px 0;border:0;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;background:#f1f5f9;color:#334155">위성</button>
           <button type="button" data-mt="terrain" style="flex:1;padding:5px 0;border:0;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;background:#f1f5f9;color:#334155">지형</button>
         </div>
-        <div class="topMenuVer">Version 630</div>
+        <div class="topMenuVer">Version 631</div>
       </div>
     </div>
     <div id="gmapLightBg" aria-hidden="true" style="position:absolute;inset:0;z-index:0;background:#e8ebe4;pointer-events:none"></div>
@@ -4513,6 +4513,8 @@ async function exportViewer2D() {
 }
 
 /* ================= 평면모드 UI ================= */
+// 빈 문자열·공백·비숫자 배터리 값 가드
+const hasBattVal = v => v != null && String(v).trim() !== '' && isFinite(Number(v));
 // 운행 사이 충전 판정: 다음 시작 잔량이 이전 종료보다 2% 이상 높으면 순증가분 반환
 function chargeDelta(prev, next) {
   if (!prev || !next || prev.eb == null || next.sb == null || prev.eb === '' || next.sb === '') return 0;
@@ -4567,7 +4569,7 @@ function currentBattPct2D(pos) {
   const st = pos || posAt2(state.p);
   if (!st || !st.seg) return '';
   const t = st.seg.trip;
-  if (t.sb != null && t.eb != null && isFinite(t.sb) && isFinite(t.eb)) {
+  if (hasBattVal(t.sb) && hasBattVal(t.eb)) {
     const f = st.e != null ? st.e : (st.local || 0);
     const p = Number(t.sb) + (Number(t.eb) - Number(t.sb)) * f;
     return Math.round(Math.max(0, Math.min(100, p))) + '%';
@@ -5853,7 +5855,7 @@ function updateMeta() {
     window.__addrSingle=true; $('addrRow').textContent = [t.a, t.b].filter(Boolean).join(' → ');
      const kwhRatio = battKwhPerPct();
     const e1 = energyKwhOf(t);
-    const k1 = e1 != null ? e1 : (kwhRatio != null && t.sb != null && t.eb != null ? Math.max(0, Number(t.sb) - Number(t.eb)) * kwhRatio : null);
+    const k1 = e1 != null ? e1 : (kwhRatio != null && hasBattVal(t.sb) && hasBattVal(t.eb) ? Math.max(0, Number(t.sb) - Number(t.eb)) * kwhRatio : null);
     const spanTime = (t.st && t.et) ? (t.st + ' ~ ' + t.et) : (t.st || t.et || '');
     const subParts = [spanTime];
     if (t.d != null && isFinite(t.d)) subParts.push(fmtDurHm(t.d));
@@ -5913,7 +5915,7 @@ function updateMeta() {
     for (const tr of sel) {
       const e = energyKwhOf(tr);
       if (e != null) sumK += e;
-      else if (kwhRatio != null && tr.sb != null && tr.eb != null) sumK += Math.max(0, Number(tr.sb) - Number(tr.eb)) * kwhRatio;
+      else if (kwhRatio != null && hasBattVal(tr.sb) && hasBattVal(tr.eb)) sumK += Math.max(0, Number(tr.sb) - Number(tr.eb)) * kwhRatio;
       else { kOk = false; break; }
     }
     const totKwhTxt = (kOk && sumK > 0) ? fmtKwh(sumK) + 'kWh' : '';

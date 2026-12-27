@@ -110,7 +110,7 @@
 <header>
   <div class="brand">
     <span>나:날 달력</span>
-    <span class="ver">v.016</span>
+    <span class="ver">v.017</span>
   </div>
   <div class="hBtns">
     <a class="iconBtn" id="backViewer" href="index.html">지도</a>
@@ -252,8 +252,10 @@
     return { count: trips.length, km: Math.round(km * 10) / 10, hasChg };
   }
 
+  const hasBattVal = v => v != null && String(v).trim() !== '' && isFinite(Number(v));
+
   function chargeDelta(a, b) {
-    if (!a || !b || a.eb == null || b.sb == null) return 0;
+    if (!a || !b || !hasBattVal(a.eb) || !hasBattVal(b.sb)) return 0;
     const d = Number(b.sb) - Number(a.eb);
     return isFinite(d) && d >= 1 ? d : 0;
   }
@@ -535,7 +537,7 @@
       const from = shortPlace(t.aa || t.a, 8) || '출발';
       const to = shortPlace(t.ba || t.b, 8) || '도착';
       const timeStr = (t.st && t.et) ? `${t.st}~${t.et}` : (t.st || t.et || '');
-      const battStr = (t.sb != null && t.eb != null) ? `${Math.round(t.sb)}→${Math.round(t.eb)}%` : '';
+      const battStr = (hasBattVal(t.sb) && hasBattVal(t.eb)) ? `${Math.round(Number(t.sb))}→${Math.round(Number(t.eb))}%` : '';
       // 누적 사용률(fr/fp/FSD사용률)은 구간 값이 아니므로 쓰지 않는다.
       const tripKm = Number(t.k ?? t.km);
       const fsdKm = t.fsdKm != null ? Number(t.fsdKm) : NaN;
