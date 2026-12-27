@@ -661,7 +661,7 @@
           <button type="button" data-mt="hybrid" style="flex:1;padding:5px 0;border:0;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;background:#f1f5f9;color:#334155">위성</button>
           <button type="button" data-mt="terrain" style="flex:1;padding:5px 0;border:0;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;background:#f1f5f9;color:#334155">지형</button>
         </div>
-        <div class="topMenuVer">Version 626</div>
+        <div class="topMenuVer">Version 627</div>
       </div>
     </div>
     <div id="gmapLightBg" aria-hidden="true" style="position:absolute;inset:0;z-index:0;background:#e8ebe4;pointer-events:none"></div>
@@ -806,7 +806,7 @@
         <div id="sheetHandle" class="sheetHandle" role="button" tabindex="0" aria-label="패널 펼치기 또는 접기" aria-expanded="false"><span></span></div>
           <div id="pane2d" class="pane">
             <div id="summary2" class="summaryBtn">
-              <span class="sumTxt"><span class="title2" id="tt2"></span><div id="addrRow" style="display:none;padding:1px 0 2px;font-size:11px;color:#94a3b8;line-height:1.5"></div><span class="time2" id="tm2"></span></span>
+              <span class="sumTxt"><span class="title2" id="tt2"></span><div id="addrRow" style="padding:1px 0 2px;font-size:11px;color:#94a3b8;line-height:1.5"></div><span class="time2" id="tm2"></span></span>
               <button id="dayToggle" class="dayPill" type="button" hidden aria-label="전체 경로 보기" title="전체 경로 보기"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-route-arrow-right" aria-hidden="true"><path d="m18 22 3-3-3-3"/><path d="M9 5h8.5a1 1 0 0 1 0 7h-11a1 1 0 0 0 0 7H21"/><circle cx="6" cy="5" r="3"/></svg></button>
             </div>
             <div id="details2" class="details2">
@@ -5927,7 +5927,7 @@ function updateMeta() {
       if (odoLast) break;
     }
     $('tt2').textContent = baseTitle;
-    window.__addrSingle=false; $('addrRow').style.display='none';
+    $('addrRow').textContent = [first.a, last.b].filter(Boolean).join(' → ');
      const spanTime = (first.st && last.et) ? (first.st + ' ~ ' + last.et) : (first.st || last.et || '');
     const totalMin = sel.reduce((sum, tr) => sum + ((tr.d != null && isFinite(tr.d)) ? Number(tr.d) : 0), 0);
     $('tm2').textContent = [spanTime, totalMin > 0 ? ('총 ' + fmtDurHm(totalMin)) : '', fmtKm(state.totalKm2) + 'km', chgTxt, odoLast].filter(Boolean).join(' · ');
@@ -6865,7 +6865,7 @@ function bindUI() {
     panelEl.style.opacity = '';
     d2.classList.remove('dragging');
     panelEl.classList.toggle('docked', docked);
-    if ($('addrRow')) $('addrRow').style.display = (docked && window.__addrSingle) ? '' : 'none';
+    
     const exp = d2Open ? 'true' : 'false';
     if ($('summary2')) $('summary2').setAttribute('aria-expanded', exp);
     if ($('sheetHandle')) $('sheetHandle').setAttribute('aria-expanded', exp);
