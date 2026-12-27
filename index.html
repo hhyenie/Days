@@ -661,7 +661,7 @@
           <button type="button" data-mt="hybrid" style="flex:1;padding:5px 0;border:0;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;background:#f1f5f9;color:#334155">위성</button>
           <button type="button" data-mt="terrain" style="flex:1;padding:5px 0;border:0;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;background:#f1f5f9;color:#334155">지형</button>
         </div>
-        <div class="topMenuVer">Version 631</div>
+        <div class="topMenuVer">Version 632</div>
       </div>
     </div>
     <div id="gmapLightBg" aria-hidden="true" style="position:absolute;inset:0;z-index:0;background:#e8ebe4;pointer-events:none"></div>
@@ -4517,7 +4517,7 @@ async function exportViewer2D() {
 const hasBattVal = v => v != null && String(v).trim() !== '' && isFinite(Number(v));
 // 운행 사이 충전 판정: 다음 시작 잔량이 이전 종료보다 2% 이상 높으면 순증가분 반환
 function chargeDelta(prev, next) {
-  if (!prev || !next || prev.eb == null || next.sb == null || prev.eb === '' || next.sb === '') return 0;
+  if (!prev || !next || !hasBattVal(prev.eb) || !hasBattVal(next.sb)) return 0;
   const a = Number(prev.eb), b = Number(next.sb);
   if (!isFinite(a) || !isFinite(b)) return 0;
   const d = b - a;
@@ -4977,7 +4977,7 @@ function battKwhPerPct() {
   let e = 0, pct = 0;
   for (const t of (state.trips || [])) {
     const k = energyKwhOf(t);
-    if (t.sb == null || t.eb == null || t.sb === '' || t.eb === '') continue;
+    if (!hasBattVal(t.sb) || !hasBattVal(t.eb)) continue;
     const sb = Number(t.sb), eb = Number(t.eb), d = sb - eb;
     if (k != null && k > 0 && isFinite(sb) && isFinite(eb) && sb >= 0 && sb <= 100 && eb >= 0 && eb <= 100 && d >= 3) { e += k; pct += d; }
   }
@@ -5010,7 +5010,7 @@ function battKmPerPct() {
   let r = 0, pct = 0;
   for (const t of (state.trips || [])) {
     const raw = t && t.raw;
-    if (!raw || t.eb == null || t.eb === '') continue;
+    if (!raw || !hasBattVal(t.eb)) continue;
     const rv = raw['주행가능거리(km)'] ?? raw['주행가능거리'];
     if (rv == null || String(rv).trim() === '') continue;
     const rn = Number(String(rv).replace(/[^0-9.\-]/g, ''));
@@ -5048,7 +5048,6 @@ function toggleBattUnit() {
 }
 function renderBatt(sel) {
   const side = $('battSide'); if (!side) return false;
-  const hasBattVal = v => v != null && String(v).trim() !== '' && isFinite(Number(v));
   const trips = sel.filter(tr => hasBattVal(tr.sb) && hasBattVal(tr.eb));
   if (!trips.length) { side.hidden = true; window.__battLiveInfo = null; if (window.__battChargeAnim) { cancelAnimationFrame(window.__battChargeAnim); window.__battChargeAnim = 0; } if (window.__wholeChgAnim) { cancelAnimationFrame(window.__wholeChgAnim); window.__wholeChgAnim = 0; } updateChipsDriving(-1, false); return false; }
   let start = Number(trips[0].sb), end = Number(trips[trips.length - 1].eb);
@@ -5156,15 +5155,11 @@ function renderBatt(sel) {
       if (!window.__battChargeAnim && !window.__wholeChgAnim && !(isWhole && (state.playing || state.p > 0) && state.p < 0.99)) {
         camt.innerHTML = chargeTxt !== '-' ? chargeTxt + unitTag : chargeTxt;
       }
-      camt.style.bottom = isWhole
-        ? 'calc(50% - 17px)'
-        : 'calc(50% - 17px)';
+      camt.style.bottom = 'calc(50% - 17px)';
     } else camt.hidden = true;
     uamt.hidden = false;
     uamt.innerHTML = usedTxt !== '-' ? usedTxt + unitTag : usedTxt;
-    uamt.style.bottom = isWhole
-      ? 'calc(50% - 17px)'
-      : 'calc(50% - 17px)';
+    uamt.style.bottom = 'calc(50% - 17px)';
   }
   const _tripKey = trips.map(t => (t && (t.id || (t.date + '|' + t.a + '|' + t.b))) || '').join(',');
   if (window.__battChargeTripKey !== _tripKey) {

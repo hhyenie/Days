@@ -110,7 +110,7 @@
 <header>
   <div class="brand">
     <span>나:날 달력</span>
-    <span class="ver">v.017</span>
+    <span class="ver">v.018</span>
   </div>
   <div class="hBtns">
     <a class="iconBtn" id="backViewer" href="index.html">지도</a>
@@ -257,7 +257,7 @@
   function chargeDelta(a, b) {
     if (!a || !b || !hasBattVal(a.eb) || !hasBattVal(b.sb)) return 0;
     const d = Number(b.sb) - Number(a.eb);
-    return isFinite(d) && d >= 1 ? d : 0;
+    return isFinite(d) && Math.round(d) >= 2 ? d : 0;
   }
 
   function fmtDurHm(m) {
