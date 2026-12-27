@@ -33,6 +33,11 @@
   .calSummary .sumChg{display:inline-flex;align-items:center;gap:2px;color:var(--red);font-weight:800;vertical-align:middle}
   .calSummary .sumChg svg{transform:translateY(-0.5px)}
   .calSummary[hidden]{display:none}
+  .calSummary.loading{color:var(--muted);font-weight:700}
+  .calSpin{width:13px;height:13px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--blue);animation:calSpin .7s linear infinite;flex:0 0 auto;margin-left:2px}
+  .calSpin[hidden]{display:none}
+  @keyframes calSpin{to{transform:rotate(360deg)}}
+  .grid.loading{opacity:.52;transition:opacity .15s ease}
   .calTitleBtn{border:0;background:transparent;color:var(--ink);font:inherit;font-size:inherit;font-weight:800;padding:4px 8px;margin:-4px -8px;border-radius:10px;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
   .calTitleBtn:active{background:var(--panel)}
   .calTitleBtn svg{opacity:.55}
@@ -126,7 +131,7 @@
 <header>
   <div class="brand">
     <span>Days</span>
-    <span class="ver">v.021</span>
+    <span class="ver">v.022</span>
   </div>
   <div class="hBtns">
     <a class="iconBtn" id="backViewer" href="viewer.html">지도</a>
@@ -152,7 +157,7 @@
 
 <section class="card">
   <div class="calHead">
-    <button class="calTitle calTitleBtn" id="calTitleBtn" type="button" aria-expanded="false" aria-controls="ymPicker"><span id="calTitle">2026년 12월</span><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+    <button class="calTitle calTitleBtn" id="calTitleBtn" type="button" aria-expanded="false" aria-controls="ymPicker"><span id="calTitle">2026년 12월</span><span class="calSpin" id="calSpin" aria-label="불러오는 중" hidden></span><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
     <div class="calNav">
       <button class="todayBtn" id="todayBtn" type="button">오늘</button>
       <button class="navBtn" id="prevMon" type="button" aria-label="이전 달">‹</button>
@@ -217,6 +222,8 @@
   let curTrips = [];
   let checkedIds = new Set();
   const dayStats = {}; // YYYY-MM-DD -> {count, hasChg}
+  const monthInflight = new Map();
+  const monthNoCache = new Set(); // 캐시 없이 처음 불러오는 달 (그리드 디밍·문구 표시용)
 
   // 캐시에서 이미 본 날짜의 점 정보 미리 복원
   try {
@@ -363,12 +370,23 @@
       });
       if (mCnt > 0) {
         sumEl.hidden = false;
+        sumEl.classList.remove('loading');
         const kmTxt = mKm > 0 ? `<b>${Math.round(mKm).toLocaleString('ko-KR')}km</b><span class="sumSep">·</span>` : '';
         sumEl.innerHTML = `${kmTxt}주행 <b>${mDays}일</b><span class="sumSep">·</span><b>${mCnt}건</b>` + (mChg ? `<span class="sumSep">·</span><span class="sumChg"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>충전 ${mChg}일</span>` : '');
+      } else if (monthInflight.has(`${viewY}-${String(viewM).padStart(2, '0')}`)) {
+        sumEl.hidden = false;
+        sumEl.classList.add('loading');
+        sumEl.textContent = '달력 불러오는 중…';
       } else {
+        sumEl.classList.remove('loading');
         sumEl.hidden = true;
       }
     }
+    const viewYmKey = `${viewY}-${String(viewM).padStart(2, '0')}`;
+    const isLoadingMon = monthInflight.has(viewYmKey);
+    const spinEl = $('calSpin');
+    if (spinEl) spinEl.hidden = !isLoadingMon;
+    grid.classList.toggle('loading', isLoadingMon && monthNoCache.has(viewYmKey));
   }
 
   function onDateTap(dt) {
@@ -683,24 +701,25 @@
     pruneRangeCaches(40);
   }
 
-  const monthInflight = new Map();
   function loadMonth(y, m) {
     if (!api || !key) return Promise.resolve();
     const ym = `${y}-${String(m).padStart(2, '0')}`;
     if (monthInflight.has(ym)) return monthInflight.get(ym);
     const curYm = todayStr.slice(0, 7);
+    let cached = null;
+    try { cached = JSON.parse(localStorage.getItem(MON_CACHE_PREFIX + ym) || 'null'); } catch (e) {}
+    const hasCached = !!(cached && cached.days);
+    if (hasCached) {
+      Object.entries(cached.days).forEach(([dt, st]) => {
+        if (st && st.count > 0) dayStats[dt] = { count: st.count, km: Number(st.km) || 0, hasChg: !!st.hasChg };
+      });
+      renderCal();
+      // 이번 달은 짧게, 그 외 달은 1시간 이내 캐시면 재조회를 생략한다.
+      if (Date.now() - (Number(cached.ts) || 0) < (ym === curYm ? FRESH_MS : CACHE_TTL_MS)) return Promise.resolve();
+    } else {
+      monthNoCache.add(ym);
+    }
     const p = (async () => {
-      try {
-        const cached = JSON.parse(localStorage.getItem(MON_CACHE_PREFIX + ym) || 'null');
-        if (cached && cached.days) {
-          Object.entries(cached.days).forEach(([dt, st]) => {
-            if (st && st.count > 0) dayStats[dt] = { count: st.count, km: Number(st.km) || 0, hasChg: !!st.hasChg };
-          });
-          renderCal();
-          // 이번 달은 짧게, 그 외 달은 1시간 이내 캐시면 재조회를 생략한다.
-          if (Date.now() - (Number(cached.ts) || 0) < (ym === curYm ? FRESH_MS : CACHE_TTL_MS)) return;
-        }
-      } catch (e) {}
       try {
         const url = `${api}${api.includes('?') ? '&' : '?'}format=json&src=days&action=month&ym=${encodeURIComponent(ym)}&k=${encodeURIComponent(key)}`;
         const res = await jsonp(url);
@@ -710,11 +729,12 @@
         Object.entries(res.days).forEach(([dt, st]) => {
           if (st && st.count > 0) dayStats[dt] = { count: st.count, km: Number(st.km) || 0, hasChg: !!st.hasChg };
         });
-        renderCal();
       } catch (e) {}
     })();
     monthInflight.set(ym, p);
-    p.then(() => monthInflight.delete(ym), () => monthInflight.delete(ym));
+    renderCal();
+    const done = () => { monthInflight.delete(ym); monthNoCache.delete(ym); renderCal(); };
+    p.then(done, done);
     return p;
   }
 
