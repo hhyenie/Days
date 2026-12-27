@@ -167,7 +167,7 @@
     pointer-events:none;z-index:1;box-shadow:0 1px 2px rgba(15,23,42,.2)}
   .rgTick.chg{width:13px;height:13px;border-radius:50%;background:#dc2626;border:1.5px solid #fff;
     display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(15,23,42,.3);z-index:2}
-  .rgTick.day{width:13px;height:13px;border-radius:50%;background:#38bdf8;border:1.5px solid #fff;
+  .rgTick.day{width:15px;height:15px;border-radius:50%;background:#0284c7;border:1.5px solid #fff;
     display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(15,23,42,.3);z-index:3}
   .rgTick.day::after{content:attr(data-day);position:absolute;bottom:100%;left:50%;transform:translateX(-50%);
     margin-bottom:3px;font:800 9px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:#334155;
@@ -662,7 +662,7 @@
           <button type="button" data-mt="hybrid" style="flex:1;padding:5px 0;border:0;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;background:#f1f5f9;color:#334155">위성</button>
           <button type="button" data-mt="terrain" style="flex:1;padding:5px 0;border:0;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;background:#f1f5f9;color:#334155">지형</button>
         </div>
-        <div class="topMenuVer">Version 642</div>
+        <div class="topMenuVer">Version 643</div>
       </div>
     </div>
     <div id="gmapLightBg" aria-hidden="true" style="position:absolute;inset:0;z-index:0;background:#e8ebe4;pointer-events:none"></div>
@@ -3071,7 +3071,7 @@ function build2DTimeline() {
         if (dayLbl) dTick.setAttribute('data-day', dayLbl);
         const dayPos = hasChg ? seg.to : chgPos;
         dTick.style.left = (dayPos * 100).toFixed(2) + '%';
-        dTick.innerHTML = '<svg width="8.5" height="8.5" viewBox="0 0 24 24" fill="#fde047" stroke="#fde047" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/></svg>';
+        dTick.innerHTML = '<svg width="9.5" height="9.5" viewBox="0 0 24 24" fill="#fde047" stroke="#fde047" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.8"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/></svg>';
         tickBox.appendChild(dTick);
       }
     });
