@@ -597,7 +597,7 @@ function checkForUpdate() {
   if (!localM) return;
   const localVer = parseInt(localM[1], 10);
   if (!Number.isFinite(localVer)) return;
-  const checkUrl = 'index.html?_=' + Date.now();
+  const checkUrl = 'start.html?_=' + Date.now();
   fetch(checkUrl, { cache: 'no-store' })
     .then((res) => (res.ok ? res.text() : ''))
     .then((html) => {
