@@ -1,0 +1,781 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>나:날 달력</title>
+<style>
+  :root{
+    --bg:#f4f6f9;--card:#fff;--panel:#f1f5f9;--line:#e2e8f0;
+    --ink:#0f172a;--muted:#64748b;--subtle:#94a3b8;
+    --blue:#3e6ae1;--blue-soft:#eff6ff;--blue-line:#bfdbfe;
+    --red:#dc2626;--green:#16a34a;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",sans-serif;min-height:100dvh}
+  body{display:flex;flex-direction:column;max-width:560px;margin:0 auto;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+  header{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 8px;gap:8px;position:sticky;top:0;background:var(--bg);z-index:10}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px;letter-spacing:-.2px}
+  .brand .ver{font-size:10px;font-weight:700;color:var(--subtle);background:#e2e8f0;padding:2px 6px;border-radius:999px}
+  .hBtns{display:flex;align-items:center;gap:6px}
+  .iconBtn{height:34px;padding:0 11px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font-size:12.5px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:5px;text-decoration:none}
+  .iconBtn:active{transform:scale(.96)}
+
+  .card{background:var(--card);border-radius:16px;margin:0 12px 12px;padding:14px;box-shadow:0 1px 3px rgba(15,23,42,.05),0 0 0 1px rgba(15,23,42,.04)}
+  .calHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+  .calTitle{font-size:17px;font-weight:800;letter-spacing:-.2px}
+  .calSummary{display:block;text-align:center;margin-bottom:10px;padding:7px 10px;border-radius:10px;background:#f1f5f9;font-size:12px;font-weight:700;color:#475569;font-variant-numeric:tabular-nums;line-height:1.4}
+  .calSummary b{color:var(--ink);font-weight:800}
+  .calSummary .sumSep{margin:0 6px;color:#94a3b8}
+  .calSummary .sumChg{display:inline-flex;align-items:center;gap:2px;color:var(--red);font-weight:800;vertical-align:middle}
+  .calSummary .sumChg svg{transform:translateY(-0.5px)}
+  .calSummary[hidden]{display:none}
+  .calNav{display:flex;align-items:center;gap:4px}
+  .navBtn{width:34px;height:34px;border:0;border-radius:10px;background:var(--panel);color:var(--ink);font-size:16px;font-weight:700;cursor:pointer;display:grid;place-items:center}
+  .navBtn:active{transform:scale(.94)}
+  .todayBtn{height:34px;padding:0 10px;border:0;border-radius:10px;background:var(--blue-soft);color:var(--blue);font-size:12.5px;font-weight:800;cursor:pointer}
+  .todayBtn:active{transform:scale(.95)}
+
+  .wkRow{display:grid;grid-template-columns:repeat(7,1fr);margin-bottom:4px;text-align:center;font-size:11.5px;font-weight:700;color:var(--subtle)}
+  .wkRow span:first-child{color:#ef4444}
+  .wkRow span:last-child{color:#2563eb}
+  .grid{display:grid;grid-template-columns:repeat(7,1fr);row-gap:3px;column-gap:0}
+  .cell{position:relative;aspect-ratio:1/1.05;border:0;border-radius:12px;background:transparent;color:var(--ink);font-size:14px;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0;transition:background .15s ease,transform .1s ease}
+  .cell:active{transform:scale(.92)}
+  .cell.out{color:#cbd5e1;font-weight:500}
+  .cell.noTrip:not(.out):not(.sel):not(.inRange){color:#94a3b8;font-weight:500}
+  .cell.sun:not(.out):not(.noTrip){color:#ef4444}
+  .cell.sat:not(.out):not(.noTrip){color:#2563eb}
+  .cell.sun.noTrip:not(.out):not(.sel):not(.inRange){color:#fca5a5}
+  .cell.sat.noTrip:not(.out):not(.sel):not(.inRange){color:#93c5fd}
+  .cell.today{box-shadow:inset 0 0 0 1.5px var(--blue-line);background:#f8fbff}
+  .cell.sel{background:var(--blue)!important;color:#fff!important;box-shadow:0 3px 10px rgba(62,106,225,.28)}
+  .cell.inRange{background:var(--blue-soft)!important;color:var(--blue)!important;border-radius:0}
+  .cell.rangeStart{border-radius:12px 0 0 12px!important}
+  .cell.rangeEnd{border-radius:0 12px 12px 0!important}
+  .cell.rangeStart.rangeEnd{border-radius:12px!important}
+  .cell .dots{display:flex;gap:3px;height:14px;align-items:center;justify-content:center}
+  .dot{width:5px;height:5px;border-radius:999px;background:var(--blue)}
+  .dot.chg{width:13px;height:13px;border-radius:999px;background:var(--red);color:#fff;display:inline-flex;align-items:center;justify-content:center;flex:0 0 13px}
+  .dot.chg svg{width:8.5px;height:8.5px;display:block}
+  .cell.sel .dot{background:#fff}
+  .cell.sel .dot.chg{background:#fde047;color:#1e293b}
+  .cell .cnt{position:absolute;top:4px;right:5px;font-size:9px;font-weight:800;color:var(--muted);line-height:1}
+  .cell.sel .cnt{color:rgba(255,255,255,.85)}
+
+  .listHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  .listTitle{font-size:16px;font-weight:800;letter-spacing:-.2px}
+  .listSub{font-size:12px;font-weight:600;color:var(--muted);margin-top:2px}
+  .allBtn{flex:0 0 auto;height:36px;padding:0 13px;border:0;border-radius:10px;background:var(--blue);color:#fff;font-size:12.5px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:5px;text-decoration:none;white-space:nowrap}
+  .allBtn:active{transform:scale(.96)}
+  .allBtn.ghost{background:var(--panel);color:var(--ink)}
+
+  .status{padding:24px 8px;text-align:center;color:var(--muted);font-size:13.5px;font-weight:600;line-height:1.5}
+  .spinner{width:20px;height:20px;border:2.5px solid #e2e8f0;border-top-color:var(--blue);border-radius:50%;animation:sp .7s linear infinite;margin:0 auto 10px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+
+  .trips{display:flex;flex-direction:column;gap:8px}
+  .dayDiv{display:flex;align-items:center;gap:6px;margin:6px 2px 0;font-size:12.5px;font-weight:800;color:#475569;letter-spacing:-.1px}
+  .dayDiv:first-child{margin-top:0}
+  .dayDiv::after{content:"";width:5px;height:5px;border-radius:999px;background:var(--blue);opacity:.75}
+  .chgDiv{display:flex;align-items:center;gap:8px;margin:1px 4px;font-size:11.5px;font-weight:800;color:var(--red)}
+  .chgDiv::before,.chgDiv::after{content:"";flex:1;height:1px;background:#fecaca}
+  .chgDiv span{display:inline-flex;align-items:center;gap:3px;padding:3px 10px;border-radius:999px;background:#fef2f2;border:1px solid #fee2e2;white-space:nowrap}
+  .tripRow{display:flex;align-items:stretch;gap:10px;padding:11px 12px;border-radius:12px;background:#f8fafc;border:1px solid var(--line);transition:border-color .15s ease,background .15s ease}
+  .tripRow.checked{background:var(--blue-soft);border-color:var(--blue)}
+  .chkWrap{display:flex;align-items:center;justify-content:center;flex:0 0 26px;cursor:pointer}
+  .chk{width:20px;height:20px;border-radius:6px;border:1.8px solid #cbd5e1;background:#fff;display:grid;place-items:center;color:#fff;transition:all .15s ease}
+  .tripRow.checked .chk{background:var(--blue);border-color:var(--blue)}
+  .tripMain{flex:1;min-width:0;cursor:pointer;text-decoration:none;color:inherit;display:flex;flex-direction:column;gap:3px}
+  .tTop{display:flex;align-items:center;justify-content:space-between;gap:6px}
+  .tRoute{font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tTime{flex:0 0 auto;font-size:11.5px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+  .tMeta{display:flex;flex-wrap:wrap;gap:6px 9px;font-size:12px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+  .tMeta b{color:var(--ink);font-weight:700}
+  .tBadge{display:inline-flex;align-items:center;gap:2px;font-size:10.5px;font-weight:800;padding:1px 6px;border-radius:999px;background:#fee2e2;color:var(--red)}
+
+  @keyframes barUp{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+  .actionBar{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:20;margin:auto 12px calc(10px + env(safe-area-inset-bottom));padding:8px;border-radius:999px;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);box-shadow:0 10px 28px rgba(15,23,42,.16),0 0 0 1px rgba(15,23,42,.06);display:flex;gap:8px;animation:barUp .18s ease-out}
+  .actionBar[hidden]{display:none}
+  .actionBtn{flex:1;height:44px;border:0;border-radius:999px;font-size:14px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+  .actionBtn.primary{background:var(--blue);color:#fff;box-shadow:0 3px 10px rgba(62,106,225,.28)}
+  .actionBtn.secondary{flex:0 0 auto;padding:0 18px;background:var(--panel);color:var(--ink);border:0}
+
+  .setupBox{display:flex;flex-direction:column;gap:10px}
+  .setupBox label{font-size:12px;font-weight:700;color:var(--muted)}
+  .setupBox input{width:100%;height:40px;border:1px solid var(--line);border-radius:10px;padding:0 11px;font-size:13px;background:#f8fafc}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span>나:날 달력</span>
+    <span class="ver">v.016</span>
+  </div>
+  <div class="hBtns">
+    <a class="iconBtn" id="backViewer" href="index.html">지도</a>
+    <button class="iconBtn" id="cfgBtn" type="button" title="API 설정">설정</button>
+  </div>
+</header>
+
+<section class="card" id="setupCard" hidden>
+  <div class="setupBox">
+    <div style="font-size:14px;font-weight:800">연결 정보 입력</div>
+    <div style="font-size:12px;color:var(--muted);line-height:1.45">텔레그램에서 여는 <code>index.html</code> 링크로 한 번만 접속하면 자동으로 저장돼요. 직접 넣을 수도 있어요.</div>
+    <div>
+      <label for="inApi">Apps Script /exec 주소</label>
+      <input id="inApi" type="url" placeholder="https://script.google.com/macros/s/.../exec">
+    </div>
+    <div>
+      <label for="inKey">접근 키 (k)</label>
+      <input id="inKey" type="text" placeholder="WEB_KEY">
+    </div>
+    <button class="allBtn" id="saveCfg" type="button" style="justify-content:center;height:40px">저장하고 불러오기</button>
+  </div>
+</section>
+
+<section class="card">
+  <div class="calHead">
+    <div class="calTitle" id="calTitle">2026년 12월</div>
+    <div class="calNav">
+      <button class="todayBtn" id="todayBtn" type="button">오늘</button>
+      <button class="navBtn" id="prevMon" type="button" aria-label="이전 달">‹</button>
+      <button class="navBtn" id="nextMon" type="button" aria-label="다음 달">›</button>
+    </div>
+  </div>
+  <div class="calSummary" id="calSummary" hidden></div>
+  <div class="wkRow"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+  <div class="grid" id="calGrid"></div>
+</section>
+
+<section class="card" style="flex:1">
+  <div class="listHead">
+    <div>
+      <div class="listTitle" id="dayTitle">-</div>
+      <div class="listSub" id="daySub">날짜를 선택하면 경로 목록을 불러와요.</div>
+    </div>
+    <button class="allBtn" id="openAllBtn" type="button" hidden>전체 선택</button>
+  </div>
+  <div id="listBody"></div>
+</section>
+
+<div class="actionBar" id="actionBar" hidden>
+  <button class="actionBtn secondary" id="clearSelBtn" type="button">해제</button>
+  <button class="actionBtn primary" id="openSelBtn" type="button">선택한 0건 보기</button>
+</div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const CACHE_TTL_MS = 60 * 60 * 1000; // 캐시 1시간 지나면 백그라운드 재조회
+  const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const CACHE_PREFIX = 'tepilot_cal_v1_';
+  const MON_CACHE_PREFIX = 'tepilot_mon_v1_';
+  const RNG_CACHE_PREFIX = 'tepilot_rng_v1_';
+  const FRESH_MS = 45 * 1000; // 오늘·이번 달도 이 안에서는 재조회 생략 (즉시 표시 유지)
+  const qs = new URLSearchParams(location.search);
+
+  let api = qs.get('api') || localStorage.getItem('tepilot_api') || '';
+  let key = qs.get('k') || localStorage.getItem('tepilot_key') || '';
+  if (qs.get('api')) localStorage.setItem('tepilot_api', api);
+  if (qs.get('k')) localStorage.setItem('tepilot_key', key);
+
+  const kstToday = () => {
+    const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+    const get = (t) => (parts.find(p => p.type === t) || {}).value || '';
+    return `${get('year')}-${get('month')}-${get('day')}`;
+  };
+  const todayStr = kstToday();
+  const isDay = (v) => /^\d{4}-\d{2}-\d{2}$/.test(v || '');
+  const initDay = isDay(qs.get('day')) ? qs.get('day') : todayStr;
+  let rangeStart = isDay(qs.get('from')) ? qs.get('from') : initDay;
+  let rangeEnd = isDay(qs.get('to')) ? qs.get('to') : rangeStart;
+  if (rangeEnd < rangeStart) { const t = rangeStart; rangeStart = rangeEnd; rangeEnd = t; }
+  let awaitingEnd = false; // 하루를 막 골라 다음 탭으로 기간을 넓힐 수 있는 상태
+  let viewY = Number(rangeStart.slice(0, 4));
+  let viewM = Number(rangeStart.slice(5, 7)); // 1-12
+  let curTrips = [];
+  let checkedIds = new Set();
+  const dayStats = {}; // YYYY-MM-DD -> {count, hasChg}
+
+  // 캐시에서 이미 본 날짜의 점 정보 미리 복원
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(CACHE_PREFIX)) {
+        const dt = k.slice(CACHE_PREFIX.length);
+        const raw = JSON.parse(localStorage.getItem(k) || 'null');
+        if (raw && Array.isArray(raw.trips)) {
+          dayStats[dt] = summarizeStats(raw.trips);
+          if (raw.trips.some(t => t && (t.enc || t.raw))) {
+            try { localStorage.setItem(k, JSON.stringify({ ts: raw.ts || Date.now(), trips: slimTrips(raw.trips) })); } catch (e) {}
+          }
+        }
+      } else if (k && k.startsWith(MON_CACHE_PREFIX)) {
+        const mraw = JSON.parse(localStorage.getItem(k) || 'null');
+        if (mraw && mraw.days) {
+          Object.entries(mraw.days).forEach(([dt, st]) => {
+            if (st && st.count > 0) dayStats[dt] = { count: st.count, km: Number(st.km) || 0, hasChg: !!st.hasChg };
+          });
+        }
+      }
+    }
+  } catch (e) {}
+
+  // 목록 표시에 필요한 필드만 캐시에 남긴다 (enc 경로 인코딩·raw 등 무거운 필드 제외).
+  function slimTrip(t) {
+    // 시작 시 캐시 복원에서도 호출되므로 키 목록은 함수 안에 둔다 (const 초기화 순서 회피).
+    const keys = ['id', 'dt', 'st', 'et', 'a', 'b', 'aa', 'ba', 'k', 'km', 'd', 'sb', 'eb', 'fsdKm'];
+    const o = {};
+    if (t && typeof t === 'object') keys.forEach(k => { if (t[k] !== undefined) o[k] = t[k]; });
+    return o;
+  }
+  function slimTrips(trips) { return (Array.isArray(trips) ? trips : []).map(slimTrip); }
+  function sameTrips(a, b) {
+    try { return JSON.stringify(slimTrips(a)) === JSON.stringify(slimTrips(b)); } catch (e) { return false; }
+  }
+  function addDays(dt, n) {
+    const [y, m, d] = dt.split('-').map(Number);
+    return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
+  }
+  function rangeDayCount(fromDt, toDt) {
+    const a = Date.parse(fromDt + 'T00:00:00Z'), b = Date.parse(toDt + 'T00:00:00Z');
+    return Math.round((b - a) / 86400000) + 1;
+  }
+
+  function summarizeStats(trips) {
+    let hasChg = false, km = 0;
+    for (let i = 0; i < trips.length; i++) {
+      km += Number(trips[i] && (trips[i].k ?? trips[i].km)) || 0;
+      if (i < trips.length - 1 && chargeDelta(trips[i], trips[i + 1]) > 0) hasChg = true;
+    }
+    return { count: trips.length, km: Math.round(km * 10) / 10, hasChg };
+  }
+
+  function chargeDelta(a, b) {
+    if (!a || !b || a.eb == null || b.sb == null) return 0;
+    const d = Number(b.sb) - Number(a.eb);
+    return isFinite(d) && d >= 1 ? d : 0;
+  }
+
+  function fmtDurHm(m) {
+    const t = Math.round(Number(m) || 0);
+    if (t >= 60) {
+      const h = Math.floor(t / 60), r = t % 60;
+      return r ? `${h}시간 ${r}분` : `${h}시간`;
+    }
+    return `${t}분`;
+  }
+
+  function shortPlace(s, max = 10) {
+    const txt = String(s || '').trim().replace(/^(서울특별시|경기도|인천광역시|부산광역시|대구광역시|대전광역시|광주광역시|울산광역시|세종특별자치시|강원특별자치도|충청북도|충청남도|전북특별자치도|전라남도|경상북도|경상남도|제주특별자치도)\s*/, '');
+    return txt.length > max ? txt.slice(0, max) + '…' : txt;
+  }
+
+  function viewerUrl(params) {
+    const u = new URL('index.html', location.href);
+    if (api) u.searchParams.set('api', api);
+    if (key) u.searchParams.set('k', key);
+    Object.entries(params).forEach(([k, v]) => { if (v != null && v !== '') u.searchParams.set(k, v); });
+    return u.toString();
+  }
+
+  function updateBackLink() {
+    $('backViewer').href = viewerUrl({ from: rangeStart, to: rangeEnd });
+  }
+
+  function renderCal() {
+    $('calTitle').textContent = `${viewY}년 ${viewM}월`;
+    const grid = $('calGrid');
+    grid.innerHTML = '';
+    const firstDow = new Date(viewY, viewM - 1, 1).getDay();
+    const lastDate = new Date(viewY, viewM, 0).getDate();
+    const prevLast = new Date(viewY, viewM - 1, 0).getDate();
+    const total = Math.ceil((firstDow + lastDate) / 7) * 7;
+
+    for (let i = 0; i < total; i++) {
+      let y = viewY, m = viewM, d, out = false;
+      if (i < firstDow) {
+        d = prevLast - firstDow + 1 + i;
+        m--; if (m < 1) { m = 12; y--; }
+        out = true;
+      } else if (i >= firstDow + lastDate) {
+        d = i - firstDow - lastDate + 1;
+        m++; if (m > 12) { m = 1; y++; }
+        out = true;
+      } else {
+        d = i - firstDow + 1;
+      }
+      const dt = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      const dow = i % 7;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      let cls = 'cell' + (out ? ' out' : '') + (dow === 0 ? ' sun' : dow === 6 ? ' sat' : '') + (dt === todayStr ? ' today' : '');
+      const isS = dt === rangeStart;
+      const isE = dt === rangeEnd;
+      const inR = dt > rangeStart && dt < rangeEnd;
+      if (isS || isE) cls += ' sel';
+      if (inR) cls += ' inRange';
+      if (isS && rangeStart !== rangeEnd) cls += ' rangeStart';
+      if (isE && rangeStart !== rangeEnd) cls += ' rangeEnd';
+      const st = dayStats[dt];
+      if (!st || !(st.count > 0)) cls += ' noTrip';
+      btn.className = cls;
+      btn.innerHTML = `<span>${d}</span>`
+        + (st && st.count > 0 ? `<span class="cnt">${Number(st.count) || 0}</span>` : '')
+        + `<span class="dots">${st && st.count > 0 ? `<span class="dot"></span>${st.hasChg ? '<span class="dot chg" aria-label="충전"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></span>' : ''}` : ''}</span>`;
+      btn.addEventListener('click', () => onDateTap(dt));
+      grid.appendChild(btn);
+    }
+    // 월간 1줄 요약 바 (실제 dayStats 기반)
+    const sumEl = $('calSummary');
+    if (sumEl) {
+      const ym = `${viewY}-${String(viewM).padStart(2, '0')}-`;
+      let mDays = 0, mCnt = 0, mKm = 0, mChg = 0;
+      Object.entries(dayStats).forEach(([dt, st]) => {
+        if (!dt.startsWith(ym) || !st || !(st.count > 0)) return;
+        mDays++;
+        mCnt += Number(st.count) || 0;
+        mKm += Number(st.km) || 0;
+        if (st.hasChg) mChg++;
+      });
+      if (mCnt > 0) {
+        sumEl.hidden = false;
+        const kmTxt = mKm > 0 ? `<b>${Math.round(mKm).toLocaleString('ko-KR')}km</b><span class="sumSep">·</span>` : '';
+        sumEl.innerHTML = `${kmTxt}주행 <b>${mDays}일</b><span class="sumSep">·</span><b>${mCnt}건</b>` + (mChg ? `<span class="sumSep">·</span><span class="sumChg"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>충전 ${mChg}일</span>` : '');
+      } else {
+        sumEl.hidden = true;
+      }
+    }
+  }
+
+  function onDateTap(dt) {
+    // 첫 탭은 그 하루(시작=종료), 이어서 다른 날짜를 탭하면 기간으로 확장,
+    // 기간이 잡힌 뒤의 탭은 그 하루로 새로 시작한다.
+    if (awaitingEnd && dt !== rangeStart) {
+      if (dt < rangeStart) rangeStart = dt;
+      else rangeEnd = dt;
+      awaitingEnd = false;
+    } else {
+      rangeStart = dt;
+      rangeEnd = dt;
+      awaitingEnd = true;
+    }
+    const y = Number(dt.slice(0, 4)), m = Number(dt.slice(5, 7));
+    if (y !== viewY || m !== viewM) { viewY = y; viewM = m; loadMonth(viewY, viewM); }
+    selectRange(rangeStart, rangeEnd);
+  }
+
+  async function selectRange(fromDt, toDt) {
+    const single = fromDt === toDt;
+    const label = single ? fmtDayHeading(fromDt) : `${fromDt} ~ ${toDt}`;
+    const stillCurrent = () => rangeStart === fromDt && rangeEnd === toDt;
+    renderCal();
+    updateBackLink();
+    if (!api || !key) {
+      $('setupCard').hidden = false;
+      $('dayTitle').textContent = label;
+      $('daySub').textContent = '연결 정보가 필요해요.';
+      $('openAllBtn').hidden = true;
+      $('listBody').innerHTML = '<div class="status">위에서 Apps Script 주소와 키를 입력해 주세요.</div>';
+      return;
+    }
+    // 하루는 날짜 캐시, 기간은 기간 캐시(없으면 날짜 캐시 조립)를 먼저 즉시 표시한다.
+    let cached = single
+      ? readCache(fromDt)
+      : (readRangeCache(fromDt, toDt) || assembleRangeCache(fromDt, toDt));
+    if (cached) {
+      renderTrips(label, cached.trips, single ? fromDt : null);
+      // 오늘 포함이면 짧게, 아니면 1시간 이내 캐시는 재조회를 생략한다.
+      // 오래된 캐시는 스피너 없이 먼저 보여주고 아래에서 백그라운드로 갱신한다.
+      const includesToday = fromDt <= todayStr && todayStr <= toDt;
+      if (Date.now() - (Number(cached.ts) || 0) < (includesToday ? FRESH_MS : CACHE_TTL_MS)) {
+        schedulePrefetch();
+        return;
+      }
+    }
+    if (!cached) {
+      $('dayTitle').textContent = label;
+      $('daySub').textContent = '불러오는 중…';
+      $('openAllBtn').hidden = true;
+      $('listBody').innerHTML = `<div class="status"><div class="spinner"></div>${single ? '경로' : '기간 경로'} 목록을 불러오고 있어요</div>`;
+    }
+    try {
+      const q = single
+        ? `day=${encodeURIComponent(fromDt)}`
+        : `from=${encodeURIComponent(fromDt)}&to=${encodeURIComponent(toDt)}`;
+      const res = await fetchTrips(q);
+      const trips = res.trips || [];
+      if (single) writeCache(fromDt, trips);
+      else { writeRangeCache(fromDt, toDt, trips); splitRangeToDayCaches(fromDt, toDt, trips); }
+      // 캐시와 내용이 같으면 다시 그리지 않아 깜빡임·체크 초기화를 피한다.
+      if (stillCurrent() && !(cached && sameTrips(cached.trips, trips))) {
+        renderTrips(label, trips, single ? fromDt : null);
+      }
+    } catch (err) {
+      if (!cached && stillCurrent()) {
+        $('daySub').textContent = '불러오기 실패';
+        $('listBody').innerHTML = `<div class="status">오류: ${esc(err.message || err)}</div>`;
+      }
+    }
+    schedulePrefetch();
+  }
+
+  // 같은 조회가 겹치면 한 번만 요청한다 (프리페치와 탭이 겹칠 때).
+  const tripInflight = new Map();
+  function fetchTrips(q) {
+    if (tripInflight.has(q)) return tripInflight.get(q);
+    const url = `${api}${api.includes('?') ? '&' : '?'}format=json&${q}&k=${encodeURIComponent(key)}`;
+    const p = (async () => {
+      const res = await jsonp(url);
+      if (!res || !res.ok) throw new Error((res && res.error) || '조회 실패');
+      return res;
+    })();
+    tripInflight.set(q, p);
+    p.then(() => tripInflight.delete(q), () => tripInflight.delete(q));
+    return p;
+  }
+
+  function jsonp(url) {
+    return new Promise((resolve, reject) => {
+      const cb = 'tp_cal_cb_' + Math.random().toString(36).slice(2, 10);
+      const sep = url.includes('?') ? '&' : '?';
+      const sc = document.createElement('script');
+      let done = false;
+      const timer = setTimeout(() => { if (!done) { done = true; cleanup(); reject(new Error('응답 시간 초과')); } }, 20000);
+      function cleanup() { clearTimeout(timer); delete window[cb]; sc.remove(); }
+      window[cb] = (data) => { if (!done) { done = true; cleanup(); resolve(data); } };
+      sc.onerror = () => { if (!done) { done = true; cleanup(); reject(new Error('네트워크 오류')); } };
+      sc.src = url + sep + 'callback=' + cb;
+      document.head.appendChild(sc);
+    });
+  }
+
+  function fmtDayHeading(dt) {
+    const [y, m, d] = dt.split('-').map(Number);
+    const w = ['일', '월', '화', '수', '목', '금', '토'][new Date(y, m - 1, d).getDay()];
+    return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')} (${w})`;
+  }
+
+  const CHECK_SVG = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+
+  function renderTrips(label, trips, singleDt) {
+    // 시트 행 순서(기록된 순서)가 아니라 날짜·출발 시각순으로 정렬한다.
+    // 충전 등으로 나중에 기록된 구간이 위에 뜨는 것을 막는다.
+    curTrips = (Array.isArray(trips) ? trips.slice() : []).sort((a, b) => {
+      const ka = `${a.dt || ''} ${a.st || a.et || ''}`;
+      const kb = `${b.dt || ''} ${b.st || b.et || ''}`;
+      return ka < kb ? -1 : ka > kb ? 1 : 0;
+    });
+    // 재렌더(캐시→갱신)해도 체크를 유지하고, 목록에서 사라진 id만 제거한다.
+    const presentIds = new Set(curTrips.map(t => t.id));
+    checkedIds = new Set([...checkedIds].filter(id => presentIds.has(id)));
+    updateActionBar();
+    $('dayTitle').textContent = label;
+    if (singleDt) dayStats[singleDt] = summarizeStats(curTrips);
+    renderCal();
+    updateBackLink();
+
+    if (!curTrips.length) {
+      $('openAllBtn').hidden = true;
+      $('daySub').textContent = '주행 기록이 없어요.';
+      $('listBody').innerHTML = `<div class="status">${singleDt ? '이 날' : '이 기간에'} 저장된 주행 경로가 없어요.</div>`;
+      return;
+    }
+
+    const totalKm = curTrips.reduce((s, t) => s + (Number(t.k ?? t.km) || 0), 0);
+    const totalMin = curTrips.reduce((s, t) => s + (Number(t.d) || 0), 0);
+    let chgCnt = 0;
+    for (let i = 0; i < curTrips.length - 1; i++) if (chargeDelta(curTrips[i], curTrips[i + 1]) > 0) chgCnt++;
+
+    $('daySub').textContent = `${curTrips.length}건 · ${totalKm.toFixed(1)}km · ${fmtDurHm(totalMin)}` + (chgCnt ? ` · 충전 ${chgCnt}회` : '');
+    $('openAllBtn').hidden = false;
+
+    const wrap = document.createElement('div');
+    wrap.className = 'trips';
+    const isMultiDay = rangeStart !== rangeEnd;
+    let lastDay = '';
+    const DOW_KO = ['일', '월', '화', '수', '목', '금', '토'];
+    const fmtDayDiv = (dt) => {
+      if (!dt || !/^\d{4}-\d{2}-\d{2}$/.test(dt)) return '';
+      const [, mm, dd] = dt.split('-').map(Number);
+      const dw = DOW_KO[new Date(dt + 'T00:00:00').getDay()];
+      return `${mm}월 ${dd}일 (${dw})`;
+    };
+
+    curTrips.forEach((t, i) => {
+      const chg = i < curTrips.length - 1 ? Math.round(chargeDelta(t, curTrips[i + 1])) : 0;
+      if (isMultiDay && t.dt && t.dt !== lastDay) {
+        lastDay = t.dt;
+        const dd = document.createElement('div');
+        dd.className = 'dayDiv';
+        dd.textContent = fmtDayDiv(t.dt);
+        wrap.appendChild(dd);
+      }
+      const row = document.createElement('div');
+      row.className = 'tripRow' + (checkedIds.has(t.id) ? ' checked' : '');
+
+      const toggleRow = () => {
+        if (checkedIds.has(t.id)) checkedIds.delete(t.id);
+        else checkedIds.add(t.id);
+        const on = checkedIds.has(t.id);
+        row.classList.toggle('checked', on);
+        chkWrap.querySelector('.chk').innerHTML = on ? CHECK_SVG : '';
+        updateActionBar();
+      };
+      row.style.cursor = 'pointer';
+      row.addEventListener('click', toggleRow);
+
+      const chkWrap = document.createElement('div');
+      chkWrap.className = 'chkWrap';
+      chkWrap.innerHTML = `<div class="chk" aria-hidden="true">${checkedIds.has(t.id) ? CHECK_SVG : ''}</div>`;
+
+      const a = document.createElement('div');
+      a.className = 'tripMain';
+      const from = shortPlace(t.aa || t.a, 8) || '출발';
+      const to = shortPlace(t.ba || t.b, 8) || '도착';
+      const timeStr = (t.st && t.et) ? `${t.st}~${t.et}` : (t.st || t.et || '');
+      const battStr = (t.sb != null && t.eb != null) ? `${Math.round(t.sb)}→${Math.round(t.eb)}%` : '';
+      // 누적 사용률(fr/fp/FSD사용률)은 구간 값이 아니므로 쓰지 않는다.
+      const tripKm = Number(t.k ?? t.km);
+      const fsdKm = t.fsdKm != null ? Number(t.fsdKm) : NaN;
+      const fsdVal = (isFinite(fsdKm) && isFinite(tripKm) && tripKm > 0)
+        ? Math.max(0, Math.min(100, Math.round(fsdKm / tripKm * 100)))
+        : null;
+
+      a.innerHTML = `
+        <div class="tTop">
+          <div class="tRoute">${esc(from)} → ${esc(to)}</div>
+          <div class="tTime">${esc(timeStr)}</div>
+        </div>
+        <div class="tMeta">
+          <span><b>${Number(t.k ?? t.km ?? 0).toFixed(1)}km</b></span>
+          <span>${fmtDurHm(t.d)}</span>
+          ${battStr ? `<span>🔋 ${battStr}</span>` : ''}
+          ${fsdVal != null && isFinite(fsdVal) ? `<span>FSD ${fsdVal}%</span>` : ''}
+        </div>
+      `;
+
+      row.appendChild(chkWrap);
+      row.appendChild(a);
+      wrap.appendChild(row);
+      if (chg > 0) {
+        const cd = document.createElement('div');
+        cd.className = 'chgDiv';
+        cd.innerHTML = `<span><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>+${chg}% 충전</span>`;
+        wrap.appendChild(cd);
+      }
+    });
+
+    $('listBody').innerHTML = '';
+    $('listBody').appendChild(wrap);
+  }
+
+  function updateActionBar() {
+    const n = checkedIds.size;
+    $('actionBar').hidden = n === 0;
+    $('openSelBtn').textContent = n === 1 ? '선택한 경로 보기' : `선택한 ${n}건 보기`;
+    const allOn = curTrips.length > 0 && curTrips.every(t => checkedIds.has(t.id));
+    $('openAllBtn').textContent = allOn ? '전체 해제' : '전체 선택';
+    $('openAllBtn').setAttribute('aria-pressed', allOn ? 'true' : 'false');
+  }
+
+  function readCacheEntry(k) {
+    try {
+      const v = JSON.parse(localStorage.getItem(k) || 'null');
+      return (v && Array.isArray(v.trips)) ? v : null;
+    } catch (e) { return null; }
+  }
+  function readCache(dt) { return readCacheEntry(CACHE_PREFIX + dt); }
+  function readRangeCache(fromDt, toDt) { return readCacheEntry(RNG_CACHE_PREFIX + fromDt + '_' + toDt); }
+
+  // 날짜별 캐시가 전부 있으면 기간 목록을 조립해 즉시 표시한다.
+  function assembleRangeCache(fromDt, toDt) {
+    const n = rangeDayCount(fromDt, toDt);
+    if (!(n > 1) || n > 62) return null;
+    let ts = Infinity;
+    const trips = [];
+    for (let i = 0; i < n; i++) {
+      const c = readCache(addDays(fromDt, i));
+      if (!c) return null;
+      ts = Math.min(ts, Number(c.ts) || 0);
+      trips.push(...c.trips);
+    }
+    return { ts, trips };
+  }
+
+  // 기간 조회 결과를 날짜별 캐시로 나눠 저장해, 이후 하루 탭도 즉시 뜨게 한다.
+  function splitRangeToDayCaches(fromDt, toDt, trips) {
+    const n = rangeDayCount(fromDt, toDt);
+    if (!(n > 1) || n > 62) return;
+    if (trips.some(t => !isDay(t && t.dt))) return;
+    const byDay = {};
+    trips.forEach(t => { if (t.dt >= fromDt && t.dt <= toDt) (byDay[t.dt] = byDay[t.dt] || []).push(t); });
+    for (let i = 0; i < n; i++) {
+      const dt = addDays(fromDt, i);
+      writeCache(dt, byDay[dt] || []);
+    }
+  }
+
+  function cacheKeysWithTs() {
+    const out = [];
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k || !(k.startsWith(CACHE_PREFIX) || k.startsWith(MON_CACHE_PREFIX) || k.startsWith(RNG_CACHE_PREFIX))) continue;
+        const m = /"ts":(\d+)/.exec(localStorage.getItem(k) || '');
+        out.push({ k, ts: m ? Number(m[1]) : 0 });
+      }
+    } catch (e) {}
+    return out.sort((a, b) => a.ts - b.ts);
+  }
+  function evictOldCaches() {
+    const keys = cacheKeysWithTs();
+    keys.slice(0, Math.max(10, Math.ceil(keys.length * 0.2))).forEach(({ k }) => {
+      try { localStorage.removeItem(k); } catch (e) {}
+    });
+  }
+  function pruneRangeCaches(max) {
+    const keys = cacheKeysWithTs().filter(({ k }) => k.startsWith(RNG_CACHE_PREFIX));
+    keys.slice(0, Math.max(0, keys.length - max)).forEach(({ k }) => {
+      try { localStorage.removeItem(k); } catch (e) {}
+    });
+  }
+  function writeCacheEntry(k, obj) {
+    const str = JSON.stringify(obj);
+    try { localStorage.setItem(k, str); }
+    catch (e) {
+      evictOldCaches(); // 용량 초과 시 오래된 캐시부터 비우고 한 번 더 시도
+      try { localStorage.setItem(k, str); } catch (e2) {}
+    }
+  }
+  function writeCache(dt, trips) {
+    writeCacheEntry(CACHE_PREFIX + dt, { ts: Date.now(), trips: slimTrips(trips) });
+  }
+  function writeRangeCache(fromDt, toDt, trips) {
+    writeCacheEntry(RNG_CACHE_PREFIX + fromDt + '_' + toDt, { ts: Date.now(), trips: slimTrips(trips) });
+    pruneRangeCaches(40);
+  }
+
+  const monthInflight = new Map();
+  function loadMonth(y, m) {
+    if (!api || !key) return Promise.resolve();
+    const ym = `${y}-${String(m).padStart(2, '0')}`;
+    if (monthInflight.has(ym)) return monthInflight.get(ym);
+    const curYm = todayStr.slice(0, 7);
+    const p = (async () => {
+      try {
+        const cached = JSON.parse(localStorage.getItem(MON_CACHE_PREFIX + ym) || 'null');
+        if (cached && cached.days) {
+          Object.entries(cached.days).forEach(([dt, st]) => {
+            if (st && st.count > 0) dayStats[dt] = { count: st.count, km: Number(st.km) || 0, hasChg: !!st.hasChg };
+          });
+          renderCal();
+          // 이번 달은 짧게, 그 외 달은 1시간 이내 캐시면 재조회를 생략한다.
+          if (Date.now() - (Number(cached.ts) || 0) < (ym === curYm ? FRESH_MS : CACHE_TTL_MS)) return;
+        }
+      } catch (e) {}
+      try {
+        const url = `${api}${api.includes('?') ? '&' : '?'}format=json&action=month&ym=${encodeURIComponent(ym)}&k=${encodeURIComponent(key)}`;
+        const res = await jsonp(url);
+        if (!res || !res.ok || res.mode !== 'month' || !res.days) return;
+        writeCacheEntry(MON_CACHE_PREFIX + ym, { ts: Date.now(), days: res.days });
+        Object.keys(dayStats).forEach(dt => { if (dt.startsWith(ym + '-')) delete dayStats[dt]; });
+        Object.entries(res.days).forEach(([dt, st]) => {
+          if (st && st.count > 0) dayStats[dt] = { count: st.count, km: Number(st.km) || 0, hasChg: !!st.hasChg };
+        });
+        renderCal();
+      } catch (e) {}
+    })();
+    monthInflight.set(ym, p);
+    p.then(() => monthInflight.delete(ym), () => monthInflight.delete(ym));
+    return p;
+  }
+
+  // 한가할 때 인접 달 요약과 오늘 목록을 미리 받아 둔다. 진행 중인 조회와 겹치지 않게 순차 실행.
+  let prefetchQueued = false;
+  function schedulePrefetch() {
+    if (prefetchQueued || !api || !key) return;
+    prefetchQueued = true;
+    const run = async () => {
+      if (tripInflight.size || monthInflight.size) { setTimeout(run, 1000); return; }
+      prefetchQueued = false;
+      const curYm = todayStr.slice(0, 7);
+      const shift = (y, m, d) => { const t = y * 12 + (m - 1) + d; return { y: Math.floor(t / 12), m: (t % 12) + 1 }; };
+      const prev = shift(viewY, viewM, -1);
+      const next = shift(viewY, viewM, 1);
+      await loadMonth(prev.y, prev.m);
+      if (`${next.y}-${String(next.m).padStart(2, '0')}` <= curYm) await loadMonth(next.y, next.m);
+      if (!(rangeStart <= todayStr && todayStr <= rangeEnd)) {
+        const c = readCache(todayStr);
+        if (!c || Date.now() - (Number(c.ts) || 0) > CACHE_TTL_MS) {
+          try {
+            const res = await fetchTrips(`day=${encodeURIComponent(todayStr)}`);
+            writeCache(todayStr, res.trips || []);
+            dayStats[todayStr] = summarizeStats(res.trips || []);
+            renderCal();
+          } catch (e) {}
+        }
+      }
+    };
+    if (window.requestIdleCallback) requestIdleCallback(() => setTimeout(run, 300), { timeout: 3000 });
+    else setTimeout(run, 1200);
+  }
+
+  $('prevMon').addEventListener('click', () => { viewM--; if (viewM < 1) { viewM = 12; viewY--; } renderCal(); loadMonth(viewY, viewM).then(schedulePrefetch); });
+  $('nextMon').addEventListener('click', () => { viewM++; if (viewM > 12) { viewM = 1; viewY++; } renderCal(); loadMonth(viewY, viewM).then(schedulePrefetch); });
+  $('todayBtn').addEventListener('click', () => {
+    rangeStart = todayStr;
+    rangeEnd = todayStr;
+    awaitingEnd = true;
+    viewY = Number(todayStr.slice(0, 4));
+    viewM = Number(todayStr.slice(5, 7));
+    selectRange(rangeStart, rangeEnd);
+    loadMonth(viewY, viewM);
+  });
+  $('openAllBtn').addEventListener('click', () => {
+    const allOn = curTrips.length > 0 && curTrips.every(t => checkedIds.has(t.id));
+    checkedIds = allOn ? new Set() : new Set(curTrips.map(t => t.id));
+    document.querySelectorAll('.tripRow').forEach((el, i) => {
+      const on = !allOn && !!curTrips[i];
+      el.classList.toggle('checked', on);
+      const chk = el.querySelector('.chk');
+      if (chk) chk.innerHTML = on ? CHECK_SVG : '';
+    });
+    updateActionBar();
+  });
+  $('clearSelBtn').addEventListener('click', () => {
+    checkedIds.clear();
+    document.querySelectorAll('.tripRow.checked').forEach(el => {
+      el.classList.remove('checked');
+      el.querySelector('.chk').innerHTML = '';
+    });
+    updateActionBar();
+  });
+  $('openSelBtn').addEventListener('click', () => {
+    const ids = curTrips.map(t => t.id).filter(id => checkedIds.has(id));
+    if (!ids.length) return;
+    if (ids.length === 1) location.href = viewerUrl({ id: ids[0] });
+    else location.href = viewerUrl({ from: rangeStart, to: rangeEnd, ids: ids.join(',') });
+  });
+  $('cfgBtn').addEventListener('click', () => {
+    $('inApi').value = api;
+    $('inKey').value = key;
+    $('setupCard').hidden = !$('setupCard').hidden;
+  });
+  $('saveCfg').addEventListener('click', () => {
+    api = $('inApi').value.trim();
+    key = $('inKey').value.trim();
+    if (api) localStorage.setItem('tepilot_api', api);
+    if (key) localStorage.setItem('tepilot_key', key);
+    $('setupCard').hidden = true;
+    selectRange(rangeStart, rangeEnd);
+  });
+
+  renderCal();
+  selectRange(rangeStart, rangeEnd);
+  loadMonth(viewY, viewM);
+})();
+</script>
+</body>
+</html>
