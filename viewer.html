@@ -666,7 +666,7 @@
           <button type="button" data-mt="hybrid" style="flex:1;padding:5px 0;border:0;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;background:#f1f5f9;color:#334155">위성</button>
           <button type="button" data-mt="terrain" style="flex:1;padding:5px 0;border:0;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;background:#f1f5f9;color:#334155">지형</button>
         </div>
-        <div class="topMenuVer">Version 640</div>
+        <div class="topMenuVer">Version 641</div>
       </div>
     </div>
     <div id="gmapLightBg" aria-hidden="true" style="position:absolute;inset:0;z-index:0;background:#e8ebe4;pointer-events:none"></div>
@@ -1838,17 +1838,35 @@ async function loadData() {
   if (state.k) { try { localStorage.setItem('days_key', state.k); } catch { /* noop */ } }
   else { try { state.k = (localStorage.getItem('days_key') || '').trim(); } catch { /* noop */ } }
   const rawDay = String(q.get('day') || '').trim();
+  const rawFrom = String(q.get('from') || '').trim();
+  const rawTo = String(q.get('to') || '').trim();
   const isLatest = rawDay.toLowerCase() === 'latest' || q.get('latest') === '1';
+  const isYmd = (v) => /^\d{4}-\d{2}-\d{2}$/.test(v || '');
   const calTopEl = $('datePill');
-  const setCalHref = (dayVal) => {
+  const setCalHref = (dayVal, fromVal, toVal) => {
     if (!calTopEl) return;
     const cu = new URL('index.html', location.href);
     if (api) cu.searchParams.set('api', api);
     if (state.k) cu.searchParams.set('k', state.k);
-    if (dayVal && /^\d{4}-\d{2}-\d{2}$/.test(dayVal)) cu.searchParams.set('day', dayVal);
+    if (isYmd(fromVal) && isYmd(toVal) && fromVal !== toVal) {
+      const a = fromVal < toVal ? fromVal : toVal;
+      const b = fromVal < toVal ? toVal : fromVal;
+      cu.searchParams.set('from', a);
+      cu.searchParams.set('to', b);
+    } else if (isYmd(dayVal)) {
+      cu.searchParams.set('day', dayVal);
+    } else if (isYmd(fromVal)) {
+      cu.searchParams.set('day', fromVal);
+    }
     calTopEl.href = cu.toString();
   };
-  setCalHref(isLatest ? '' : rawDay);
+  const syncCalHrefFromTrips = (list) => {
+    const dts = (Array.isArray(list) ? list : []).map(t => String((t && t.dt) || '').trim()).filter(isYmd).sort();
+    if (!dts.length) return;
+    if (dts[0] === dts[dts.length - 1]) setCalHref(dts[0]);
+    else setCalHref('', dts[0], dts[dts.length - 1]);
+  };
+  setCalHref(isLatest ? '' : rawDay, isLatest ? '' : rawFrom, isLatest ? '' : rawTo);
   const params = apiParamsFromQuery(q);
   if (!params.k && state.k) params.k = state.k;
   clearTimeout(window.__bootProgHideT);
@@ -1897,6 +1915,7 @@ async function loadData() {
     const cachedTrips = normalizeTrips(cached.list);
     if (cachedTrips.length) {
       hideBanner();
+      syncCalHrefFromTrips(cachedTrips);
       applyData(cachedTrips, cached.title || '');
       setBootProg(100, '완료!');
       if (ldPb) window.__bootProgHideT = setTimeout(() => { ldPb.classList.remove('blue'); ldPb.style.width = '0%'; if (ldPw) ldPw.hidden = true; }, 120);
@@ -1909,7 +1928,7 @@ async function loadData() {
         tpCacheWrite(cKey, res.title || '', list);
         if (tpListSig(list) !== oldSig) {
           const fresh = normalizeTrips(list);
-          if (fresh.length) applyData(fresh, res.title || '');
+          if (fresh.length) { syncCalHrefFromTrips(fresh); applyData(fresh, res.title || ''); }
         }
       }).catch(() => {});
       return;
@@ -1932,6 +1951,7 @@ async function loadData() {
     const trips = normalizeTrips(list);
     if (!trips.length) throw new Error('이 기간에 표시할 운행이 없어요. 날짜와 시트 기록을 확인해 주세요');
     tpCacheWrite(cKey, res.title || '', list);
+    syncCalHrefFromTrips(trips);
     hideBanner();
     applyData(trips, res.title || '');
     setBootProg(100, '완료!');
