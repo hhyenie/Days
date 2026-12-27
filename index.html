@@ -6838,11 +6838,11 @@ function bindUI() {
     const lcEl = $('leftFloatCol');
     if (lcEl) {
       lcEl.style.transform = 'translateY(' + lcY.toFixed(2) + 'px)';
-      lcEl.classList.toggle('avoidTop', !!docked || lcY < topLim);
+      lcEl.classList.toggle('avoidTop', !!docked || dy <= SHEET_SHADOW_PAD + 2 || lcY < topLim);
     }
     if (tr2El) {
       tr2El.style.transform = 'translateY(' + trY.toFixed(2) + 'px)';
-      tr2El.classList.toggle('avoidTop', !!docked || trY < topLim);
+      tr2El.classList.toggle('avoidTop', !!docked || dy <= SHEET_SHADOW_PAD + 2 || trY < topLim);
     }
   };
   const applySheetTarget = (m, T, docked) => {
