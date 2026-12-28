@@ -664,7 +664,7 @@
           <button type="button" data-mt="hybrid" style="flex:1;padding:5px 0;border:0;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;background:#f1f5f9;color:#334155">위성</button>
           <button type="button" data-mt="terrain" style="flex:1;padding:5px 0;border:0;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;background:#f1f5f9;color:#334155">지형</button>
         </div>
-        <div class="topMenuVer">Version 656</div>
+        <div class="topMenuVer">Version 657</div>
       </div>
     </div>
     <div id="gmapLightBg" aria-hidden="true" style="position:absolute;inset:0;z-index:0;background:#e8ebe4;pointer-events:none"></div>
@@ -3393,14 +3393,30 @@ function draw2D(u) {
   const _isDarkLine = window.__lastRouteTone === 'vec-dark';
   const _fullW = _isDarkLine ? 8 : 7.5;
   const _fullOp = _isDarkLine ? 1 : 0.98;
+  const _pastW = _isDarkLine ? 4.8 : 4.5;
+  const _pastOp = _isDarkLine ? 0.72 : 0.68;
   const _drvCol = _isDarkLine ? '#4a8aff' : '#3e6ae1';
+  const _fadeSec = 0.65;
+  const _baseFadeU = Math.max(0.012, _fadeSec / Math.max(0.1, state.dur || 10));
   state.layers.forEach((lr, i) => {
     const seg = segs[i];
     if (!seg) return;
+    let segW = _fullW;
+    let segOp = _fullOp;
     if (u >= seg.to - 1e-12) {
       if (lr._pState !== 'full') {
         lr.driven.setLatLngs(lr.trip.points);
         lr._pState = 'full';
+      }
+      // 다음 구간으로 넘어간 뒤 서서히 굵기·투명도를 줄여 현재 구간과 구분
+      const nextSeg = segs[i + 1];
+      if (nextSeg && u > seg.to) {
+        const nextLen = Math.max(1e-6, nextSeg.to - nextSeg.from);
+        const fadeU = Math.min(nextLen, _baseFadeU);
+        const f = Math.max(0, Math.min(1, (u - seg.to) / fadeU));
+        const ease = f * f * (3 - 2 * f);
+        segW = +(_fullW + (_pastW - _fullW) * ease).toFixed(2);
+        segOp = +(_fullOp + (_pastOp - _fullOp) * ease).toFixed(2);
       }
     } else if (u > seg.from) {
       const local = (u - seg.from) / Math.max(1e-9, seg.to - seg.from);
@@ -3413,10 +3429,10 @@ function draw2D(u) {
         lr._pState = 'empty';
       }
     }
-    const wKey = _drvCol + '|' + _fullW + '|' + _fullOp;
+    const wKey = _drvCol + '|' + segW + '|' + segOp;
     if (lr._wKey !== wKey) {
       lr._wKey = wKey;
-      try { lr.driven.setStyle({ color: _drvCol, weight: _fullW, opacity: _fullOp }); } catch { /* noop */ }
+      try { lr.driven.setStyle({ color: _drvCol, weight: segW, opacity: segOp }); } catch { /* noop */ }
     }
   });
   const st = posAt2(u);
