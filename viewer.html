@@ -676,7 +676,7 @@
   <div id="mapArea">
     <a id="datePill" href="index.html" aria-label="Days 열기" title="Days 열기" aria-live="polite" hidden></a>
     <div class="topLeft">
-      <button id="refreshTop" class="topBtn" type="button" aria-label="새로고침" title="새로고침"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rotate-cw" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg><span id="refreshVer" aria-hidden="true">1</span></button>
+      <button id="refreshTop" class="topBtn" type="button" aria-label="새로고침" title="새로고침"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rotate-cw" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg><span id="refreshVer" aria-hidden="true">2</span></button>
     </div>
     <div id="hwySign" aria-hidden="true"><div class="hwyInner" id="hwySignInner"></div></div>
     <div class="topRight">
@@ -707,7 +707,7 @@
           <button type="button" data-mt="hybrid" style="flex:1;padding:5px 0;border:0;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;background:#f1f5f9;color:#334155">위성</button>
           <button type="button" data-mt="terrain" style="flex:1;padding:5px 0;border:0;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;background:#f1f5f9;color:#334155">지형</button>
         </div>
-        <div class="topMenuVer">Version 661</div>
+        <div class="topMenuVer">Version 662</div>
       </div>
     </div>
     <div id="gmapLightBg" aria-hidden="true" style="position:absolute;inset:0;z-index:0;background:#e8ebe4;pointer-events:none"></div>
@@ -2009,13 +2009,15 @@ async function loadData() {
   if (isLatest) {
     setBootProg(20, '최근 주행 날짜 찾는 중…');
     try {
-      const lp = { latest: '1' };
+      const lp = { latest: '1', lite: '1' };
       if (params.k) lp.k = params.k;
       const lr = await loadJsonp(api, lp);
       if (!lr || typeof lr !== 'object') throw new Error('응답 형식이 올바르지 않습니다');
       if (lr.ok === false) throw new Error(lr.error === 'unauthorized' ? '인증 키가 올바르지 않아요. 링크의 키를 확인해 주세요' : (lr.error || lr.message || 'Apps Script가 오류를 반환했습니다'));
       const lList = Array.isArray(lr.trips) ? lr.trips : (lr.trip ? [lr.trip] : []);
-      const lDt = lList[0] ? String(lList[0].dt || '').trim() : '';
+      /* 서버는 최근 20건을 오름차순으로 돌려준다 → 첫 건이 아니라 가장 늦은 날짜를 고른다 */
+      const lDts = lList.map(t => String((t && t.dt) || '').trim()).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d));
+      const lDt = lDts.length ? lDts.reduce((a, b) => (b > a ? b : a)) : '';
       if (!/^\d{4}-\d{2}-\d{2}$/.test(lDt)) throw new Error('최근 주행 날짜를 찾지 못했어요');
       delete params.id;
       delete params.from;

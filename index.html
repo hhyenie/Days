@@ -140,7 +140,7 @@
 <header>
   <div class="brand">
     <span>Days</span>
-    <span class="ver">v.025</span>
+    <span class="ver">v.026</span>
   </div>
   <div class="hBtns">
     <a class="iconBtn" id="backViewer" href="viewer.html">지도</a>
@@ -226,9 +226,24 @@
     rm.forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
   } catch (e) {}
 
-  let api = qs.get('api') || localStorage.getItem('days_api') || '';
+  /* Apps Script 주소만 허용한다 — viewer.html loadJsonp·start-core.js apiError와 같은 기준 */
+  const isScriptApiUrl = (v) => {
+    if (!v) return false;
+    let u;
+    try { u = new URL(v); } catch (e) { return false; }
+    return u.protocol === 'https:' && u.hostname === 'script.google.com';
+  };
+  let api = '';
+  const qsApi = (qs.get('api') || '').trim();
+  if (qsApi && isScriptApiUrl(qsApi)) {
+    api = qsApi;
+    localStorage.setItem('days_api', api);
+  } else {
+    /* 저장된 주소도 검증한다 (예전에 무검증 ?api= 링크로 저장된 값 차단) */
+    const storedApi = (localStorage.getItem('days_api') || '').trim();
+    if (isScriptApiUrl(storedApi)) api = storedApi;
+  }
   let key = qs.get('k') || localStorage.getItem('days_key') || '';
-  if (qs.get('api')) localStorage.setItem('days_api', api);
   if (qs.get('k')) localStorage.setItem('days_key', key);
 
   const kstToday = () => {
@@ -889,8 +904,16 @@
     $('setupCard').hidden = !$('setupCard').hidden;
   });
   $('saveCfg').addEventListener('click', () => {
-    api = $('inApi').value.trim();
-    key = $('inKey').value.trim();
+    const nApi = $('inApi').value.trim();
+    const nKey = $('inKey').value.trim();
+    if (nApi && !isScriptApiUrl(nApi)) {
+      $('dayTitle').textContent = '연결 정보 입력';
+      $('daySub').textContent = '주소 형식 오류';
+      $('listBody').innerHTML = '<div class="status">Apps Script 주소(https://script.google.com/macros/s/…/exec)만 사용할 수 있어요.</div>';
+      return;
+    }
+    api = nApi;
+    key = nKey;
     if (api) localStorage.setItem('days_api', api);
     if (key) localStorage.setItem('days_key', key);
     $('setupCard').hidden = true;
