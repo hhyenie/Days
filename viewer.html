@@ -387,6 +387,38 @@
   body:has(#loadOverlay.on) #panel,body:has(#loadOverlay.on) #panel *,body:has(#loadOverlay.on) .topRight,body:has(#loadOverlay.on) .topLeft,
   body:has(#loadOverlay.on) #banner{pointer-events:none!important}
   #loadOverlay.fast{transition-duration:.25s}
+  #loadOverlay.skel{background:#f1f5f9;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .ldSkel{position:absolute;inset:0;z-index:1;display:none;overflow:hidden;pointer-events:none;
+    background:#f1f5f9;
+    background-image:
+      linear-gradient(rgba(148,163,184,.10) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(148,163,184,.10) 1px,transparent 1px);
+    background-size:42px 42px}
+  #loadOverlay.skel .ldSkel{display:block}
+  .ldSkel::after{content:"";position:absolute;inset:0;
+    background:linear-gradient(100deg,transparent 25%,rgba(255,255,255,.55) 50%,transparent 75%);
+    transform:translateX(-100%);
+    animation:ldSkelShimmer 1.6s ease-in-out infinite}
+  @keyframes ldSkelShimmer{to{transform:translateX(100%)}}
+  .ldSkelBar,.ldSkelCir,.ldSkelPill{background:#e2e8f0;border-radius:999px}
+  .ldSkelTop{position:absolute;top:12px;left:10px;right:10px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .ldSkelTopL{display:flex;align-items:center;gap:8px}
+  .ldSkelTopR{display:flex;align-items:center;gap:6px}
+  .ldSkelCir{width:46px;height:46px;box-shadow:0 2px 10px rgba(15,23,42,.05)}
+  .ldSkelDate{width:118px;height:36px;border-radius:999px;background:#e2e8f0}
+  .ldSkelSheet{position:absolute;left:0;right:0;bottom:0;background:#fff;
+    border-radius:28px 28px 0 0;padding:12px 18px 22px;
+    box-shadow:0 -8px 28px rgba(15,23,42,.06);
+    display:flex;flex-direction:column;gap:14px}
+  .ldSkelHandle{width:40px;height:4px;border-radius:999px;background:#cbd5e1;margin:0 auto 2px}
+  .ldSkelTitle{width:52%;height:18px;border-radius:8px;background:#e2e8f0}
+  .ldSkelSub{width:34%;height:12px;border-radius:6px;background:#e9eef5;margin-top:-8px}
+  .ldSkelPlay{width:100%;height:8px;border-radius:999px;background:#e2e8f0;margin-top:2px}
+  .ldSkelGrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;padding-top:2px}
+  .ldSkelCell{display:flex;flex-direction:column;align-items:center;gap:8px}
+  .ldSkelRing{width:46px;height:46px;border-radius:50%;background:#e2e8f0}
+  .ldSkelLbl{width:48px;height:10px;border-radius:5px;background:#e9eef5}
+  #loadOverlay .ldPill{z-index:2}
   .ldPill{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);
     width:272px;max-width:calc(100vw - 36px);box-sizing:border-box;
     display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 20px 14px;border-radius:28px;
@@ -635,7 +667,7 @@
   <div id="mapArea">
     <a id="datePill" href="index.html" aria-label="Days 열기" title="Days 열기" aria-live="polite" hidden></a>
     <div class="topLeft">
-      <button id="refreshTop" class="topBtn" type="button" aria-label="새로고침" title="새로고침"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rotate-cw" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg><span id="refreshVer" aria-hidden="true">8</span></button>
+      <button id="refreshTop" class="topBtn" type="button" aria-label="새로고침" title="새로고침"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rotate-cw" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg><span id="refreshVer" aria-hidden="true">9</span></button>
     </div>
     <div id="hwySign" aria-hidden="true"><div class="hwyInner" id="hwySignInner"></div></div>
     <div class="topRight">
@@ -666,7 +698,7 @@
           <button type="button" data-mt="hybrid" style="flex:1;padding:5px 0;border:0;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;background:#f1f5f9;color:#334155">위성</button>
           <button type="button" data-mt="terrain" style="flex:1;padding:5px 0;border:0;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;background:#f1f5f9;color:#334155">지형</button>
         </div>
-        <div class="topMenuVer">Version 658</div>
+        <div class="topMenuVer">Version 659</div>
       </div>
     </div>
     <div id="gmapLightBg" aria-hidden="true" style="position:absolute;inset:0;z-index:0;background:#e8ebe4;pointer-events:none"></div>
@@ -732,7 +764,25 @@
       <progress id="prog" max="1" value="0"></progress>
       <p id="exportHint"></p>
     </div>
-    <div id="loadOverlay" class="on" aria-hidden="false">
+    <div id="loadOverlay" class="on skel" aria-hidden="false">
+      <div class="ldSkel" aria-hidden="true">
+        <div class="ldSkelTop">
+          <div class="ldSkelTopL"><div class="ldSkelCir"></div></div>
+          <div class="ldSkelDate"></div>
+          <div class="ldSkelTopR"><div class="ldSkelCir"></div><div class="ldSkelCir"></div></div>
+        </div>
+        <div class="ldSkelSheet">
+          <div class="ldSkelHandle"></div>
+          <div class="ldSkelTitle"></div>
+          <div class="ldSkelSub"></div>
+          <div class="ldSkelPlay"></div>
+          <div class="ldSkelGrid">
+            <div class="ldSkelCell"><div class="ldSkelRing"></div><div class="ldSkelLbl"></div></div>
+            <div class="ldSkelCell"><div class="ldSkelRing"></div><div class="ldSkelLbl"></div></div>
+            <div class="ldSkelCell"><div class="ldSkelRing"></div><div class="ldSkelLbl"></div></div>
+          </div>
+        </div>
+      </div>
       <div class="ldPill">
         <div class="ldVer">v248</div>
         <div class="ldStage" aria-hidden="true">
@@ -4124,7 +4174,7 @@ function showExportOverlay(txt, frac, canCancel) {
   if ($('loadTxt')) $('loadTxt').textContent = txt || '영상 저장 중…';
   if ($('ldProgWrap')) $('ldProgWrap').hidden = false;
   if ($('ldConfirmBtns')) $('ldConfirmBtns').hidden = true;
-  el.classList.remove('paused');
+  el.classList.remove('paused', 'skel');
   if ($('ldProgBar') && typeof frac === 'number') {
     const f = Math.max(0, Math.min(1, frac));
     $('ldProgBar').style.width = (f * 100).toFixed(1) + '%';
@@ -6323,6 +6373,7 @@ function showLoadOverlay(text, fast) {
   $('loadTxt').textContent = text;
   clearTimeout(state.loadOverlayHideT);
   clearTimeout(state.loadOverlayShowT);
+  el.classList.add('skel');
   el.classList.toggle('fast', !!fast);
   void el.offsetWidth; // opacity 전환이 즉시 시작되도록 강제 리플로우
   el.classList.add('on');
@@ -7502,6 +7553,7 @@ function bindUI() {
     if ($('ldProgWrap')) $('ldProgWrap').hidden = true;
     if ($('ldCancelBtn')) $('ldCancelBtn').hidden = true;
     if ($('ldConfirmBtns')) $('ldConfirmBtns').hidden = false;
+    el.classList.remove('skel');
     el.classList.add('paused');
     el.classList.add('on');
     el.setAttribute('aria-hidden', 'false');
