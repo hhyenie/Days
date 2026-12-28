@@ -434,6 +434,17 @@
     background:#fff;border:0;
     box-shadow:0 8px 28px rgba(0,0,0,.14),0 0 1px rgba(0,0,0,.06)}
   .ldVer{position:absolute;top:10px;right:14px;font:700 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:#94a3b8;letter-spacing:.2px}
+  .ldTL{display:inline-flex;align-items:center;justify-content:center;gap:9px;flex:0 0 auto;
+    margin:0 auto 2px;padding:6px 13px;border-radius:999px;
+    background:linear-gradient(180deg,#1e293b,#0f172a);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 3px 10px rgba(15,23,42,.28)}
+  .ldTL[hidden]{display:none}
+  .ldTLLight{display:block;width:13px;height:13px;border-radius:50%;
+    background:#334155;opacity:.38;box-shadow:inset 0 1px 2px rgba(0,0,0,.55);
+    transition:background .18s ease,box-shadow .18s ease,opacity .18s ease}
+  .ldTL[data-tl="red"] .ldTLLight.red{opacity:1;background:#ef4444;box-shadow:inset 0 1px 1px rgba(255,255,255,.35),0 0 10px 2px rgba(239,68,68,.8)}
+  .ldTL[data-tl="yellow"] .ldTLLight.yellow{opacity:1;background:#f59e0b;box-shadow:inset 0 1px 1px rgba(255,255,255,.35),0 0 10px 2px rgba(245,158,11,.8)}
+  .ldTL[data-tl="green"] .ldTLLight.green{opacity:1;background:#22c55e;box-shadow:inset 0 1px 1px rgba(255,255,255,.35),0 0 14px 3px rgba(34,197,94,.9)}
   .ldStage{position:relative;width:210px;height:88px;overflow:hidden;--ld-speed:.48s}
   .ldWind{position:absolute;inset:0;pointer-events:none;overflow:hidden}
   .ldWind i{position:absolute;right:-60px;height:1.5px;border-radius:999px;
@@ -484,6 +495,7 @@
   .ldBtns #ld2dBtn{background:var(--accent);color:#fff}
   .ldBtns[hidden]{display:none}
   #loadOverlay.paused .ldCar,#loadOverlay.paused .ldWheel,#loadOverlay.paused .ldRoadDash,#loadOverlay.paused .ldWind i,#loadOverlay.paused .ldShadow,#loadOverlay.paused .ldDot{animation-play-state:paused!important}
+  #loadOverlay[data-tl="red"] .ldCar,#loadOverlay[data-tl="red"] .ldWheel,#loadOverlay[data-tl="red"] .ldRoadDash,#loadOverlay[data-tl="red"] .ldWind i,#loadOverlay[data-tl="red"] .ldShadow{animation-play-state:paused!important}
   @media (prefers-reduced-motion: reduce){.ldDot,.ldCar,.ldWheel,.ldRoadDash,.ldWind i,.ldShadow{animation-duration:3s}}
   .topLeft{position:absolute;top:10px;left:8px;z-index:960}
   .topRight{position:absolute;top:10px;right:8px;z-index:960;display:flex;gap:6px}
@@ -676,7 +688,7 @@
   <div id="mapArea">
     <a id="datePill" href="index.html" aria-label="Days 열기" title="Days 열기" aria-live="polite" hidden></a>
     <div class="topLeft">
-      <button id="refreshTop" class="topBtn" type="button" aria-label="새로고침" title="새로고침"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rotate-cw" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg><span id="refreshVer" aria-hidden="true">4</span></button>
+      <button id="refreshTop" class="topBtn" type="button" aria-label="새로고침" title="새로고침"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rotate-cw" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg><span id="refreshVer" aria-hidden="true">5</span></button>
     </div>
     <div id="hwySign" aria-hidden="true"><div class="hwyInner" id="hwySignInner"></div></div>
     <div class="topRight">
@@ -707,7 +719,7 @@
           <button type="button" data-mt="hybrid" style="flex:1;padding:5px 0;border:0;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;background:#f1f5f9;color:#334155">위성</button>
           <button type="button" data-mt="terrain" style="flex:1;padding:5px 0;border:0;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;background:#f1f5f9;color:#334155">지형</button>
         </div>
-        <div class="topMenuVer">Version 664</div>
+        <div class="topMenuVer">Version 665</div>
       </div>
     </div>
     <div id="gmapLightBg" aria-hidden="true" style="position:absolute;inset:0;z-index:0;background:#e8ebe4;pointer-events:none"></div>
@@ -857,6 +869,7 @@
       </div>
       <div class="ldPill">
         <div class="ldVer">v248</div>
+        <div class="ldTL" id="ldTL" data-tl="off" aria-hidden="true" hidden><i class="ldTLLight red"></i><i class="ldTLLight yellow"></i><i class="ldTLLight green"></i></div>
         <div class="ldStage" aria-hidden="true">
           <div class="ldWind"><i></i><i></i><i></i></div>
           <div class="ldShadow"></div>
@@ -2933,7 +2946,7 @@ async function preload2DAndPlay() {
     try { prevCenter = state.map.getCenter(); } catch { /* noop */ }
     try { prevZoom = state.map.getZoom(); } catch { /* noop */ }
     const targetZ = Math.max(11, Math.min(14, (prevZoom || 12) + 2));
-    showExportOverlay('지도 타일 미리 불러오는 중…', 0, false);
+    showExportOverlay('지도 타일 미리 불러오는 중…', 0, false, true);
     state.progZoom = true;
     try {
       for (let i = 0; i < steps; i++) {
@@ -2946,7 +2959,7 @@ async function preload2DAndPlay() {
           state.map.setZoom(targetZ);
           await waitMapIdle2D(900);
         }
-        showExportOverlay('지도 타일 미리 불러오는 중…', (i + 1) / steps, false);
+        showExportOverlay('지도 타일 미리 불러오는 중…', (i + 1) / steps, false, true);
       }
       if (prevCenter) state.map.setCenter(prevCenter);
       if (prevZoom != null) {
@@ -2954,6 +2967,9 @@ async function preload2DAndPlay() {
         state.map.setZoom(prevZoom);
       }
       await waitMapIdle2D(600);
+      // 녹색 신호를 잠깐 보여준 뒤 출발
+      showExportOverlay('출발 준비 완료!', 1, false, true);
+      await new Promise(r => setTimeout(r, 380));
     } catch { /* noop */ }
   } finally {
     // 오류가 나도 프리로드 상태·사용자 줌 타이머가 남지 않게 정리하고 재생은 반드시 시작
@@ -4274,12 +4290,32 @@ const ex2 = { busy: false, cancel: false, img: null, md: null, map: null, el: nu
 const ex2Clamp01 = x => Math.max(0, Math.min(1, x));
 const ex2Ease = u => 0.5 - 0.5 * Math.cos(Math.PI * ex2Clamp01(u));
 
-function showExportOverlay(txt, frac, canCancel) {
+function showTrafficLight(frac) {
+  const el = $('loadOverlay'), tl = $('ldTL');
+  if (!el || !tl) return;
+  const f = Math.max(0, Math.min(1, typeof frac === 'number' && isFinite(frac) ? frac : 0));
+  const s = f < 0.5 ? 'red' : f < 1 ? 'yellow' : 'green';
+  tl.hidden = false;
+  tl.setAttribute('data-tl', s);
+  el.setAttribute('data-tl', s);
+  state.ldPreloadTL = true;
+  try { window.__daysPreloadTL = true; } catch { /* noop */ }
+}
+function hideTrafficLight() {
+  const el = $('loadOverlay'), tl = $('ldTL');
+  if (tl) { tl.hidden = true; tl.setAttribute('data-tl', 'off'); }
+  if (el) el.removeAttribute('data-tl');
+  state.ldPreloadTL = false;
+  try { window.__daysPreloadTL = false; } catch { /* noop */ }
+}
+function showExportOverlay(txt, frac, canCancel, preloadTL) {
   const el = $('loadOverlay');
   if (!el) return;
   clearTimeout(state.loadOverlayHideT);
   clearTimeout(state.loadOverlayShowT);
   clearTimeout(state.loadOverlayTimer);
+  if (preloadTL) showTrafficLight(typeof frac === 'number' ? frac : 0);
+  else hideTrafficLight();
   if ($('loadTxt')) $('loadTxt').textContent = txt || '영상 저장 중…';
   if ($('ldProgWrap')) $('ldProgWrap').hidden = false;
   if ($('ldConfirmBtns')) $('ldConfirmBtns').hidden = true;
@@ -4314,6 +4350,7 @@ function hideExportOverlay(delayMs) {
       if (stg) stg.style.removeProperty('--ld-speed');
     }
     if ($('ldCancelBtn')) $('ldCancelBtn').hidden = true;
+    hideTrafficLight();
     hideLoadOverlay(false);
   };
   if (delayMs > 0) state.loadOverlayHideT = setTimeout(run, delayMs);
@@ -6482,6 +6519,7 @@ function showLoadOverlay(text, fast) {
   $('loadTxt').textContent = text;
   clearTimeout(state.loadOverlayHideT);
   clearTimeout(state.loadOverlayShowT);
+  if (!state.ldPreloadTL) hideTrafficLight();
   el.classList.add('skel');
   el.classList.toggle('fast', !!fast);
   void el.offsetWidth; // opacity 전환이 즉시 시작되도록 강제 리플로우
@@ -6495,6 +6533,7 @@ function hideLoadOverlay(fast) {
   clearTimeout(state.loadOverlayShowT);
   clearTimeout(state.loadOverlayTimer);
   try { clearTimeout(window.__daysBootGuard); } catch { /* noop */ }
+  hideTrafficLight();
   el.classList.toggle('fast', !!fast);
   el.classList.remove('on');
   el.setAttribute('aria-hidden', 'true');
@@ -6806,7 +6845,7 @@ function bindUI() {
     if (state.mode === '3d') {
       const playing3 = !!(state.threeState && state.threeState.playing);
       if (!playing3 && state.preloadOn) {
-        showExportOverlay('지도 타일 미리 불러오는 중…', 0, false);
+        showExportOverlay('지도 타일 미리 불러오는 중…', 0, false, true);
         postTo3D({ type: 'days:preloadAndPlay' });
       } else {
         postTo3D({ type: 'days:playPause' });
@@ -7661,6 +7700,7 @@ function bindUI() {
       `어떤 영상을 저장할까요?\n(2D ${state.dur + 4}초 · 3D 10.3초 · 1920×1080 · 30fps)`;
     if ($('ldProgWrap')) $('ldProgWrap').hidden = true;
     if ($('ldCancelBtn')) $('ldCancelBtn').hidden = true;
+    hideTrafficLight();
     if ($('ldConfirmBtns')) $('ldConfirmBtns').hidden = false;
     el.classList.remove('skel');
     el.classList.add('paused');
@@ -7720,9 +7760,14 @@ function bindUI() {
       update3DPanel(d);
     } else if (d.type === 'days:preloadProgress') {
       if (d.done) {
-        hideExportOverlay(0);
+        if (state.ldPreloadTL) {
+          showExportOverlay('출발 준비 완료!', 1, false, true);
+          hideExportOverlay(380);
+        } else {
+          hideExportOverlay(0);
+        }
       } else {
-        showExportOverlay('지도 타일 미리 불러오는 중…', typeof d.value === 'number' ? d.value : 0, false);
+        showExportOverlay('지도 타일 미리 불러오는 중…', typeof d.value === 'number' ? d.value : 0, false, true);
       }
     } else if (d.type === 'days:exportProgress') {
       updateExportProgress(d);
@@ -9877,7 +9922,8 @@ async function preloadMap(onProgress, steps = 12) {
   state.t = keepT;
   state._freezeComposite = false;
   drawML(); compositeFrame();
-  if (!state.exporting && window.hideLoadOverlay) window.hideLoadOverlay(false);
+  // 3D 타일 프리로드 재생은 신호등 녹색 유지 후 done 처리에서 숨기므로 여기서는 걷지 않습니다
+  if (!state.exporting && !window.__daysPreloadTL && window.hideLoadOverlay) window.hideLoadOverlay(false);
   await waitMapIdle(900);
 }
 async function preloadActive(onProgress, steps) {
