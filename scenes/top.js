@@ -6,8 +6,8 @@
 'use strict';
 
 const CSS = `
-.scene-top .stage{position:absolute;inset:0;background:#070b14;overflow:hidden}
-.scene-top .road{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0;transform:translateZ(0);backface-visibility:hidden}
+.scene-top .stage{position:absolute;inset:0;background:linear-gradient(to bottom,#090c12 0%,#0d1118 45%,#070a10 100%);overflow:hidden}
+.scene-top .road{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0}
 .scene-top .car{position:absolute;left:50%;top:61%;height:46.5vh;width:auto;transform:translate(-50%,-50%);z-index:1;
 pointer-events:none;filter:drop-shadow(0 2px 6px rgba(0,0,0,.85));will-change:transform;
 transition:transform 1.1s cubic-bezier(.55,.06,.85,.36)}
@@ -57,11 +57,81 @@ export function create(coreCtx) {
   let root = null;
     /* ══ 탑뷰 도로 캔버스 (대기 중 정지, 탭하면 가속 스크롤) ══ */
     var cv = null, ctx = null, carEl = null, labelEl = null;
+    var ctxLost = false, recoverTimer = 0, recoverTries = 0;
     function initCanvas() {
       cv = root.querySelector('.road');
-      ctx = cv.getContext('2d');
       carEl = root.querySelector('.car');
       labelEl = root.querySelector('.touch-label');
+      bindCanvas();
+      try { ctx = cv ? cv.getContext('2d') : null; } catch (e) { ctx = null; }
+    }
+    function bindCanvas() {
+      if (!cv) return;
+      cv.addEventListener('contextlost', onContextLost);
+      cv.addEventListener('contextrestored', onContextRestored);
+    }
+    function onContextLost(e) {
+      if (e && e.cancelable) e.preventDefault();
+      ctxLost = true;
+      scheduleRecover();
+    }
+    function onContextRestored() {
+      ctxLost = false;
+      if (recoverTimer) { clearTimeout(recoverTimer); recoverTimer = 0; }
+      noisePat = null;
+      laneSprites = [];
+      if (cv) { cv.width = 0; cv.height = 0; } /* 새 백킹 스토어 확보 → measure()가 크기와 스프라이트를 다시 잡는다 */
+      scheduleRedraw();
+    }
+    /* Android Chrome이 GPU 메모리 회수 등으로 2D 캔버스 컨텍스트를 잃으면
+       캔버스 자리에 깨진 아이콘(찡그린 얼굴)이 남는다. 새 <canvas>로 갈아 끼워 복구한다 */
+    function recreateCanvas() {
+      if (!root || !root.isConnected) return;
+      var old = root.querySelector('.road');
+      var nc = document.createElement('canvas');
+      nc.className = 'road';
+      if (old && old.parentNode) {
+        old.removeEventListener('contextlost', onContextLost);
+        old.removeEventListener('contextrestored', onContextRestored);
+        old.parentNode.replaceChild(nc, old);
+      } else {
+        var stage = root.querySelector('.stage');
+        if (!stage) return;
+        stage.insertBefore(nc, stage.firstChild);
+      }
+      cv = nc;
+      bindCanvas();
+      ctx = null;
+      noisePat = null;
+      laneSprites = [];
+      ctxLost = false;
+      try { ctx = cv.getContext('2d'); } catch (e) { ctx = null; }
+      if (!ctx) {
+        ctxLost = true;
+        recoverTries++;
+        if (recoverTries <= 8) scheduleRecover(400 * recoverTries);
+        return;
+      }
+      recoverTries = 0;
+      measure();
+      draw();
+    }
+    function scheduleRecover(delay) {
+      if (recoverTimer) return;
+      recoverTimer = setTimeout(function () {
+        recoverTimer = 0;
+        if (!root || !root.isConnected) return;
+        recreateCanvas();
+      }, delay || 60);
+    }
+    function canvasBroken() {
+      if (!cv || !cv.isConnected) return true;
+      if (ctxLost || !ctx) return true;
+      try {
+        if (ctx.canvas !== cv) return true;
+        if (typeof ctx.isContextLost === 'function' && ctx.isContextLost()) return true;
+      } catch (e) { return true; }
+      return false;
     }
     var W = 0, H = 0, DPR = 1, G = {};
     var noisePat = null;
@@ -129,7 +199,7 @@ export function create(coreCtx) {
       W = window.innerWidth || document.documentElement.clientWidth || 0;
       H = window.innerHeight || document.documentElement.clientHeight || 0;
       if (!W || !H || !cv) return;
-      DPR = Math.min(window.devicePixelRatio || 1, 2.5);
+      DPR = Math.min(window.devicePixelRatio || 1, 2);
       var pw = Math.max(1, Math.round(W * DPR));
       var ph = Math.max(1, Math.round(H * DPR));
       var sizeChanged = (cv.width !== pw || cv.height !== ph);
@@ -204,7 +274,18 @@ export function create(coreCtx) {
     }
 
     function draw() {
-      if (!W || !H || !ctx || !G.car || !(G.car.w > 0) || !(G.car.h > 0)) return;
+      if (!W || !H || !ctx || ctxLost || !G.car || !(G.car.w > 0) || !(G.car.h > 0)) return;
+      if (!cv || !cv.isConnected) { scheduleRecover(); return; }
+      try {
+        drawFrame();
+      } catch (e) {
+        /* 컨텍스트가 깨져 그리기에 실패하면 캔버스를 새로 만들 때까지 그리기를 멈춘다 */
+        ctxLost = true;
+        scheduleRecover();
+      }
+    }
+
+    function drawFrame() {
       ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
       ctx.clearRect(0, 0, W, H);
 
@@ -506,8 +587,18 @@ export function create(coreCtx) {
       clearTimeout(rzT);
       rzT = setTimeout(measure, 120);
     }
+    function wake() {
+      if (!root || !root.isConnected) return;
+      /* 화면이 다시 보일 때 캔버스가 깨져 있으면 새로 만들고, 아니면 다시 측정·그린다 */
+      if (canvasBroken()) {
+        if (recoverTimer) { clearTimeout(recoverTimer); recoverTimer = 0; }
+        recreateCanvas();
+        return;
+      }
+      scheduleRedraw();
+    }
     function onVisible() {
-      if (!document.hidden) scheduleRedraw();
+      if (!document.hidden) wake();
     }
 
 
@@ -627,7 +718,7 @@ export function create(coreCtx) {
       scheduleRedraw();
       window.addEventListener('resize', onResize);
       window.addEventListener('orientationchange', onResize);
-      window.addEventListener('pageshow', scheduleRedraw);
+      window.addEventListener('pageshow', wake);
       document.addEventListener('visibilitychange', onVisible);
     },
     onShown: function () { measure(); scheduleRedraw(); },
@@ -647,9 +738,14 @@ export function create(coreCtx) {
       if (redrawRaf2) cancelAnimationFrame(redrawRaf2);
       if (anim.raf) cancelAnimationFrame(anim.raf);
       anim.active = false;
+      clearTimeout(recoverTimer); recoverTimer = 0;
+      if (cv) {
+        cv.removeEventListener('contextlost', onContextLost);
+        cv.removeEventListener('contextrestored', onContextRestored);
+      }
       window.removeEventListener('resize', onResize);
       window.removeEventListener('orientationchange', onResize);
-      window.removeEventListener('pageshow', scheduleRedraw);
+      window.removeEventListener('pageshow', wake);
       document.removeEventListener('visibilitychange', onVisible);
       if (carEl) carEl.removeEventListener('load', measure);
     }
