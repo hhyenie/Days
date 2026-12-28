@@ -216,7 +216,7 @@
   .tpmsBox > *{position:relative;z-index:1}
   @keyframes tpmsLiveFlow{0%{background-position:0% 15%}50%{background-position:100% 85%}100%{background-position:0% 15%}}
   #fsdSide{display:flex;flex-direction:column;align-items:center}
-  #fsdSide.dim{opacity:.35;filter:grayscale(1)}
+  #fsdSide.dim,#battSide.dim,#tpmsSide.dim{opacity:.35;filter:grayscale(1)}
   #fsdSide .tpmsTitle,#fsdSide .fsdKmTxt{width:92px}
   #tpmsSide{display:flex;flex-direction:column;align-items:center}
   .tpmsSide{min-width:0}
@@ -664,7 +664,7 @@
           <button type="button" data-mt="hybrid" style="flex:1;padding:5px 0;border:0;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;background:#f1f5f9;color:#334155">위성</button>
           <button type="button" data-mt="terrain" style="flex:1;padding:5px 0;border:0;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;background:#f1f5f9;color:#334155">지형</button>
         </div>
-        <div class="topMenuVer">Version 655</div>
+        <div class="topMenuVer">Version 656</div>
       </div>
     </div>
     <div id="gmapLightBg" aria-hidden="true" style="position:absolute;inset:0;z-index:0;background:#e8ebe4;pointer-events:none"></div>
@@ -5227,7 +5227,25 @@ function toggleBattUnit() {
 function renderBatt(sel) {
   const side = $('battSide'); if (!side) return false;
   const trips = sel.filter(tr => hasBattVal(tr.sb) && hasBattVal(tr.eb));
-  if (!trips.length) { side.hidden = true; window.__battLiveInfo = null; if (window.__battChargeAnim) { cancelAnimationFrame(window.__battChargeAnim); window.__battChargeAnim = 0; } if (window.__wholeChgAnim) { cancelAnimationFrame(window.__wholeChgAnim); window.__wholeChgAnim = 0; } updateChipsDriving(-1, false); return false; }
+  if (!trips.length) {
+    side.hidden = false;
+    side.classList.add('dim');
+    side.classList.remove('whole', 'kwhMode', 'kmMode');
+    if ($('battSegs')) $('battSegs').innerHTML = '';
+    if ($('battChargeMark')) $('battChargeMark').hidden = true;
+    if ($('battChargeAmt')) $('battChargeAmt').hidden = true;
+    if ($('battUsedAmt')) $('battUsedAmt').hidden = true;
+    if ($('battArrow')) $('battArrow').style.display = 'none';
+    if ($('battTxt')) { $('battTxt').textContent = '-'; $('battTxt').classList.remove('long'); }
+    window.__battLiveInfo = null;
+    if (window.__battChargeAnim) { cancelAnimationFrame(window.__battChargeAnim); window.__battChargeAnim = 0; }
+    if (window.__wholeChgAnim) { cancelAnimationFrame(window.__wholeChgAnim); window.__wholeChgAnim = 0; }
+    updateChipsDriving(-1, false);
+    return false;
+  }
+  side.hidden = false;
+  side.classList.remove('dim');
+  if ($('battArrow')) $('battArrow').style.display = '';
   let start = Number(trips[0].sb), end = Number(trips[trips.length - 1].eb);
   let used = trips.reduce((sum, tr) => sum + Math.max(0, Number(tr.sb) - Number(tr.eb)), 0);
   // 충전량은 정적·실시간 모두 양의 구간 사이 델타 합(총충전)으로 통일
@@ -5986,10 +6004,17 @@ function renderTpms(sel) {
   const _tpCurP = (typeof state.p === 'number' && isFinite(state.p)) ? state.p : 0;
   const _initFirst = _tpCurP < 0.99 && sel.length > 1;
   window.__tpmsShownKey = _initFirst ? 'first' : 'sum';
-  if ($('tpmsSide')) $('tpmsSide').hidden = !Object.keys(data).length;
-  if (!Object.keys(data).length && !hasFsd && !hasBatt) { box.hidden = true; return; }
-  box.hidden = false;
-  if (!Object.keys(data).length) return;
+  const hasTpms = Object.keys(data).length > 0;
+  if ($('tpmsSide')) {
+    $('tpmsSide').hidden = false;
+    $('tpmsSide').classList.toggle('dim', !hasTpms);
+  }
+  box.hidden = !sel.length;
+  if (!sel.length) return;
+  if (!hasTpms) {
+    _setTpmsVals({}, false);
+    return;
+  }
   _setTpmsVals(_initFirst ? window.__tpmsFirst : data, !_initFirst && window.__tpmsIsWhole);
 }
 function updateMeta() {
