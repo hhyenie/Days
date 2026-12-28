@@ -155,7 +155,7 @@ export function create(coreCtx) {
         car: { x: carLeft, y: carTop, w: carW, h: carH, cx: carCx, cy: carCy, top: carTop, bottom: carBottom },
         laneL: carCx - carW * 0.68, laneR: carCx + carW * 0.68,
         outerL: W * 0.038, outerR: W * 0.962,
-        blue: { l: carCx - carW * 0.42, r: carCx + carW * 0.42, top: Math.round(carTop - carH * 0.56), bottom: carTop + carH * 0.085 }
+        blue: { l: carCx - carW * 0.42, r: carCx + carW * 0.42, top: -20, bottom: carTop + carH * 0.085 }
       };
       if (labelEl) labelEl.style.top = Math.round(H * 0.55 + 38) + 'px'; /* 원 바로 아래 */
       if (!noisePat) { try { makeNoise(); } catch (e) { noisePat = null; } }
@@ -256,8 +256,8 @@ export function create(coreCtx) {
       ctx.globalAlpha = Math.min(1, bk * 1.45);
       var bgGrad = ctx.createLinearGradient(0, blueTop, 0, blueBottom);
       bgGrad.addColorStop(0, 'rgba(10,126,255,0)');
-      bgGrad.addColorStop(0.28, 'rgba(14,130,255,0.28)');
-      bgGrad.addColorStop(0.62, 'rgba(16,132,255,0.78)');
+      bgGrad.addColorStop(0.20, 'rgba(14,130,255,0.28)');
+      bgGrad.addColorStop(0.55, 'rgba(16,132,255,0.80)');
       bgGrad.addColorStop(1, 'rgba(20,136,255,0.96)');
       ctx.fillStyle = bgGrad;
       ctx.fillRect(b.l, blueTop, bW, bH);
