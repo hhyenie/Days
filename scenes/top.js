@@ -40,7 +40,7 @@ padding:8px 15px;border-radius:999px;background:rgba(7,11,20,.6);border:1px soli
 const HTML = `
 <div class="stage" aria-hidden="true">
   <canvas class="road"></canvas>
-  <img class="car" src="start2_top.webp?v=1" alt="" width="439" height="900" decoding="async" fetchpriority="high">
+  <img class="car" src="start2_top_passport.webp?v=1" alt="" width="499" height="1100" decoding="async" fetchpriority="high">
   <div class="shade"></div>
 </div>
 <span class="dot scene-touch"></span>
@@ -49,7 +49,7 @@ const HTML = `
 
 export function preloadAssets() {
   const img = new Image();
-  img.src = 'start2_top.webp?v=1';
+  img.src = 'start2_top_passport.webp?v=1';
 }
 
 export function create(coreCtx) {
@@ -142,7 +142,7 @@ export function create(coreCtx) {
       /* CSS 규격(left:50%, top:61%, height:46.5vh)으로 직접 계산해
          장면 전환 슬라이드·줌인·exiting/returning·이미지 미로드 시에도 좌표가 깨지지 않게 한다 */
       var aspect = (carEl && carEl.naturalWidth > 0 && carEl.naturalHeight > 0)
-        ? (carEl.naturalWidth / carEl.naturalHeight) : (439 / 900);
+        ? (carEl.naturalWidth / carEl.naturalHeight) : (499 / 1100);
       var carH = H * 0.465;
       var carW = carH * aspect;
       var carCx = W / 2;
@@ -159,14 +159,15 @@ export function create(coreCtx) {
       };
       if (labelEl) labelEl.style.top = Math.round(H * 0.61 + 38) + 'px'; /* 원 바로 아래 */
       if (!noisePat) { try { makeNoise(); } catch (e) { noisePat = null; } }
-      /* 정차 시 선명한 슬림 차선 ↔ 주행 시 길게 번진 모션블러 스트릭 (동일 위치 carW*0.68) */
+      /* 정차 시 선명한 슬림 차선 ↔ 주행 시 같은 주기(period) 안에서 길어지는 모션블러 스트릭 */
       if (sizeChanged || !laneSprites.length) {
-        var streakW = Math.max(10, Math.round(W * 0.034));
-        var streakLen = Math.round(H * 0.44);
-        var streakGap = Math.round(H * 0.34);
+        var streakW = Math.max(10, Math.round(W * 0.032));
+        var lanePeriod = Math.round(H * 0.30);
+        var streakLen = Math.round(H * 0.28);
+        var dashBase = Math.round(H * 0.12);
         laneSprites = [
-          { sp: makeDashSprite(streakW, streakLen, 0.36), x: G.laneL, dash: streakLen, gap: streakGap },
-          { sp: makeDashSprite(streakW, streakLen, 0.36), x: G.laneR, dash: streakLen, gap: streakGap }
+          { sp: makeDashSprite(streakW, streakLen, 0.42), x: G.laneL, dash: dashBase, streak: streakLen, period: lanePeriod },
+          { sp: makeDashSprite(streakW, streakLen, 0.42), x: G.laneR, dash: dashBase, streak: streakLen, period: lanePeriod }
         ];
       } else {
         laneSprites[0].x = G.laneL;
@@ -341,35 +342,30 @@ export function create(coreCtx) {
         ctx.fill();
       }
 
-      /* 좌우 차선: 정지 시 선명한 슬림 점선, 출발하면(boost 0→1) 길게 번진 패스포트 스트릭으로 전환 */
+      /* 좌우 차선: 정차·주행 모두 동일 주기(period=0.30H) 공유 → 출발 시 같은 선이 중심에서 위아래로 늘어나며 블러 */
       for (var li = 0; li < laneSprites.length; li++) {
         var ln = laneSprites[li];
+        var period = ln.period;
+        var off = ((anim.scroll % period) + period) % period;
         var sharpA = Math.max(0, 1 - boost);
         var blurA = Math.min(1, boost);
-        if (sharpA > 0.01) {
-          var sDash = H * 0.12;
-          var sGap = H * 0.14;
-          var sPeriod = sDash + sGap;
-          var sOff = ((anim.scroll % sPeriod) + sPeriod) % sPeriod;
-          var sw = Math.min(6, Math.max(4, Math.round(W * 0.011)));
-          ctx.save();
-          ctx.globalAlpha = sharpA * 0.62;
-          ctx.fillStyle = '#eef3fa';
-          for (var sy = -sPeriod + sOff; sy < H + sPeriod; sy += sPeriod) {
-            roundRectPath(ln.x - sw / 2, sy, sw, sDash, 2);
+        var curLen = ln.dash + (ln.streak - ln.dash) * boost;
+        var sw = Math.min(6, Math.max(4, Math.round(W * 0.011)));
+        for (var yc = -period + off; yc < H + period; yc += period) {
+          if (sharpA > 0.01) {
+            ctx.save();
+            ctx.globalAlpha = sharpA * 0.64;
+            ctx.fillStyle = '#eef3fa';
+            roundRectPath(ln.x - sw / 2, yc - curLen / 2, sw, curLen, 2);
             ctx.fill();
+            ctx.restore();
           }
-          ctx.restore();
-        }
-        if (blurA > 0.01) {
-          var period = ln.dash + ln.gap;
-          var off = ((anim.scroll % period) + period) % period;
-          ctx.save();
-          ctx.globalAlpha = blurA;
-          for (var y = -period + off; y < H + period; y += period) {
-            ctx.drawImage(ln.sp.c, ln.x - ln.sp.w / 2, y, ln.sp.w, ln.sp.h);
+          if (blurA > 0.01) {
+            ctx.save();
+            ctx.globalAlpha = blurA;
+            ctx.drawImage(ln.sp.c, ln.x - ln.sp.w / 2, yc - curLen / 2, ln.sp.w, curLen);
+            ctx.restore();
           }
-          ctx.restore();
         }
       }
     }
