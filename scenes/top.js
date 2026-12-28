@@ -8,8 +8,8 @@
 const CSS = `
 .scene-top .stage{position:absolute;inset:0;background:#070b14;overflow:hidden}
 .scene-top .road{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0;transform:translateZ(0);backface-visibility:hidden}
-.scene-top .car{position:absolute;left:50%;top:54.77%;height:41.47vh;width:auto;transform:translate(-50%,-50%);z-index:1;
-pointer-events:none;filter:drop-shadow(0 14px 26px rgba(0,0,0,.65));will-change:transform;
+.scene-top .car{position:absolute;left:50%;top:61%;height:46.5vh;width:auto;transform:translate(-50%,-50%);z-index:1;
+pointer-events:none;filter:drop-shadow(0 2px 6px rgba(0,0,0,.85));will-change:transform;
 transition:transform 1.1s cubic-bezier(.55,.06,.85,.36)}
 .scene-top.exiting .car{transform:translate(-50%,calc(-50% - 88vh)) scale(.94)}
 .scene-top.below .car{transition:none;transform:translate(-50%,calc(-50% + 88vh)) scale(.94)}
@@ -18,14 +18,14 @@ transition:transform 1.1s cubic-bezier(.55,.06,.85,.36)}
 background:
  radial-gradient(115% 62% at 50% 46%,rgba(0,0,0,0) 46%,rgba(0,0,0,.28) 80%,rgba(5,7,12,.72) 100%),
  linear-gradient(to bottom,rgba(5,8,13,.5) 0%,rgba(5,8,13,0) 13%,rgba(5,8,13,0) 66%,rgba(5,8,13,.8) 88%,#070b14 100%)}
-.scene-top .dot{position:absolute;left:50%;top:55%;width:16px;height:16px;transform:translate(-50%,-50%);z-index:6;
+.scene-top .dot{position:absolute;left:50%;top:61%;width:16px;height:16px;transform:translate(-50%,-50%);z-index:6;
 border-radius:50%;background:#fff;pointer-events:none;transition:opacity .3s ease;
 box-shadow:0 0 0 6px rgba(255,255,255,.16),0 0 22px rgba(255,255,255,.6),0 0 38px rgba(110,170,255,.65)}
 .scene-top .dot::before,.scene-top .dot::after{content:"";position:absolute;left:50%;top:50%;width:16px;height:16px;box-sizing:border-box;transform:translate(-50%,-50%);
 border-radius:50%;border:1.5px solid rgba(255,255,255,.8);animation:topPulse 2.6s cubic-bezier(.22,.61,.36,1) infinite}
 .scene-top .dot::after{animation-delay:-1.3s}
 @keyframes topPulse{0%{transform:translate(-50%,-50%) scale(1);opacity:.85}70%{transform:translate(-50%,-50%) scale(4.4);opacity:0}100%{transform:translate(-50%,-50%) scale(4.4);opacity:0}}
-.scene-top .touch-label{position:absolute;left:50%;top:calc(55% + 38px);transform:translate(-50%,-50%);z-index:6;
+.scene-top .touch-label{position:absolute;left:50%;top:calc(61% + 38px);transform:translate(-50%,-50%);z-index:6;
 pointer-events:none;transition:opacity .3s ease;
 font-size:15px;font-weight:700;letter-spacing:.01em;color:#fff;white-space:nowrap;
 padding:8px 15px;border-radius:999px;background:rgba(7,11,20,.6);border:1px solid rgba(255,255,255,.24);
@@ -139,14 +139,14 @@ export function create(coreCtx) {
         cv.style.width = W + 'px';
         cv.style.height = H + 'px';
       }
-      /* CSS 규격(left:50%, top:54.77%, height:41.47vh)으로 직접 계산해
+      /* CSS 규격(left:50%, top:61%, height:46.5vh)으로 직접 계산해
          장면 전환 슬라이드·줌인·exiting/returning·이미지 미로드 시에도 좌표가 깨지지 않게 한다 */
       var aspect = (carEl && carEl.naturalWidth > 0 && carEl.naturalHeight > 0)
         ? (carEl.naturalWidth / carEl.naturalHeight) : (439 / 900);
-      var carH = H * 0.4147;
+      var carH = H * 0.465;
       var carW = carH * aspect;
       var carCx = W / 2;
-      var carCy = H * 0.5477;
+      var carCy = H * 0.61;
       var carTop = carCy - carH / 2;
       var carBottom = carCy + carH / 2;
       var carLeft = carCx - carW / 2;
@@ -157,7 +157,7 @@ export function create(coreCtx) {
         outerL: W * 0.038, outerR: W * 0.962,
         blue: { l: carCx - carW * 0.42, r: carCx + carW * 0.42, top: -20, bottom: carTop + carH * 0.085 }
       };
-      if (labelEl) labelEl.style.top = Math.round(H * 0.55 + 38) + 'px'; /* 원 바로 아래 */
+      if (labelEl) labelEl.style.top = Math.round(H * 0.61 + 38) + 'px'; /* 원 바로 아래 */
       if (!noisePat) { try { makeNoise(); } catch (e) { noisePat = null; } }
       /* 정차 시 선명한 슬림 차선 ↔ 주행 시 길게 번진 모션블러 스트릭 (동일 위치 carW*0.68) */
       if (sizeChanged || !laneSprites.length) {
@@ -293,8 +293,23 @@ export function create(coreCtx) {
       ctx.restore();
       }
 
-      /* 전조등 은은한 빛무리 */
+      /* 바닥 접지 그림자(AO): 차체가 아스팔트에 묵직하게 붙어 보이도록 타이어·차체 밑에 바짝 깐다 */
       var car = G.car;
+      var carYOff = -exitOff + returnOff;
+      ctx.save();
+      ctx.translate(car.cx, car.cy + carYOff + car.h * 0.01);
+      ctx.scale(car.w * 0.58, car.h * 0.51);
+      var aoGrad = ctx.createRadialGradient(0, 0, 0.25, 0, 0, 1);
+      aoGrad.addColorStop(0, 'rgba(0,0,0,0.88)');
+      aoGrad.addColorStop(0.68, 'rgba(0,0,0,0.58)');
+      aoGrad.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = aoGrad;
+      ctx.beginPath();
+      ctx.arc(0, 0, 1, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      /* 전조등 은은한 빛무리 */
       var ga = 0.28 + 0.34 * boost;
       for (var s = -1; s <= 1; s += 2) {
         var hx = car.cx + s * car.w * 0.44, hy = car.top + car.h * 0.085 - exitOff + returnOff;
