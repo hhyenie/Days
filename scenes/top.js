@@ -159,14 +159,14 @@ export function create(coreCtx) {
       };
       if (labelEl) labelEl.style.top = Math.round(H * 0.55 + 38) + 'px'; /* 원 바로 아래 */
       if (!noisePat) { try { makeNoise(); } catch (e) { noisePat = null; } }
-      /* 패스포트 스타일: 차체 가까이에 길고 부드럽게 번진 세로 차선 스트릭 */
+      /* 정차 시 선명한 슬림 차선 ↔ 주행 시 길게 번진 모션블러 스트릭 (동일 위치 carW*0.68) */
       if (sizeChanged || !laneSprites.length) {
         var streakW = Math.max(10, Math.round(W * 0.034));
         var streakLen = Math.round(H * 0.44);
         var streakGap = Math.round(H * 0.34);
         laneSprites = [
-          { sp: makeDashSprite(streakW, streakLen, 0.34), x: G.laneL, dash: streakLen, gap: streakGap },
-          { sp: makeDashSprite(streakW, streakLen, 0.34), x: G.laneR, dash: streakLen, gap: streakGap }
+          { sp: makeDashSprite(streakW, streakLen, 0.36), x: G.laneL, dash: streakLen, gap: streakGap },
+          { sp: makeDashSprite(streakW, streakLen, 0.36), x: G.laneR, dash: streakLen, gap: streakGap }
         ];
       } else {
         laneSprites[0].x = G.laneL;
@@ -326,18 +326,36 @@ export function create(coreCtx) {
         ctx.fill();
       }
 
-      /* 좌우 차선: 패스포트 스타일 — 대기 때도 부드럽게 번진 긴 세로 스트릭, 출발하면 선명도와 속도감 증가 */
+      /* 좌우 차선: 정지 시 선명한 슬림 점선, 출발하면(boost 0→1) 길게 번진 패스포트 스트릭으로 전환 */
       for (var li = 0; li < laneSprites.length; li++) {
         var ln = laneSprites[li];
-        var period = ln.dash + ln.gap;
-        var off = ((anim.scroll % period) + period) % period;
-        var laneAlpha = 0.72 + 0.28 * boost;
-        ctx.save();
-        ctx.globalAlpha = laneAlpha;
-        for (var y = -period + off; y < H + period; y += period) {
-          ctx.drawImage(ln.sp.c, ln.x - ln.sp.w / 2, y, ln.sp.w, ln.sp.h);
+        var sharpA = Math.max(0, 1 - boost);
+        var blurA = Math.min(1, boost);
+        if (sharpA > 0.01) {
+          var sDash = H * 0.12;
+          var sGap = H * 0.14;
+          var sPeriod = sDash + sGap;
+          var sOff = ((anim.scroll % sPeriod) + sPeriod) % sPeriod;
+          var sw = Math.min(6, Math.max(4, Math.round(W * 0.011)));
+          ctx.save();
+          ctx.globalAlpha = sharpA * 0.62;
+          ctx.fillStyle = '#eef3fa';
+          for (var sy = -sPeriod + sOff; sy < H + sPeriod; sy += sPeriod) {
+            roundRectPath(ln.x - sw / 2, sy, sw, sDash, 2);
+            ctx.fill();
+          }
+          ctx.restore();
         }
-        ctx.restore();
+        if (blurA > 0.01) {
+          var period = ln.dash + ln.gap;
+          var off = ((anim.scroll % period) + period) % period;
+          ctx.save();
+          ctx.globalAlpha = blurA;
+          for (var y = -period + off; y < H + period; y += period) {
+            ctx.drawImage(ln.sp.c, ln.x - ln.sp.w / 2, y, ln.sp.w, ln.sp.h);
+          }
+          ctx.restore();
+        }
       }
     }
 
@@ -361,10 +379,10 @@ export function create(coreCtx) {
         return;
       }
       var elapsed = Math.max(0, (ts - anim.t0) / 1000);
-      /* 차가 빠져나가는 동안 도로도 함께 더 빨라진다(2.0 → 3.2화면/초) */
+      /* 차가 빠져나가는 동안 도로도 함께 훨씬 빠르게 가속(3.4 → 5.6화면/초) */
       var exitK = anim.exitT0 ? Math.min(1, Math.max(0, (ts - anim.exitT0) / 1100)) : 0;
-      var target = H * (2.0 + 1.2 * exitK * exitK);
-      var ramp = Math.min(1, elapsed / 1.5);
+      var target = H * (3.4 + 2.2 * exitK * exitK);
+      var ramp = Math.min(1, elapsed / 1.1);
       var ease = 1 - Math.pow(1 - ramp, 3);       /* 가속(점점 빠르게) */
       anim.speed = target * ease;
       anim.boost = Math.min(1, elapsed / 0.45);
