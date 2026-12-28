@@ -506,7 +506,7 @@
   .topBtn:active{transform:scale(.94)}
   #refreshTop{position:relative;overflow:visible}
   /* ---------- 버전 업데이트 미니 토스트 (상단 중앙, 스켈레톤이 걷힌 뒤 2초) ---------- */
-  #verToast{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));left:50%;z-index:1100;
+  #verToast{position:fixed;top:64px;left:50%;z-index:1100;
     display:inline-flex;align-items:center;justify-content:center;gap:5px;
     max-width:calc(100vw - 128px);padding:8px 14px;border-radius:999px;box-sizing:border-box;
     background:rgba(15,23,42,.76);color:#fff;
@@ -520,6 +520,8 @@
   #verToast.show{opacity:1;transform:translate(-50%,0) scale(1);visibility:visible;
     transition:opacity .24s ease,transform .3s cubic-bezier(.22,1,.36,1),visibility 0s linear 0s}
   #verToast[hidden]{display:none!important}
+  /* 안내 배너(상단 58px)가 떠 있으면 배너를 가리지 않게 그 아래로 */
+  body:has(#banner:not([hidden])) #verToast{top:166px}
   #refreshTop svg{width:22px;height:22px;display:block}
   #refreshVer{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
     font-size:9px;font-weight:800;line-height:1;padding-top:1px;color:#111;
