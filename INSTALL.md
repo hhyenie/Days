@@ -187,6 +187,7 @@ v58의 `Format.gs`는 도착 알림에서 값이 비어 있는 `잔여`·`전비
 
 - `경로`(`enc`) 열이 길어 모든 행의 전체 열을 매번 읽으면 느리다. `id`·`출발시각`·`거리(km)`·
   `시작배터리`·`종료배터리`만 먼저 읽어 거른 뒤, 걸러진 행만 전체 열을 읽어 운행 객체를 만든다.
+  이때 인접한 열·인접한 행은 연속 구간(`runs`)으로 묶어 `getRange()` 호출 횟수를 줄인다.
 - `CacheService.getScriptCache()`로 가벼운 인덱스(5분)와 월 요약(10분)을 캐시한다.
   캐시 누락·불일치·오류는 모두 무시하고 시트에서 다시 읽는다.
 - 새 운행이 시트에 기록될 때는 인덱스 캐시 키(`dl_idx_n`)와 해당 월 캐시 키(`dl_mon2_YYYY-MM`)를
@@ -200,8 +201,11 @@ v58의 `Format.gs`는 도착 알림에서 값이 비어 있는 `잔여`·`전비
 
 - `lat`·`lng` 파라미터가 함께 오면 유효 범위(`lat -90~90`, `lng -180~180`)를 검증해
   위치로 쓰고 `locationSource:"gps"`로 응답한다. (현재 `start.html`은 GPS를 보내지 않는다)
-- `lat`·`lng`가 없으면 시트에서 찾은 가장 최근 도착지를 출발 위치로 쓰고 `locationSource:"last_arrival"`로 응답한다.
+- `lat`·`lng`가 없으면 시트에서 찾은 가장 최근 주행의 `경로` 폴리라인 끝점을 디코딩해 출발 좌표(`lat`, `lng`)로 쓰고,
+  `도착지`의 별칭(없으면 주소)을 `locationLabel`로 잡아 `locationSource:"last_arrival"`로 응답한다.
+- 좌표(`gps` 또는 `last_arrival`)가 확보되면 텔레그램 메시지에 `📍 출발 위치 보기` 인라인 버튼(`https://maps.google.com/?q=<lat>,<lng>`)을 함께 붙인다.
 - 최근 도착지는 `DrivingLog`에서 찾고, 없으면 `DrivingLog_2017_2025`까지 본다.
+  (참고: 현재 운영 중인 `Start2.gs`는 `TePilot-History` 월별 시트에서 폴리라인 끝점을 읽는다.)
 - 성공 응답: `{ok:true, sent:true, message:"...", hasLocation:true|false, at:"<ISO 시각>", locationSource:"gps"|"last_arrival"|"none"}`
   (도착지 이름이 있으면 `locationLabel`도 선택적으로 포함한다.)
 - 키가 틀리면 `{ok:false, error:"unauthorized"}`.
