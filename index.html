@@ -136,6 +136,10 @@
   .dayDiv{display:flex;align-items:center;gap:6px;margin:6px 2px 0;font-size:12.5px;font-weight:800;color:#475569;letter-spacing:-.1px}
   .dayDiv:first-child{margin-top:0}
   .dayDiv::after{content:"";width:5px;height:5px;border-radius:999px;background:var(--blue);opacity:.75}
+  .srchDayHdr{align-self:flex-start;display:inline-flex;align-items:center;gap:4px;margin:4px 0 0 0;padding:5px 9px 5px 11px;border:1px solid var(--blue-line);border-radius:999px;background:var(--blue-soft);color:var(--blue);font:inherit;font-size:12.5px;font-weight:800;letter-spacing:-.1px;line-height:1.3;cursor:pointer;text-align:left}
+  .srchDayHdr:first-child{margin-top:0}
+  .srchDayHdr svg{flex:0 0 auto;opacity:.7}
+  .srchDayHdr:active{transform:scale(.97);background:#dbeafe}
   .chgDiv{display:flex;align-items:center;gap:8px;margin:1px 4px;font-size:11.5px;font-weight:800;color:var(--red)}
   .chgDiv::before,.chgDiv::after{content:"";flex:1;height:1px;background:#fecaca}
   .chgDiv span{display:inline-flex;align-items:center;gap:3px;padding:3px 10px;border-radius:999px;background:#fef2f2;border:1px solid #fee2e2;white-space:nowrap}
@@ -180,7 +184,7 @@
 <header>
   <div class="brand">
     <span>Days</span>
-    <span class="ver">v.030</span>
+    <span class="ver">v.031</span>
   </div>
   <div class="hBtns">
     <button class="iconBtn iconOnly" id="searchBtn" type="button" aria-label="장소 검색" aria-expanded="false" title="장소 검색"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button>
@@ -319,6 +323,8 @@
   let searchSeq = 0;
   let searchTimer = null;
   let searchShownQ = ''; // 결과가 화면에 떠 있는 검색어 (검색 모드 닫았다 열 때 재검색 판단용)
+  let lastSearchRes = null; // 마지막 검색 응답 (viewer.html 뒤로가기 복원용)
+  const SRCH_STATE_KEY = 'days_srch_state_v1';
   const dayStats = {}; // YYYY-MM-DD -> {count, hasChg}
   const monthInflight = new Map();
   const monthNoCache = new Set(); // 캐시 없이 처음 불러오는 달 (그리드 디밍·문구 표시용)
@@ -521,7 +527,7 @@
     const stillCurrent = () => rangeStart === fromDt && rangeEnd === toDt;
     renderCal();
     if (!api || !key) {
-      setSetupOpen(true);
+      if (!searchOpen) setSetupOpen(true);
       $('dayTitle').textContent = label;
       $('daySub').textContent = '연결 정보가 필요해요.';
       $('openAllBtn').hidden = true;
@@ -608,14 +614,15 @@
   const DOW_KO = ['일', '월', '화', '수', '목', '금', '토'];
   function fmtDayDiv(dt) {
     if (!dt || !/^\d{4}-\d{2}-\d{2}$/.test(dt)) return '';
-    const [, mm, dd] = dt.split('-').map(Number);
+    const [yy, mm, dd] = dt.split('-').map(Number);
     const dw = DOW_KO[new Date(dt + 'T00:00:00').getDay()];
-    return `${mm}월 ${dd}일 (${dw})`;
+    return `${yy}년 ${mm}월 ${dd}일 (${dw})`;
   }
 
   /* ===== 장소 검색 (action=search) ===== */
   function renderSearchMsg(text, hint) {
     searchShownQ = '';
+    lastSearchRes = null;
     const body = $('searchBody');
     body.innerHTML = '';
     const d = document.createElement('div');
@@ -635,10 +642,45 @@
     $('searchBtn').setAttribute('aria-expanded', on ? 'true' : 'false');
     updateActionBar();
   }
+  /* 검색어를 URL(?q=)에 반영한다. api·k·day 등 기존 파라미터는 그대로 둔다. */
+  function syncUrlQuery(q) {
+    try {
+      const u = new URL(location.href);
+      if (q) u.searchParams.set('q', q);
+      else u.searchParams.delete('q');
+      history.replaceState(history.state, '', u.pathname + u.search + u.hash);
+    } catch (e) {}
+  }
+  function clearSearchSavedState() {
+    try { sessionStorage.removeItem(SRCH_STATE_KEY); } catch (e) {}
+  }
+  function saveSearchState() {
+    if (!searchShownQ || !lastSearchRes) return;
+    try { sessionStorage.setItem(SRCH_STATE_KEY, JSON.stringify({ q: searchShownQ, res: lastSearchRes, scrollY: window.scrollY || 0 })); } catch (e) {}
+  }
+  function applyRestoredSearch(q, res, scrollY) {
+    $('searchInput').value = q;
+    syncSearchClear();
+    setSetupOpen(false);
+    setSearchMode(true);
+    renderSearchResults(q, res);
+    syncUrlQuery(q);
+    const sy = Number(scrollY) || 0;
+    const jump = () => { try { window.scrollTo(0, sy); } catch (e) {} };
+    requestAnimationFrame(jump);
+    setTimeout(jump, 60);
+  }
+  function readSavedSearchState() {
+    try {
+      const st = JSON.parse(sessionStorage.getItem(SRCH_STATE_KEY) || 'null');
+      return (st && st.q && st.res && Array.isArray(st.res.trips) && st.res.trips.length) ? st : null;
+    } catch (e) { return null; }
+  }
   function openSearch() {
     setSetupOpen(false);
     setSearchMode(true);
     const q0 = $('searchInput').value.trim();
+    syncUrlQuery(q0);
     if (q0 && searchShownQ !== q0) runSearch(q0);
     else if (!$('searchBody').firstChild) renderSearchHint();
     setTimeout(() => { try { $('searchInput').focus(); } catch (e) {} }, 30);
@@ -648,6 +690,36 @@
     searchSeq++;
     try { $('searchInput').blur(); } catch (e) {}
     setSearchMode(false);
+    syncUrlQuery(''); // ?q= 제거
+    clearSearchSavedState();
+  }
+  /* 검색 결과의 날짜 머리글을 탭하면 그 날짜로 달력에서 이동 */
+  function jumpToDateFromSearch(dt) {
+    if (!isDay(dt)) return;
+    closeSearch();
+    viewY = Number(dt.slice(0, 4));
+    viewM = Number(dt.slice(5, 7));
+    rangeStart = dt;
+    rangeEnd = dt;
+    awaitingEnd = true;
+    selectRange(dt, dt);
+    loadMonth(viewY, viewM);
+    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { try { window.scrollTo(0, 0); } catch (e2) {} }
+  }
+  function initSearchFromUrl() {
+    const rawQ = (qs.get('q') || '').trim();
+    if (!rawQ) return false;
+    $('searchInput').value = rawQ;
+    syncSearchClear();
+    setSetupOpen(false);
+    setSearchMode(true);
+    const st = readSavedSearchState();
+    if (st && st.q === rawQ) {
+      applyRestoredSearch(rawQ, st.res, st.scrollY);
+      return true;
+    }
+    runSearch(rawQ); // 키·주소가 없으면 검색 패널 안내만 표시 (설정 팝업 자동 열지 않음)
+    return true;
   }
   function renderSearchResults(q, res) {
     const trips = (Array.isArray(res.trips) ? res.trips.slice() : []).sort((a, b) => {
@@ -665,20 +737,26 @@
     head.innerHTML = `"${esc(q)}" 검색 결과 <b>${total.toLocaleString('ko-KR')}건</b>` + (res.truncated ? `<span class="sub">(최근 100건 표시)</span>` : '');
     body.appendChild(head);
 
+    lastSearchRes = res;
     const wrap = document.createElement('div');
     wrap.className = 'trips';
     let lastDay = '';
     trips.forEach(t => {
       if (t.dt && t.dt !== lastDay) {
         lastDay = t.dt;
-        const dd = document.createElement('div');
-        dd.className = 'dayDiv';
-        dd.textContent = fmtDayDiv(t.dt);
+        const dd = document.createElement('button');
+        dd.type = 'button';
+        dd.className = 'srchDayHdr';
+        const dayTxt = fmtDayDiv(t.dt);
+        dd.innerHTML = `<span>${esc(dayTxt)}</span><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>`;
+        dd.setAttribute('aria-label', `${dayTxt} 달력에서 보기`);
+        dd.addEventListener('click', () => jumpToDateFromSearch(t.dt));
         wrap.appendChild(dd);
       }
       const row = document.createElement('a');
       row.className = 'tripRow';
       row.href = viewerUrl({ id: t.id });
+      row.addEventListener('click', saveSearchState);
       const a = document.createElement('div');
       a.className = 'tripMain';
       const from = shortPlace(t.aa || t.a, 8) || '출발';
@@ -717,6 +795,7 @@
   }
   async function runSearch(q) {
     const seq = ++searchSeq;
+    syncUrlQuery(q);
     if (!api || !key) {
       renderSearchMsg('검색을 쓰려면 상단 설정에서 연결 정보를 입력해 주세요.');
       return;
@@ -750,7 +829,7 @@
     syncSearchClear();
     clearTimeout(searchTimer);
     const q = $('searchInput').value.trim();
-    if (!q) { searchSeq++; renderSearchHint(); return; }
+    if (!q) { searchSeq++; renderSearchHint(); syncUrlQuery(''); return; }
     searchTimer = setTimeout(() => runSearch(q), 250);
   });
   $('searchInput').addEventListener('keydown', (e) => {
@@ -758,7 +837,7 @@
       e.preventDefault();
       clearTimeout(searchTimer);
       const q = $('searchInput').value.trim();
-      if (!q) { searchSeq++; renderSearchHint(); return; }
+      if (!q) { searchSeq++; renderSearchHint(); syncUrlQuery(''); return; }
       runSearch(q);
     } else if (e.key === 'Escape') {
       closeSearch();
@@ -771,6 +850,8 @@
     clearTimeout(searchTimer);
     searchSeq++;
     renderSearchHint();
+    syncUrlQuery('');
+    clearSearchSavedState();
     try { inp.focus(); } catch (e) {}
   });
 
@@ -1155,7 +1236,17 @@
     selectRange(rangeStart, rangeEnd);
   });
 
+  window.addEventListener('pageshow', (e) => {
+    if (!e.persisted) return; // bfcache 복귀
+    const st = readSavedSearchState();
+    if (!st) return;
+    const uq = (new URLSearchParams(location.search).get('q') || '').trim();
+    if (uq && uq !== st.q) return;
+    applyRestoredSearch(st.q, st.res, st.scrollY);
+  });
+
   renderCal();
+  initSearchFromUrl();
   selectRange(rangeStart, rangeEnd);
   loadMonth(viewY, viewM);
 })();
