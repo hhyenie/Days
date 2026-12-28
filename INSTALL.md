@@ -86,28 +86,37 @@
 - 인증 키, 텔레그램 봇 토큰, 채팅방 ID는 코드에 하드코딩하지 말고
   스크립트 속성(Script Properties)에서 읽는다.
   속성 이름: `AUTH_KEY`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `VIEWER_BASE_URL`
+  (선택: `GMAP_KEY` — 설정하면 텔레그램 경로 링크에 `&gkey=`로 자동 포함됨)
 - 실제 키·토큰 값을 코드나 설명에 쓰지 않는다. 사람이 직접 스크립트 속성에 입력한다.
 - 모든 요청은 스크립트 속성의 `AUTH_KEY`가 비어 있지 않고 `k` 파라미터와 일치할 때만 처리하고,
   비어 있거나 다르면 `{ok:false, error:"unauthorized"}`를 반환한다.
+- JSONP `callback` 파라미터는 반드시 `/^[A-Za-z_$][\w$]{0,60}$/`로 검증한다.
+  패턴과 맞지 않으면 `callback`을 그대로 이어 붙이지 말고 무시하거나(JSON 반환) 오류를 반환한다.
 
 **[기능 1 — Days 읽기 API (JSONP)]**
 
 `doGet(e)`에서 `src=days` 요청을 읽기 API로 분기한다.
 `format=json&src=days&k=<AUTH_KEY>&callback=<함수명>` 요청을 받아
-`<함수명>(<JSON>)` 형태의 JavaScript로 응답한다 (ContentService, MimeType.JAVASCRIPT;
+검증된 `<함수명>(<JSON>)` 형태의 JavaScript로 응답한다 (ContentService, MimeType.JAVASCRIPT;
 `callback`이 없으면 같은 JSON을 `MimeType.JSON`으로 응답한다).
 `k`가 비어 있거나 `AUTH_KEY`와 다르면 `{ok:false, error:"unauthorized"}`를 같은 형태로 반환한다.
 
 조회 파라미터(우선순위 순):
 
 - `action=month&ym=YYYY-MM` — 그 달의 날짜별 요약(아래 "월 요약")
+- `latest=1` — 가장 최근 주행 날짜의 기록(최신 1건 또는 그 날짜 전체) 반환.
+  (`viewer.html?latest=1`이 `trips[0].dt`를 최신 날짜로 잡아 다시 `day=<dt>`로 조회하므로,
+  반드시 **가장 최신 행이 `trips[0]`에 오도록** 반환한다. 참고: 현재 `viewer.html`은
+  이 요청에 `src=days`를 붙이지 않고 `latest=1&k=...`만 보내므로 `doGet(e)` 분기 시 주의한다.)
 - `id` — 단일 운행
 - `day` — 하루, YYYY-MM-DD
 - `from`/`to` — 기간, YYYY-MM-DD
-- 아무것도 없으면 최신 20건
+- 아무것도 없으면 최신 20건 (정렬 기준: `dt`+`st` 오름차순)
 
-`lite=1`이 오면 무거운 `enc`·`raw`를 빼고 아래 19개 키만 반환한다(Days 달력 목록용):
-`id`, `dt`, `st`, `et`, `a`, `b`, `aa`, `ba`, `k`, `km`, `d`, `sb`, `eb`, `fsdKm`, `car`, `fv`, `fr`, `eff`, `dust`
+`lite=1`이 오면 무거운 `enc`·`raw`를 빼고 아래 키만 반환한다(Days 달력 목록용):
+- 달력(`index.html`)이 실제 사용하는 15개 키:
+  `id`, `dt`, `st`, `et`, `a`, `b`, `aa`, `ba`, `k`, `km`, `d`, `sb`, `eb`, `fsdKm`, `car`
+- 참고로 `fv`, `fr`, `eff`, `dust`를 함께 내려줘도 무방하나, 현재 달력 화면에서는 쓰지 않고 캐시(`slimTrip`)에서도 제외한다.
 
 운행 응답 형식:
 
@@ -157,7 +166,8 @@
 }
 ```
 
-- `days`의 키는 그 달에 주행이 있는 날짜만 들어간다. `count`는 건수, `km`은 그날 거리 합이다.
+- `days`의 키는 그 달에 주행이 있는 날짜만 들어간다. `count`는 건수, `km`은 그날 거리 합이다
+  (부동소수점 오차를 피하려면 `Math.round(km * 10) / 10`으로 소수 첫째 자리까지 반올림한다).
 - `hasChg`는 이 주행의 바로 다음 주행(월·일 경계 포함)의 시작배터리에서 이 주행의 종료배터리를
   뺀 값이 2% 이상(반올림)일 때 `true`다. 어느 한쪽이라도 빈 값이면 비교하지 않는다.
 
@@ -167,18 +177,23 @@
   `시작배터리`·`종료배터리`만 먼저 읽어 거른 뒤, 걸러진 행만 전체 열을 읽어 운행 객체를 만든다.
 - `CacheService.getScriptCache()`로 가벼운 인덱스(5분)와 월 요약(10분)을 캐시한다.
   캐시 누락·불일치·오류는 모두 무시하고 시트에서 다시 읽는다.
+- 새 운행이 시트에 기록될 때는 인덱스 캐시 키(`dl_idx_n`)와 해당 월 캐시 키(`dl_mon2_YYYY-MM`)를
+  함께 삭제(무효화)해, 달력에 최대 10분 늦게 반영되는 일을 막는다.
 
 **[기능 2 — 운전 시작 알림]**
 
 `doGet(e)`에서 `action=start&k=<키>&callback=<함수명>` 요청을 받으면
 텔레그램 봇으로 채팅방에 출발 메시지를 보내고 JSONP로 응답한다.
+(`start.html`은 `src=days`를 붙이지 않으므로 `action=start`를 별도로 먼저 분기한다.)
 
-- 메시지에는 출발 시각과, 시트에서 찾은 가장 최근 도착지를
-  출발 위치로 포함한다. (브라우저는 GPS를 보내지 않는다)
+- `lat`·`lng` 파라미터가 함께 오면 유효 범위(`lat -90~90`, `lng -180~180`)를 검증해
+  위치로 쓰고 `locationSource:"gps"`로 응답한다. (현재 `start.html`은 GPS를 보내지 않는다)
+- `lat`·`lng`가 없으면 시트에서 찾은 가장 최근 도착지를 출발 위치로 쓰고 `locationSource:"last_arrival"`로 응답한다.
 - 최근 도착지는 `DrivingLog`에서 찾고, 없으면 `DrivingLog_2017_2025`까지 본다.
-- 성공 응답: `{ok:true, sent:true, at:"<ISO 시각>", locationSource:"last_arrival"}`
-  최근 도착지를 못 찾으면 `locationSource:"none"`.
+- 성공 응답: `{ok:true, sent:true, message:"...", hasLocation:true|false, at:"<ISO 시각>", locationSource:"gps"|"last_arrival"|"none"}`
+  (도착지 이름이 있으면 `locationLabel`도 선택적으로 포함한다.)
 - 키가 틀리면 `{ok:false, error:"unauthorized"}`.
+- `callback`은 반드시 `/^[A-Za-z_$][\w$]{0,60}$/`로 검증한다.
 
 **[기능 3 — 운행 알림과 경로 링크]**
 
@@ -186,19 +201,23 @@
 운행 요약(출발→도착, 거리, 시간)과 경로 링크를 보낸다.
 
 - 경로 링크 형식: `<VIEWER_BASE_URL>?api=<이 웹 앱 URL>&id=<운행 ID>&k=<AUTH_KEY>`
+- 선택 속성 `GMAP_KEY`가 설정돼 있으면 뒤에 `&gkey=<URL인코딩된 GMAP_KEY>`를 붙여 보낸다
+  (수신 기기 브라우저의 `localStorage`(`days_gmap_key`)에 자동 저장됨).
 - 하루 전체 링크는 `id` 대신 `day=YYYY-MM-DD`를 쓴다.
+- 여러 날짜에서 특정 구간만 골라 여는 링크는 `from=YYYY-MM-DD&to=YYYY-MM-DD&ids=<id1,id2,…>`를 쓴다.
 - 링크에 키가 들어가므로 채팅방은 비공개로 유지하라고 안내한다.
 - 텔레그램 날짜 조회도 두 시트(`DrivingLog_2017_2025`, `DrivingLog`)를 모두 읽는다.
 
 ## 3. 스크립트 속성 입력
 
 1. **[에이전트]** 편집기에서 **프로젝트 설정 → 스크립트 속성** 화면을 열어 둡니다.
-2. **[사람]** 아래 네 가지를 직접 입력합니다. 에이전트는 값을 보거나 기록하지 않습니다.
+2. **[사람]** 아래 네 가지(필수)와 선택 한 가지를 직접 입력합니다. 에이전트는 값을 보거나 기록하지 않습니다.
    - `AUTH_KEY`: 직접 정한 임의의 긴 문자열 (설정 링크의 `k` 값이 됩니다)
    - `TELEGRAM_BOT_TOKEN`: 1단계에서 받은 봇 토큰
    - `TELEGRAM_CHAT_ID`: 알림 받을 채팅방 ID
    - `VIEWER_BASE_URL`: 경로 뷰어 주소 (예: `https://hhyenie.github.io/Days/viewer.html`)
-3. **[에이전트]** 속성 이름 네 개가 정확한지(값은 보지 않고) 확인합니다.
+   - `GMAP_KEY` *(선택)*: 4-1단계에서 발급한 Google Maps API 키 (설정하면 텔레그램 링크에 자동 포함)
+3. **[에이전트]** 필수 속성 이름 네 개가 정확한지(값은 보지 않고) 확인합니다.
 
 ## 4. 배포
 
@@ -250,12 +269,14 @@
 링크를 한 번 열면 주소와 키가 브라우저에 저장됩니다.
 
 - 운전 시작: `https://hhyenie.github.io/Days/start.html?api=<웹 앱 URL>&k=<직접 입력한 AUTH_KEY>`
+  (선택: `&nav=naver|tmap|kakaonavi|google|none`으로 기본 내비 앱 지정)
 - Days 달력: `https://hhyenie.github.io/Days/index.html?api=<웹 앱 URL>&k=<직접 입력한 AUTH_KEY>`
 - 경로 뷰어: `https://hhyenie.github.io/Days/viewer.html?api=<웹 앱 URL>&k=<직접 입력한 AUTH_KEY>`
+  (선택: `&mode=3d`로 3D 지도 시작, `&gkey=<API키>`로 2D 지도 키 자동 저장)
 
 **[사람]** 폰 브라우저에서 링크를 연 뒤 **홈 화면에 추가 / 앱 설치**를 하면 각각 별도 앱처럼 쓸 수 있습니다.
 
-- 설정은 브라우저별로 저장됩니다. 다른 브라우저·폰에서는 링크를 다시 한 번 여세요.
+- 설정은 브라우저별 `localStorage`(`days_api`, `days_key`, `days_start_k`, `days_gmap_key` 등)에 저장됩니다. 다른 브라우저·폰에서는 링크를 다시 한 번 여세요.
 - 키가 들어간 링크는 비밀번호와 같습니다. 다른 사람에게 보내지 마세요.
 - 운전 시작 화면 우측 상단 메뉴에서 **설정 복사 링크**를 만들 수도 있습니다.
 - 홈 화면 아이콘이 옛날 그림이면 기존 아이콘을 지우고 다시 추가하세요.
@@ -285,7 +306,7 @@
 
 - 화면을 탭하면 텔레그램으로 출발 메시지를 보내고 내비 앱을 엽니다.
 - 좌우로 쓸면 장면(측면/탑뷰)이 바뀝니다.
-- 우측 상단 메뉴에서 내비 앱(네이버지도·티맵·카카오내비)과 토글을 바꿀 수 있습니다.
+- 우측 상단 메뉴에서 내비 앱(네이버지도·티맵·카카오내비·구글 지도·열지 않음)과 토글을 바꿀 수 있습니다.
   토글은 바꾸는 즉시 저장되고, 저장 버튼은 주소·키·내비 선택용입니다.
   - **문자 전송** 끄기: 실제로 보내지 않지만 화면 흐름은 똑같이 보입니다.
   - **내비 열기** 끄기: 내비를 자동으로 열지 않습니다.
