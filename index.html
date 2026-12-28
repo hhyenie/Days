@@ -178,13 +178,44 @@
   .setupBox{display:flex;flex-direction:column;gap:10px}
   .setupBox label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:5px}
   .setupBox input{width:100%;height:40px;border:1px solid var(--line);border-radius:10px;padding:0 11px;font-size:13px;background:#f8fafc}
+
+  /* 검색 필터 (v.032) — 접힘 기본 */
+  .srchFilterBtn{position:relative;flex:0 0 auto;width:40px;height:40px;border:1px solid var(--line);border-radius:12px;background:#f8fafc;color:#475569;display:grid;place-items:center;cursor:pointer;padding:0}
+  .srchFilterBtn:active{transform:scale(.95)}
+  .srchFilterBtn.open{background:var(--blue-soft);border-color:var(--blue-line);color:var(--blue)}
+  .srchFilterBtn svg{display:block}
+  .srchFilterDot{position:absolute;top:7px;right:7px;width:7px;height:7px;border-radius:999px;background:var(--blue);box-shadow:0 0 0 1.5px #f8fafc}
+  .srchFilterDot[hidden]{display:none}
+  .srchFilterSummary{align-self:flex-start;margin-top:7px;display:inline-flex;align-items:center;gap:5px;max-width:100%;padding:4px 10px 4px 8px;border:1px solid var(--blue-line);border-radius:999px;background:var(--blue-soft);color:var(--blue);font:inherit;font-size:11.5px;font-weight:800;letter-spacing:-.1px;line-height:1.35;cursor:pointer;text-align:left}
+  .srchFilterSummary[hidden]{display:none}
+  .srchFilterSummary svg{flex:0 0 auto;opacity:.8}
+  .srchFilterSummary:active{transform:scale(.97);background:#dbeafe}
+  .srchFilterPanel{margin-top:8px;padding:10px 10px 9px;border:1px solid var(--line);border-radius:12px;background:var(--panel);display:flex;flex-direction:column;gap:9px}
+  .srchFilterPanel[hidden]{display:none}
+  .fltRow{display:flex;gap:7px;align-items:flex-start}
+  .fltLabel{flex:0 0 48px;padding-top:5px;font-size:11px;font-weight:800;color:#475569;letter-spacing:-.2px;white-space:nowrap}
+  .fltBody{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+  .fltChips{display:flex;flex-wrap:wrap;gap:4px}
+  .fltChip{height:26px;padding:0 9px;border:1px solid var(--line);border-radius:999px;background:#fff;color:#475569;font:inherit;font-size:11.5px;font-weight:700;letter-spacing:-.1px;cursor:pointer;white-space:nowrap}
+  .fltChip:active{transform:scale(.96)}
+  .fltChip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+  .fltInputs{display:flex;align-items:center;gap:5px}
+  .fltInputs input{flex:1;min-width:0;width:0;height:30px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:0 7px;font:inherit;font-size:12px;font-weight:600;color:var(--ink)}
+  .fltInputs input:focus{outline:0;border-color:var(--blue);box-shadow:0 0 0 2px rgba(62,106,225,.12)}
+  .fltInputs input[type=number]{text-align:center;-moz-appearance:textfield}
+  .fltInputs input[type=number]::-webkit-outer-spin-button,.fltInputs input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .fltSep{flex:0 0 auto;color:var(--subtle);font-size:11.5px;font-weight:700}
+  .fltActions{display:flex;gap:6px;padding-left:55px}
+  .fltBtn{flex:1;height:34px;border-radius:10px;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer;border:1px solid var(--line);background:#fff;color:#475569}
+  .fltBtn:active{transform:scale(.97)}
+  .fltBtn.primary{flex:1.4;border-color:var(--blue);background:var(--blue);color:#fff;box-shadow:0 2px 8px rgba(62,106,225,.22)}
 </style>
 </head>
 <body>
 <header>
   <div class="brand">
     <span>Days</span>
-    <span class="ver">v.031</span>
+    <span class="ver">v.032</span>
   </div>
   <div class="hBtns">
     <button class="iconBtn iconOnly" id="searchBtn" type="button" aria-label="장소 검색" aria-expanded="false" title="장소 검색"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button>
@@ -216,7 +247,64 @@
       <input id="searchInput" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="출발·도착·기점 검색 (예: 영덕, 화성)" aria-label="장소 검색">
       <button class="searchClear" id="searchClear" type="button" aria-label="입력 지우기" hidden>×</button>
     </div>
+    <button class="srchFilterBtn" id="srchFilterBtn" type="button" aria-label="검색 필터" aria-expanded="false" aria-controls="srchFilterPanel" title="검색 필터"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></svg><span class="srchFilterDot" id="srchFilterDot" hidden></span></button>
     <button class="searchCancel" id="searchCancel" type="button">취소</button>
+  </div>
+  <button class="srchFilterSummary" id="srchFilterSummary" type="button" aria-label="적용 중인 검색 필터 열기" hidden></button>
+  <div class="srchFilterPanel" id="srchFilterPanel" hidden>
+    <div class="fltRow">
+      <div class="fltLabel">기간</div>
+      <div class="fltBody">
+        <div class="fltChips">
+          <button type="button" class="fltChip" data-fgrp="date" data-fid="all">전체</button>
+          <button type="button" class="fltChip" data-fgrp="date" data-fid="m1">최근 1개월</button>
+          <button type="button" class="fltChip" data-fgrp="date" data-fid="m3">최근 3개월</button>
+          <button type="button" class="fltChip" data-fgrp="date" data-fid="y1">최근 1년</button>
+          <button type="button" class="fltChip" data-fgrp="date" data-fid="year">올해</button>
+        </div>
+        <div class="fltInputs">
+          <input type="date" id="fFrom" aria-label="기간 시작일">
+          <span class="fltSep">~</span>
+          <input type="date" id="fTo" aria-label="기간 종료일">
+        </div>
+      </div>
+    </div>
+    <div class="fltRow">
+      <div class="fltLabel">거리 (km)</div>
+      <div class="fltBody">
+        <div class="fltChips">
+          <button type="button" class="fltChip" data-fgrp="km" data-fid="km10">10km+</button>
+          <button type="button" class="fltChip" data-fgrp="km" data-fid="km50">50km+</button>
+          <button type="button" class="fltChip" data-fgrp="km" data-fid="km100">100km+</button>
+          <button type="button" class="fltChip" data-fgrp="km" data-fid="km200">200km+</button>
+        </div>
+        <div class="fltInputs">
+          <input type="number" inputmode="decimal" min="0" step="any" id="fMinKm" placeholder="최소" aria-label="최소 거리(km)">
+          <span class="fltSep">~</span>
+          <input type="number" inputmode="decimal" min="0" step="any" id="fMaxKm" placeholder="최대" aria-label="최대 거리(km)">
+        </div>
+      </div>
+    </div>
+    <div class="fltRow">
+      <div class="fltLabel">시간 (분)</div>
+      <div class="fltBody">
+        <div class="fltChips">
+          <button type="button" class="fltChip" data-fgrp="min" data-fid="max5">5분 이하</button>
+          <button type="button" class="fltChip" data-fgrp="min" data-fid="max15">15분 이하</button>
+          <button type="button" class="fltChip" data-fgrp="min" data-fid="min60">1시간+</button>
+          <button type="button" class="fltChip" data-fgrp="min" data-fid="min120">2시간+</button>
+        </div>
+        <div class="fltInputs">
+          <input type="number" inputmode="numeric" min="0" step="1" id="fMinMin" placeholder="최소" aria-label="최소 시간(분)">
+          <span class="fltSep">~</span>
+          <input type="number" inputmode="numeric" min="0" step="1" id="fMaxMin" placeholder="최대" aria-label="최대 시간(분)">
+        </div>
+      </div>
+    </div>
+    <div class="fltActions">
+      <button class="fltBtn" id="srchFilterReset" type="button">필터 초기화</button>
+      <button class="fltBtn primary" id="srchFilterApply" type="button">적용</button>
+    </div>
   </div>
   <div id="searchBody"></div>
 </section>
@@ -322,9 +410,17 @@
   let searchOpen = false;
   let searchSeq = 0;
   let searchTimer = null;
-  let searchShownQ = ''; // 결과가 화면에 떠 있는 검색어 (검색 모드 닫았다 열 때 재검색 판단용)
+  let searchShownQ = ''; // 결과가 화면에 떠 있는 검색어 ('' = 필터 전용 결과 가능)
+  let searchShownActive = false; // 결과가 화면에 떠 있는 상태인지
+  let searchShownSig = ''; // 화면에 떠 있는 결과의 검색어+필터 서명 (적용 중복 요청 방지)
   let lastSearchRes = null; // 마지막 검색 응답 (viewer.html 뒤로가기 복원용)
   const SRCH_STATE_KEY = 'days_srch_state_v1';
+  const SRCH_FILTER_KEYS = ['from', 'to', 'minKm', 'maxKm', 'minMin', 'maxMin'];
+  const SRCH_FILTER_INPUTS = { from: 'fFrom', to: 'fTo', minKm: 'fMinKm', maxKm: 'fMaxKm', minMin: 'fMinMin', maxMin: 'fMaxMin' };
+  const emptyFilter = () => ({ from: '', to: '', minKm: '', maxKm: '', minMin: '', maxMin: '' });
+  let srchFilter = emptyFilter();
+  let srchFilterOpen = false;
+  let filterTimer = null;
   const dayStats = {}; // YYYY-MM-DD -> {count, hasChg}
   const monthInflight = new Map();
   const monthNoCache = new Set(); // 캐시 없이 처음 불러오는 달 (그리드 디밍·문구 표시용)
@@ -622,6 +718,8 @@
   /* ===== 장소 검색 (action=search) ===== */
   function renderSearchMsg(text, hint) {
     searchShownQ = '';
+    searchShownActive = false;
+    searchShownSig = '';
     lastSearchRes = null;
     const body = $('searchBody');
     body.innerHTML = '';
@@ -642,12 +740,167 @@
     $('searchBtn').setAttribute('aria-expanded', on ? 'true' : 'false');
     updateActionBar();
   }
-  /* 검색어를 URL(?q=)에 반영한다. api·k·day 등 기존 파라미터는 그대로 둔다. */
+
+  /* ===== 검색 필터 (v.032): 기간·거리·시간 프리셋 + 직접 입력 ===== */
+  function filterParamVal(k, f) {
+    const src = f || srchFilter;
+    const s = String((src && src[k] != null) ? src[k] : '').trim();
+    if (!s) return '';
+    if (k === 'from' || k === 'to') return isDay(s) ? s : '';
+    const n = Number(s);
+    return (isFinite(n) && n >= 0) ? String(n) : '';
+  }
+  function activeFilters(f) {
+    const src = f || srchFilter;
+    const o = {};
+    let any = false;
+    SRCH_FILTER_KEYS.forEach(k => {
+      const v = filterParamVal(k, src);
+      if (v !== '') { o[k] = v; any = true; }
+    });
+    return any ? o : null;
+  }
+  function filterSig(f) {
+    return SRCH_FILTER_KEYS.map(k => filterParamVal(k, f)).join('|');
+  }
+  function snapshotFilter() { return activeFilters() || {}; }
+  function shiftMonths(dt, n) {
+    const [y, m, d] = dt.split('-').map(Number);
+    const first = new Date(Date.UTC(y, m - 1 + n, 1));
+    const yy = first.getUTCFullYear(), mm = first.getUTCMonth();
+    const last = new Date(Date.UTC(yy, mm + 1, 0)).getUTCDate();
+    return `${yy}-${String(mm + 1).padStart(2, '0')}-${String(Math.min(d, last)).padStart(2, '0')}`;
+  }
+  function filterPresets() {
+    return {
+      date: [
+        { id: 'all', from: '', to: '' },
+        { id: 'm1', from: shiftMonths(todayStr, -1), to: todayStr },
+        { id: 'm3', from: shiftMonths(todayStr, -3), to: todayStr },
+        { id: 'y1', from: shiftMonths(todayStr, -12), to: todayStr },
+        { id: 'year', from: `${todayStr.slice(0, 4)}-01-01`, to: todayStr },
+      ],
+      km: [
+        { id: 'km10', minKm: '10' },
+        { id: 'km50', minKm: '50' },
+        { id: 'km100', minKm: '100' },
+        { id: 'km200', minKm: '200' },
+      ],
+      min: [
+        { id: 'max5', maxMin: '5' },
+        { id: 'max15', maxMin: '15' },
+        { id: 'min60', minMin: '60' },
+        { id: 'min120', minMin: '120' },
+      ],
+    };
+  }
+  function presetOn(g, p, f) {
+    if (g === 'date') return (f.from || '') === (p.from || '') && (f.to || '') === (p.to || '');
+    if (g === 'km') return (f.minKm || '') === p.minKm && !(f.maxKm || '');
+    if (g === 'min') return (f.minMin || '') === (p.minMin || '') && (f.maxMin || '') === (p.maxMin || '');
+    return false;
+  }
+  function fmtMinPlus(v) {
+    const n = Number(v);
+    if (isFinite(n) && n >= 60 && n % 60 === 0) return `${n / 60}시간+`;
+    return `${v}분+`;
+  }
+  function filterLabels() {
+    const f = activeFilters();
+    if (!f) return [];
+    const out = [];
+    if (f.from || f.to) {
+      const dateNames = { m1: '최근 1개월', m3: '최근 3개월', y1: '최근 1년', year: '올해' };
+      const dp = filterPresets().date;
+      let matched = '';
+      for (let i = 1; i < dp.length; i++) {
+        if (dp[i].from === f.from && dp[i].to === f.to) { matched = dateNames[dp[i].id]; break; }
+      }
+      if (matched) out.push(matched);
+      else if (f.from && f.to) out.push(`${f.from} ~ ${f.to}`);
+      else if (f.from) out.push(`${f.from}~`);
+      else out.push(`~${f.to}`);
+    }
+    if (f.minKm && f.maxKm) out.push(`${f.minKm}~${f.maxKm}km`);
+    else if (f.minKm) out.push(`${f.minKm}km+`);
+    else if (f.maxKm) out.push(`${f.maxKm}km 이하`);
+    if (f.minMin && f.maxMin) out.push(`${f.minMin}~${f.maxMin}분`);
+    else if (f.minMin) out.push(fmtMinPlus(f.minMin));
+    else if (f.maxMin) out.push(`${f.maxMin}분 이하`);
+    return out;
+  }
+  function updateFilterChips() {
+    const f = activeFilters() || {};
+    const ps = filterPresets();
+    document.querySelectorAll('.fltChip').forEach(btn => {
+      const g = btn.getAttribute('data-fgrp');
+      const id = btn.getAttribute('data-fid');
+      const p = (ps[g] || []).find(x => x.id === id);
+      const on = !!p && presetOn(g, p, f);
+      btn.classList.toggle('on', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+  function updateFilterSummary() {
+    const on = !!activeFilters();
+    $('srchFilterDot').hidden = !on;
+    const labels = filterLabels();
+    const sumEl = $('srchFilterSummary');
+    sumEl.hidden = !on || srchFilterOpen;
+    if (on) {
+      sumEl.innerHTML = `<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></svg><span>${esc(labels.join(' · '))}</span>`;
+      sumEl.setAttribute('aria-label', `적용 중인 검색 필터: ${labels.join(', ')} — 눌러서 열기`);
+    } else {
+      sumEl.textContent = '';
+    }
+  }
+  function syncFilterUI() {
+    SRCH_FILTER_KEYS.forEach(k => {
+      const el = $(SRCH_FILTER_INPUTS[k]);
+      const v = srchFilter[k] == null ? '' : String(srchFilter[k]);
+      if (el && el.value !== v) el.value = v;
+    });
+    updateFilterChips();
+    updateFilterSummary();
+  }
+  function readFilterInputs() {
+    SRCH_FILTER_KEYS.forEach(k => {
+      const el = $(SRCH_FILTER_INPUTS[k]);
+      srchFilter[k] = el ? String(el.value || '').trim() : '';
+    });
+  }
+  function setFilterOpen(open) {
+    srchFilterOpen = !!open;
+    $('srchFilterPanel').hidden = !srchFilterOpen;
+    $('srchFilterBtn').setAttribute('aria-expanded', srchFilterOpen ? 'true' : 'false');
+    $('srchFilterBtn').classList.toggle('open', srchFilterOpen);
+    updateFilterSummary();
+  }
+  function currentSearchQ() { return $('searchInput').value.trim(); }
+  function triggerFilterSearch(immediate) {
+    clearTimeout(searchTimer);
+    clearTimeout(filterTimer);
+    const run = () => {
+      const q = currentSearchQ();
+      if (!q && !activeFilters()) { searchSeq++; renderSearchHint(); syncUrlQuery(''); clearSearchSavedState(); return; }
+      runSearch(q);
+    };
+    if (immediate) run();
+    else filterTimer = setTimeout(run, 300);
+  }
+
+  /* 검색어·필터를 URL에 반영한다. api·k·day 등 기존 파라미터는 그대로 둔다. */
   function syncUrlQuery(q) {
     try {
       const u = new URL(location.href);
-      if (q) u.searchParams.set('q', q);
+      const qt = String(q == null ? '' : q).trim();
+      if (qt) u.searchParams.set('q', qt);
       else u.searchParams.delete('q');
+      SRCH_FILTER_KEYS.forEach(k => {
+        const v = filterParamVal(k);
+        if (v !== '') u.searchParams.set(k, v);
+        else u.searchParams.delete(k);
+      });
       history.replaceState(history.state, '', u.pathname + u.search + u.hash);
     } catch (e) {}
   }
@@ -655,16 +908,29 @@
     try { sessionStorage.removeItem(SRCH_STATE_KEY); } catch (e) {}
   }
   function saveSearchState() {
-    if (!searchShownQ || !lastSearchRes) return;
-    try { sessionStorage.setItem(SRCH_STATE_KEY, JSON.stringify({ q: searchShownQ, res: lastSearchRes, scrollY: window.scrollY || 0 })); } catch (e) {}
+    if (!searchShownActive || !lastSearchRes) return;
+    try {
+      sessionStorage.setItem(SRCH_STATE_KEY, JSON.stringify({
+        q: searchShownQ,
+        f: snapshotFilter(),
+        res: lastSearchRes,
+        scrollY: window.scrollY || 0
+      }));
+    } catch (e) {}
   }
-  function applyRestoredSearch(q, res, scrollY) {
-    $('searchInput').value = q;
+  function applyRestoredSearch(q, res, scrollY, f) {
+    srchFilter = emptyFilter();
+    if (f && typeof f === 'object') {
+      SRCH_FILTER_KEYS.forEach(k => { srchFilter[k] = String(f[k] == null ? '' : f[k]).trim(); });
+    }
+    $('searchInput').value = q || '';
     syncSearchClear();
     setSetupOpen(false);
     setSearchMode(true);
-    renderSearchResults(q, res);
-    syncUrlQuery(q);
+    setFilterOpen(false);
+    syncFilterUI();
+    renderSearchResults(q || '', res);
+    syncUrlQuery(q || '');
     const sy = Number(scrollY) || 0;
     const jump = () => { try { window.scrollTo(0, sy); } catch (e) {} };
     requestAnimationFrame(jump);
@@ -673,24 +939,47 @@
   function readSavedSearchState() {
     try {
       const st = JSON.parse(sessionStorage.getItem(SRCH_STATE_KEY) || 'null');
-      return (st && st.q && st.res && Array.isArray(st.res.trips) && st.res.trips.length) ? st : null;
+      if (!st || typeof st.q !== 'string' || !st.res || !Array.isArray(st.res.trips) || !st.res.trips.length) return null;
+      const f = (st.f && typeof st.f === 'object') ? st.f : {};
+      if (!st.q.trim() && filterSig(f) === '|||||') return null;
+      return { q: st.q, f, res: st.res, scrollY: st.scrollY };
     } catch (e) { return null; }
+  }
+  function readUrlFilters() {
+    let sp;
+    try { sp = new URLSearchParams(location.search); } catch (e) { sp = qs; }
+    const f = emptyFilter();
+    SRCH_FILTER_KEYS.forEach(k => { f[k] = (sp.get(k) || '').trim(); });
+    return f;
   }
   function openSearch() {
     setSetupOpen(false);
     setSearchMode(true);
-    const q0 = $('searchInput').value.trim();
+    const q0 = currentSearchQ();
     syncUrlQuery(q0);
-    if (q0 && searchShownQ !== q0) runSearch(q0);
-    else if (!$('searchBody').firstChild) renderSearchHint();
+    if (!searchShownActive) {
+      if (q0 || activeFilters()) runSearch(q0);
+      else if (!$('searchBody').firstChild) renderSearchHint();
+    }
     setTimeout(() => { try { $('searchInput').focus(); } catch (e) {} }, 30);
   }
   function closeSearch() {
     clearTimeout(searchTimer);
+    clearTimeout(filterTimer);
     searchSeq++;
     try { $('searchInput').blur(); } catch (e) {}
+    $('searchInput').value = '';
+    syncSearchClear();
+    srchFilter = emptyFilter();
+    setFilterOpen(false);
+    syncFilterUI();
+    searchShownQ = '';
+    searchShownActive = false;
+    searchShownSig = '';
+    lastSearchRes = null;
+    $('searchBody').innerHTML = '';
     setSearchMode(false);
-    syncUrlQuery(''); // ?q= 제거
+    syncUrlQuery(''); // ?q=·필터 파라미터 제거
     clearSearchSavedState();
   }
   /* 검색 결과의 날짜 머리글을 탭하면 그 날짜로 달력에서 이동 */
@@ -708,16 +997,23 @@
   }
   function initSearchFromUrl() {
     const rawQ = (qs.get('q') || '').trim();
+    const urlF = readUrlFilters();
+    const hasUrlF = filterSig(urlF) !== '|||||';
+    if (!rawQ && !hasUrlF) return false;
+    const st = readSavedSearchState();
+    if (st && st.q === rawQ && filterSig(st.f) === filterSig(urlF)) {
+      applyRestoredSearch(rawQ, st.res, st.scrollY, st.f);
+      return true;
+    }
+    /* 저장 상태가 없으면 q가 있을 때만 검색 실행. from/to만 있는 URL은 viewer 날짜 링크일 수 있어 달력 기간으로 둔다. */
     if (!rawQ) return false;
+    srchFilter = emptyFilter();
+    SRCH_FILTER_KEYS.forEach(k => { srchFilter[k] = filterParamVal(k, urlF); });
     $('searchInput').value = rawQ;
     syncSearchClear();
     setSetupOpen(false);
     setSearchMode(true);
-    const st = readSavedSearchState();
-    if (st && st.q === rawQ) {
-      applyRestoredSearch(rawQ, st.res, st.scrollY);
-      return true;
-    }
+    syncFilterUI();
     runSearch(rawQ); // 키·주소가 없으면 검색 패널 안내만 표시 (설정 팝업 자동 열지 않음)
     return true;
   }
@@ -731,10 +1027,17 @@
     const total = isFinite(totalNum) && totalNum >= trips.length ? totalNum : trips.length;
     const body = $('searchBody');
     body.innerHTML = '';
-    searchShownQ = q;
+    const qTxt = String(q == null ? '' : q).trim();
+    searchShownQ = qTxt;
+    searchShownActive = true;
+    searchShownSig = qTxt + '|' + filterSig(snapshotFilter());
     const head = document.createElement('div');
     head.className = 'searchHead';
-    head.innerHTML = `"${esc(q)}" 검색 결과 <b>${total.toLocaleString('ko-KR')}건</b>` + (res.truncated ? `<span class="sub">(최근 100건 표시)</span>` : '');
+    if (qTxt) {
+      head.innerHTML = `"${esc(qTxt)}" 검색 결과 <b>${total.toLocaleString('ko-KR')}건</b>` + (res.truncated ? `<span class="sub">(최근 100건 표시)</span>` : '');
+    } else {
+      head.innerHTML = `필터 검색 결과 <b>${total.toLocaleString('ko-KR')}건</b>` + (res.truncated ? `<span class="sub">(최근 100건 표시)</span>` : '');
+    }
     body.appendChild(head);
 
     lastSearchRes = res;
@@ -795,18 +1098,29 @@
   }
   async function runSearch(q) {
     const seq = ++searchSeq;
-    syncUrlQuery(q);
+    const qTxt = String(q == null ? '' : q).trim();
+    syncUrlQuery(qTxt);
+    if (!qTxt && !activeFilters()) {
+      renderSearchHint();
+      return;
+    }
     if (!api || !key) {
       renderSearchMsg('검색을 쓰려면 상단 설정에서 연결 정보를 입력해 주세요.');
       return;
     }
     renderSearchMsg('검색 중…');
     try {
-      const url = `${api}${api.includes('?') ? '&' : '?'}format=json&src=days&action=search&q=${encodeURIComponent(q)}&k=${encodeURIComponent(key)}`;
+      const parts = ['format=json', 'src=days', 'action=search'];
+      if (qTxt) parts.push(`q=${encodeURIComponent(qTxt)}`);
+      SRCH_FILTER_KEYS.forEach(k => { const v = filterParamVal(k); if (v !== '') parts.push(`${k}=${encodeURIComponent(v)}`); });
+      parts.push(`k=${encodeURIComponent(key)}`);
+      const url = `${api}${api.includes('?') ? '&' : '?'}${parts.join('&')}`;
       const res = await jsonp(url);
       if (seq !== searchSeq) return;
       if (!res || !res.ok || res.mode !== 'search') {
-        renderSearchMsg('검색을 불러오지 못했어요');
+        if (res && res.error === 'invalid_filter') renderSearchMsg('필터 값을 확인해 주세요');
+        else if (res && res.error === 'invalid_q') renderSearchMsg('검색어나 필터를 입력해 주세요');
+        else renderSearchMsg('검색을 불러오지 못했어요');
         return;
       }
       const trips = Array.isArray(res.trips) ? res.trips : [];
@@ -814,7 +1128,7 @@
         renderSearchMsg('검색 결과가 없어요');
         return;
       }
-      renderSearchResults(q, res);
+      renderSearchResults(qTxt, res);
     } catch (e) {
       if (seq !== searchSeq) return;
       renderSearchMsg('검색을 불러오지 못했어요');
@@ -828,16 +1142,18 @@
   $('searchInput').addEventListener('input', () => {
     syncSearchClear();
     clearTimeout(searchTimer);
-    const q = $('searchInput').value.trim();
-    if (!q) { searchSeq++; renderSearchHint(); syncUrlQuery(''); return; }
+    clearTimeout(filterTimer);
+    const q = currentSearchQ();
+    if (!q && !activeFilters()) { searchSeq++; renderSearchHint(); syncUrlQuery(''); return; }
     searchTimer = setTimeout(() => runSearch(q), 250);
   });
   $('searchInput').addEventListener('keydown', (e) => {
     if (e.key === 'Enter') {
       e.preventDefault();
       clearTimeout(searchTimer);
-      const q = $('searchInput').value.trim();
-      if (!q) { searchSeq++; renderSearchHint(); syncUrlQuery(''); return; }
+      clearTimeout(filterTimer);
+      const q = currentSearchQ();
+      if (!q && !activeFilters()) { searchSeq++; renderSearchHint(); syncUrlQuery(''); return; }
       runSearch(q);
     } else if (e.key === 'Escape') {
       closeSearch();
@@ -848,12 +1164,80 @@
     inp.value = '';
     syncSearchClear();
     clearTimeout(searchTimer);
+    clearTimeout(filterTimer);
     searchSeq++;
-    renderSearchHint();
-    syncUrlQuery('');
-    clearSearchSavedState();
+    if (activeFilters()) { runSearch(''); }
+    else { renderSearchHint(); syncUrlQuery(''); clearSearchSavedState(); }
     try { inp.focus(); } catch (e) {}
   });
+
+  /* 필터 UI 이벤트 (v.032) */
+  $('srchFilterBtn').addEventListener('click', () => { setFilterOpen(!srchFilterOpen); });
+  $('srchFilterSummary').addEventListener('click', () => { setFilterOpen(true); });
+  document.querySelectorAll('.fltChip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const g = btn.getAttribute('data-fgrp');
+      const id = btn.getAttribute('data-fid');
+      const p = (filterPresets()[g] || []).find(x => x.id === id);
+      if (!p) return;
+      readFilterInputs();
+      const before = filterSig(srchFilter);
+      const cur = activeFilters() || {};
+      const on = presetOn(g, p, cur);
+      if (g === 'date') {
+        if (on) { srchFilter.from = ''; srchFilter.to = ''; }
+        else { srchFilter.from = p.from || ''; srchFilter.to = p.to || ''; }
+      } else if (g === 'km') {
+        if (on) { srchFilter.minKm = ''; srchFilter.maxKm = ''; }
+        else { srchFilter.minKm = p.minKm || ''; srchFilter.maxKm = ''; }
+      } else if (g === 'min') {
+        if (on) { srchFilter.minMin = ''; srchFilter.maxMin = ''; }
+        else { srchFilter.minMin = p.minMin || ''; srchFilter.maxMin = p.maxMin || ''; }
+      }
+      syncFilterUI();
+      if (filterSig(srchFilter) !== before) triggerFilterSearch(true);
+    });
+  });
+  SRCH_FILTER_KEYS.forEach(k => {
+    const el = $(SRCH_FILTER_INPUTS[k]);
+    if (!el) return;
+    el.addEventListener('input', () => {
+      readFilterInputs();
+      updateFilterChips();
+      updateFilterSummary();
+      triggerFilterSearch(false);
+    });
+    el.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        readFilterInputs();
+        updateFilterChips();
+        updateFilterSummary();
+        triggerFilterSearch(true);
+      } else if (e.key === 'Escape') {
+        closeSearch();
+      }
+    });
+  });
+  $('srchFilterReset').addEventListener('click', () => {
+    srchFilter = emptyFilter();
+    syncFilterUI();
+    clearTimeout(searchTimer);
+    clearTimeout(filterTimer);
+    const q = currentSearchQ();
+    if (q) runSearch(q);
+    else { searchSeq++; renderSearchHint(); syncUrlQuery(''); clearSearchSavedState(); }
+  });
+  $('srchFilterApply').addEventListener('click', () => {
+    readFilterInputs();
+    updateFilterChips();
+    updateFilterSummary();
+    setFilterOpen(false);
+    const sig = currentSearchQ() + '|' + filterSig(srchFilter);
+    if (searchShownActive && searchShownSig === sig) return; // 이미 같은 조건의 결과가 떠 있음
+    triggerFilterSearch(true);
+  });
+  syncFilterUI();
 
   const CHECK_SVG = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
 
@@ -1242,7 +1626,8 @@
     if (!st) return;
     const uq = (new URLSearchParams(location.search).get('q') || '').trim();
     if (uq && uq !== st.q) return;
-    applyRestoredSearch(st.q, st.res, st.scrollY);
+    if (filterSig(readUrlFilters()) !== filterSig(st.f)) return;
+    applyRestoredSearch(st.q, st.res, st.scrollY, st.f);
   });
 
   renderCal();
