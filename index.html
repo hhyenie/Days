@@ -167,12 +167,11 @@
 <header>
   <div class="brand">
     <span>Days</span>
-    <span class="ver">v.027</span>
+    <span class="ver">v.028</span>
   </div>
   <div class="hBtns">
     <button class="iconBtn iconOnly" id="searchBtn" type="button" aria-label="장소 검색" aria-expanded="false" title="장소 검색"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button>
-    <a class="iconBtn" id="backViewer" href="viewer.html">지도</a>
-    <button class="iconBtn" id="cfgBtn" type="button" title="API 설정">설정</button>
+    <button class="iconBtn iconOnly" id="cfgBtn" type="button" aria-label="설정" title="API 설정"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
   </div>
 </header>
 
@@ -394,10 +393,6 @@
     return u.toString();
   }
 
-  function updateBackLink() {
-    $('backViewer').href = viewerUrl({ from: rangeStart, to: rangeEnd });
-  }
-
   function renderCal() {
     $('calTitle').textContent = `${viewY}년 ${viewM}월`;
     const grid = $('calGrid');
@@ -511,7 +506,6 @@
     const label = single ? fmtDayHeading(fromDt) : `${fromDt} ~ ${toDt}`;
     const stillCurrent = () => rangeStart === fromDt && rangeEnd === toDt;
     renderCal();
-    updateBackLink();
     if (!api || !key) {
       $('setupCard').hidden = false;
       $('dayTitle').textContent = label;
@@ -783,7 +777,6 @@
     $('dayTitle').textContent = label;
     if (singleDt) dayStats[singleDt] = summarizeStats(curTrips);
     renderCal();
-    updateBackLink();
 
     if (!curTrips.length) {
       $('openAllBtn').hidden = true;
