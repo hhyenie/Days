@@ -153,17 +153,20 @@ export function create(coreCtx) {
       G = {
         cx: carCx,
         car: { x: carLeft, y: carTop, w: carW, h: carH, cx: carCx, cy: carCy, top: carTop, bottom: carBottom },
-        laneL: carCx - carW * 0.82, laneR: carCx + carW * 0.82,
+        laneL: carCx - carW * 0.68, laneR: carCx + carW * 0.68,
         outerL: W * 0.038, outerR: W * 0.962,
-        blue: { l: carCx - carW * 0.45, r: carCx + carW * 0.45, top: -40, bottom: carTop + carH * 0.07 }
+        blue: { l: carCx - carW * 0.42, r: carCx + carW * 0.42, top: Math.round(carTop - carH * 0.56), bottom: carTop + carH * 0.085 }
       };
       if (labelEl) labelEl.style.top = Math.round(H * 0.55 + 38) + 'px'; /* 원 바로 아래 */
       if (!noisePat) { try { makeNoise(); } catch (e) { noisePat = null; } }
-      /* 점선은 실제 차선처럼 짧고 가늘게. 길고 굵은 캡슐 모양은 멈췄을 때 어설프다 */
+      /* 패스포트 스타일: 차체 가까이에 길고 부드럽게 번진 세로 차선 스트릭 */
       if (sizeChanged || !laneSprites.length) {
+        var streakW = Math.max(10, Math.round(W * 0.034));
+        var streakLen = Math.round(H * 0.44);
+        var streakGap = Math.round(H * 0.34);
         laneSprites = [
-          { sp: makeDashSprite(W * 0.020, H * 0.085, 0.50), x: G.laneL, dash: H * 0.085, gap: H * 0.105 },
-          { sp: makeDashSprite(W * 0.020, H * 0.085, 0.50), x: G.laneR, dash: H * 0.085, gap: H * 0.105 }
+          { sp: makeDashSprite(streakW, streakLen, 0.34), x: G.laneL, dash: streakLen, gap: streakGap },
+          { sp: makeDashSprite(streakW, streakLen, 0.34), x: G.laneR, dash: streakLen, gap: streakGap }
         ];
       } else {
         laneSprites[0].x = G.laneL;
@@ -245,36 +248,45 @@ export function create(coreCtx) {
       var returnOff = anim.returnT0
         ? (1 - returnEase(Math.min(1, Math.max(0, (nowMs - anim.returnT0) / 1400)))) * H * 0.88 : 0;
 
-      /* 파란 FSD 경로 */
+      /* 파란 FSD 경로: 패스포트 스타일 — 위로 갈수록 투명하게 페이드아웃, 네온/둥근 끝 제거 */
       if (bk > 0.003) {
+      var bW = b.r - b.l;
+      var bH = Math.max(1, blueBottom - blueTop);
       ctx.save();
-      ctx.globalAlpha = Math.min(1, bk * 1.6);
+      ctx.globalAlpha = Math.min(1, bk * 1.45);
       var bgGrad = ctx.createLinearGradient(0, blueTop, 0, blueBottom);
-      bgGrad.addColorStop(0, 'rgba(76,158,255,0.92)');
-      bgGrad.addColorStop(0.55, 'rgba(48,124,240,0.94)');
-      bgGrad.addColorStop(1, 'rgba(26,86,214,0.96)');
-      ctx.shadowColor = 'rgba(40,120,255,' + (0.4 + 0.32 * boost).toFixed(3) + ')';
-      ctx.shadowBlur = 18 + 14 * boost;
+      bgGrad.addColorStop(0, 'rgba(10,126,255,0)');
+      bgGrad.addColorStop(0.28, 'rgba(14,130,255,0.28)');
+      bgGrad.addColorStop(0.62, 'rgba(16,132,255,0.78)');
+      bgGrad.addColorStop(1, 'rgba(20,136,255,0.96)');
       ctx.fillStyle = bgGrad;
-      roundRectPath(b.l, blueTop, b.r - b.l, blueBottom - blueTop, 10);
-      ctx.fill();
-      ctx.shadowBlur = 0;
-      ctx.shadowColor = 'transparent';
+      ctx.fillRect(b.l, blueTop, bW, bH);
+      /* 좌우 가장자리 아주 부드러운 페더링 */
+      var sideFade = Math.max(4, bW * 0.06);
+      var lf = ctx.createLinearGradient(b.l, 0, b.l + sideFade, 0);
+      lf.addColorStop(0, 'rgba(9,12,18,0.85)');
+      lf.addColorStop(1, 'rgba(9,12,18,0)');
+      ctx.fillStyle = lf;
+      ctx.fillRect(b.l, blueTop, sideFade, bH);
+      var rf = ctx.createLinearGradient(b.r, 0, b.r - sideFade, 0);
+      rf.addColorStop(0, 'rgba(9,12,18,0.85)');
+      rf.addColorStop(1, 'rgba(9,12,18,0)');
+      ctx.fillStyle = rf;
+      ctx.fillRect(b.r - sideFade, blueTop, sideFade, bH);
       if (boost > 0.01) {
         ctx.save();
-        roundRectPath(b.l, blueTop, b.r - b.l, blueBottom - blueTop, 10);
+        ctx.beginPath();
+        ctx.rect(b.l, blueTop, bW, bH);
         ctx.clip();
-        ctx.fillStyle = 'rgba(135,200,255,' + (0.20 * boost).toFixed(3) + ')';
-        ctx.fillRect(b.l, blueTop, b.r - b.l, blueBottom - blueTop);
-        var per = H * 0.46;
-        for (var i = 0; i < 4; i++) {
+        var per = H * 0.42;
+        for (var i = 0; i < 3; i++) {
           var yy = ((anim.sheen + i * per) % (blueBottom + per * 2)) - per * 1.5;
           var sg = ctx.createLinearGradient(0, yy, 0, yy + per * 0.5);
-          sg.addColorStop(0, 'rgba(170,220,255,0)');
-          sg.addColorStop(0.5, 'rgba(170,220,255,' + (0.20 * boost).toFixed(3) + ')');
-          sg.addColorStop(1, 'rgba(170,220,255,0)');
+          sg.addColorStop(0, 'rgba(145,210,255,0)');
+          sg.addColorStop(0.5, 'rgba(145,210,255,' + (0.18 * boost).toFixed(3) + ')');
+          sg.addColorStop(1, 'rgba(145,210,255,0)');
           ctx.fillStyle = sg;
-          ctx.fillRect(b.l, yy, b.r - b.l, per * 0.5);
+          ctx.fillRect(b.l, yy, bW, per * 0.5);
         }
         ctx.restore();
       }
@@ -314,30 +326,18 @@ export function create(coreCtx) {
         ctx.fill();
       }
 
-      /* 좌우 점선 차선: 정지 시에는 선명한 실선 점선, 출발하면(boost 0→1) 자연스럽게 모션 블러 전환 */
+      /* 좌우 차선: 패스포트 스타일 — 대기 때도 부드럽게 번진 긴 세로 스트릭, 출발하면 선명도와 속도감 증가 */
       for (var li = 0; li < laneSprites.length; li++) {
         var ln = laneSprites[li];
         var period = ln.dash + ln.gap;
         var off = ((anim.scroll % period) + period) % period;
-        var sharpA = Math.max(0, 1 - boost);
-        var blurA = Math.min(1, boost);
+        var laneAlpha = 0.72 + 0.28 * boost;
+        ctx.save();
+        ctx.globalAlpha = laneAlpha;
         for (var y = -period + off; y < H + period; y += period) {
-          if (sharpA > 0.01) {
-            var sw = Math.min(7, Math.max(4, Math.round(W * 0.013)));
-            ctx.save();
-            ctx.globalAlpha = sharpA * 0.55; /* 도로 페인트처럼 살짝 바랜 흰색 */
-            ctx.fillStyle = '#e8eef8';
-            roundRectPath(ln.x - sw / 2, y, sw, ln.dash, 2);
-            ctx.fill();
-            ctx.restore();
-          }
-          if (blurA > 0.01) {
-            ctx.save();
-            ctx.globalAlpha = blurA;
-            ctx.drawImage(ln.sp.c, ln.x - ln.sp.w / 2, y, ln.sp.w, ln.sp.h);
-            ctx.restore();
-          }
+          ctx.drawImage(ln.sp.c, ln.x - ln.sp.w / 2, y, ln.sp.w, ln.sp.h);
         }
+        ctx.restore();
       }
     }
 
