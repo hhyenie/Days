@@ -474,10 +474,10 @@ export function create(coreCtx) {
       /* 차가 빠져나가는 동안 도로도 함께 훨씬 빠르게 가속(3.4 → 5.6화면/초) */
       var exitK = anim.exitT0 ? Math.min(1, Math.max(0, (ts - anim.exitT0) / 1100)) : 0;
       var target = H * (3.4 + 2.2 * exitK * exitK);
-      var ramp = Math.min(1, elapsed / 1.1);
-      var ease = 1 - Math.pow(1 - ramp, 3);       /* 가속(점점 빠르게) */
+      var ramp = Math.min(1, elapsed / 1.8);
+      var ease = ramp * ramp * (3 - 2 * ramp);    /* EV 가속: 부드러운 ease-in-out */
       anim.speed = target * ease;
-      anim.boost = Math.min(1, elapsed / 0.45);
+      anim.boost = ease; /* 모션 블러도 속도와 함께 부드럽게 */
       anim.scroll += anim.speed * dt;
       anim.sheen += anim.speed * 0.85 * dt;
       draw();
@@ -613,7 +613,7 @@ export function create(coreCtx) {
   var MIN_DRIVE_MS = 1900;  /* 파란선 등장 0.7초 + 차가 달리는 모습 최소 1.2초 */
   var CAR_EXIT_MS = 1100;
   var ROAD_ONLY_MS = 900;
-  var ROAD_RUN_LIMIT_MS = 30000; /* 차가 나간 뒤 도로만 달리는 최대 시간 */
+  var ROAD_RUN_LIMIT_MS = 10000; /* 차가 나간 뒤 도로만 달리는 최대 시간 */
   var roadStopTimer = 0;
 
   function depart() {
@@ -635,7 +635,7 @@ export function create(coreCtx) {
         clearTimeout(finishTimer);
         finishTimer = setTimeout(function () {
           anim.blue = 'hidden';
-          /* 도로만 30초까지 달리고 서서히 멈춘다. 탭하면 처음으로 돌아간다 */
+          /* 도로만 10초까지 달리고 서서히 멈춘다. 탭하면 처음으로 돌아간다 */
           clearTimeout(roadStopTimer);
           roadStopTimer = setTimeout(function () {
             if (exiting && !returning) beginRoadStop();
