@@ -169,8 +169,8 @@
     display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(15,23,42,.3);z-index:2}
   .rgTick.day{width:2px;height:14px;border-radius:999px;background:#334155;border:0;
     box-shadow:0 0 0 1px rgba(255,255,255,.9);z-index:3}
-  .rgTick.day.chg{width:13px;height:13px;border-radius:50%;background:#1e293b;border:1.5px solid #fff;
-    display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(15,23,42,.35);z-index:4}
+  .rgTick.day.chg{width:15px;height:15px;border-radius:50%;background:#09090b;border:1.5px solid #fff;
+    display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(15,23,42,.38);z-index:4}
   .rgTick.day::after{content:attr(data-day);position:absolute;bottom:100%;left:50%;transform:translateX(-50%);
     margin-bottom:3px;font:800 9px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:#334155;
     white-space:nowrap;text-shadow:0 1px 2px rgba(255,255,255,.95)}
@@ -664,7 +664,7 @@
           <button type="button" data-mt="hybrid" style="flex:1;padding:5px 0;border:0;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;background:#f1f5f9;color:#334155">위성</button>
           <button type="button" data-mt="terrain" style="flex:1;padding:5px 0;border:0;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;background:#f1f5f9;color:#334155">지형</button>
         </div>
-        <div class="topMenuVer">Version 651</div>
+        <div class="topMenuVer">Version 652</div>
       </div>
     </div>
     <div id="gmapLightBg" aria-hidden="true" style="position:absolute;inset:0;z-index:0;background:#e8ebe4;pointer-events:none"></div>
@@ -3074,7 +3074,7 @@ function build2DTimeline() {
         const dayPos = hasChg ? chgPos : seg.to;
         dTick.style.left = (dayPos * 100).toFixed(2) + '%';
         if (hasChg) {
-          dTick.innerHTML = '<svg width="7.5" height="7.5" viewBox="0 0 24 24" fill="#ef4444" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>';
+          dTick.innerHTML = '<svg width="9.5" height="9.5" viewBox="0 0 24 24" fill="#ff3b30" stroke="#ff3b30" stroke-width="1.2" stroke-linejoin="round" style="filter:drop-shadow(0 0 1px rgba(255,59,48,.6))" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>';
         }
         tickBox.appendChild(dTick);
       }
