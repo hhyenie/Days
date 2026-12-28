@@ -662,7 +662,7 @@
           <button type="button" data-mt="hybrid" style="flex:1;padding:5px 0;border:0;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;background:#f1f5f9;color:#334155">위성</button>
           <button type="button" data-mt="terrain" style="flex:1;padding:5px 0;border:0;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;background:#f1f5f9;color:#334155">지형</button>
         </div>
-        <div class="topMenuVer">Version 644</div>
+        <div class="topMenuVer">Version 645</div>
       </div>
     </div>
     <div id="gmapLightBg" aria-hidden="true" style="position:absolute;inset:0;z-index:0;background:#e8ebe4;pointer-events:none"></div>
@@ -1755,7 +1755,7 @@ function showBanner(msg, kind, apiVal) {
 function hideBanner() { $('banner').hidden = true; }
 
 /* ================= 데이터 로드 ================= */
-const TP_CACHE_PREFIX = 'days_v1_';
+const TP_CACHE_PREFIX = 'days_v2_';
 const TP_CACHE_MAX = 12;
 function tpCacheKey(params) {
   return TP_CACHE_PREFIX + [
@@ -7414,6 +7414,10 @@ function bindUI() {
     } else fallback();
   });
   if ($('refreshTop')) $('refreshTop').addEventListener('click', () => {
+    try {
+      const rp = apiParamsFromQuery(new URLSearchParams(location.search));
+      localStorage.removeItem(tpCacheKey(rp));
+    } catch {}
     const u = new URL(location.href);
     u.searchParams.set('v', String(Date.now()));
     location.replace(u.toString());
