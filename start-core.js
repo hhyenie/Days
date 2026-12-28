@@ -16,7 +16,7 @@
 */
 'use strict';
 
-const VERSION = '064';
+const VERSION = '065';
 const SCENES = [
   { id: 'door', name: '측면 뷰', load: () => import('./scenes/door.js?v=' + VERSION) },
   { id: 'top', name: '탑뷰', load: () => import('./scenes/top.js?v=' + VERSION) }
@@ -157,11 +157,17 @@ function updateSub() {
 
 function openCfg(open) {
   $('cfg').hidden = !open;
+  const bd = $('cfgBackdrop');
+  if (bd) bd.hidden = !open;
   document.body.classList.toggle('cfg-open', !!open);
   $('cfgBtn').setAttribute('aria-expanded', open ? 'true' : 'false');
   if (open) {
-    $('apiIn').value = api || ''; $('kIn').value = key || ''; $('navIn').value = navApp;
-    $('sendOnIn').checked = sendOn; $('navOnIn').checked = navOn;
+    $('apiIn').value = api || ''; $('kIn').value = key || '';
+    $('navIn').value = navOn ? navApp : 'none';
+    $('sendOnIn').checked = sendOn;
+    const miss = !!(sendOn && (apiError(api) || !key));
+    const conn = $('cfgConn');
+    if (conn) conn.open = miss;
   }
 }
 
@@ -176,6 +182,11 @@ function updateConfigState() {
   } else {
     hint.hidden = true;
   }
+  const st = $('cfgConnState');
+  if (st) {
+    st.textContent = missing ? '연결 필요' : '연결됨';
+    st.classList.toggle('miss', !!missing);
+  }
   $('cfgBtn').classList.toggle('needed', !!missing);
   updateSub();
 }
@@ -187,7 +198,7 @@ function saveConfig() {
   if (!Object.prototype.hasOwnProperty.call(NAV_APPS, nv)) nv = 'naver';
   const msg = $('cfgMsg');
   sendOn = $('sendOnIn').checked;
-  navOn = $('navOnIn').checked;
+  navOn = (nv !== 'none');
   const e = apiError(a);
   if (sendOn && e) { msg.className = 'cfg-msg err'; msg.textContent = e; return; }
   if (sendOn && !kk) { msg.className = 'cfg-msg err'; msg.textContent = '인증 키를 입력해 주세요.'; return; }
@@ -654,11 +665,21 @@ $('sendOnIn').addEventListener('change', () => {
   try { localStorage.setItem(LS_SEND_ON, sendOn ? '1' : '0'); } catch (e) {}
   updateConfigState();
 });
-$('navOnIn').addEventListener('change', () => {
-  navOn = $('navOnIn').checked;
-  try { localStorage.setItem(LS_NAV_ON, navOn ? '1' : '0'); } catch (e) {}
+$('navIn').addEventListener('change', () => {
+  let nv = ($('navIn').value || 'naver').trim().toLowerCase();
+  if (!Object.prototype.hasOwnProperty.call(NAV_APPS, nv)) nv = 'naver';
+  navApp = nv;
+  navOn = (nv !== 'none');
+  try {
+    localStorage.setItem(LS_NAV, navApp);
+    localStorage.setItem(LS_NAV_ON, navOn ? '1' : '0');
+  } catch (e) {}
   updateSub();
 });
+const cfgCloseEl = $('cfgClose');
+if (cfgCloseEl) cfgCloseEl.addEventListener('click', () => openCfg(false));
+const cfgBackdropEl = $('cfgBackdrop');
+if (cfgBackdropEl) cfgBackdropEl.addEventListener('click', () => openCfg(false));
 
 /* ── 시작: ?scene= 지정이 없으면 랜덤 ── */
 (async function init() {
