@@ -664,7 +664,7 @@
           <button type="button" data-mt="hybrid" style="flex:1;padding:5px 0;border:0;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;background:#f1f5f9;color:#334155">위성</button>
           <button type="button" data-mt="terrain" style="flex:1;padding:5px 0;border:0;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;background:#f1f5f9;color:#334155">지형</button>
         </div>
-        <div class="topMenuVer">Version 650</div>
+        <div class="topMenuVer">Version 651</div>
       </div>
     </div>
     <div id="gmapLightBg" aria-hidden="true" style="position:absolute;inset:0;z-index:0;background:#e8ebe4;pointer-events:none"></div>
@@ -3074,7 +3074,7 @@ function build2DTimeline() {
         const dayPos = hasChg ? chgPos : seg.to;
         dTick.style.left = (dayPos * 100).toFixed(2) + '%';
         if (hasChg) {
-          dTick.innerHTML = '<svg width="7.5" height="7.5" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>';
+          dTick.innerHTML = '<svg width="7.5" height="7.5" viewBox="0 0 24 24" fill="#ef4444" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>';
         }
         tickBox.appendChild(dTick);
       }
