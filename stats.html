@@ -1,0 +1,1528 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Days 통계</title>
+<meta name="theme-color" content="#f4f6f9">
+<link rel="manifest" href="days.webmanifest?v=5">
+<link rel="icon" type="image/png" sizes="180x180" href="viewer_icon_180.png?v=5">
+<link rel="icon" type="image/png" sizes="512x512" href="viewer_icon_512.png?v=5">
+<link rel="apple-touch-icon" sizes="180x180" href="viewer_icon_180.png?v=5">
+<style>
+  :root{
+    --bg:#f4f6f9;--card:#fff;--panel:#f1f5f9;--line:#e2e8f0;
+    --ink:#0f172a;--muted:#64748b;--subtle:#94a3b8;
+    --blue:#3e6ae1;--blue-soft:#eff6ff;--blue-line:#bfdbfe;
+    --red:#dc2626;--green:#16a34a;
+    --hdrH:54px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  [hidden]{display:none!important}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",sans-serif;min-height:100dvh}
+  body{max-width:560px;margin:0 auto;padding:env(safe-area-inset-top) 0 calc(24px + env(safe-area-inset-bottom));font-variant-numeric:tabular-nums}
+
+  header{display:flex;align-items:center;justify-content:space-between;gap:8px;height:var(--hdrH);padding:10px 12px;position:sticky;top:0;background:var(--bg);z-index:10}
+  .hdrTitle{display:flex;align-items:center;gap:6px;font-size:16px;font-weight:800;letter-spacing:-.2px;white-space:nowrap}
+  .ver{font-size:10px;font-weight:700;color:var(--subtle);background:#e2e8f0;padding:2px 6px;border-radius:999px}
+  .iconBtn{height:34px;padding:0 11px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font-size:12.5px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:5px;text-decoration:none;white-space:nowrap}
+  .iconBtn:active{transform:scale(.96)}
+  .iconBtn.iconOnly{width:34px;padding:0;justify-content:center}
+  .iconBtn.iconOnly svg{display:block}
+  .backBtn{flex:0 0 auto}
+  #refreshBtn.spinning svg{animation:rot .8s linear infinite}
+  @keyframes rot{to{transform:rotate(360deg)}}
+
+  .filterBar{position:sticky;top:var(--hdrH);z-index:9;background:rgba(244,246,249,.96);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);padding:4px 0 6px;border-bottom:1px solid rgba(226,232,240,.85)}
+  .fltRow{display:flex;align-items:center;gap:8px;padding:0 12px;min-width:0}
+  .fltRow + .fltRow{margin-top:4px}
+  .fltLbl{flex:0 0 auto;width:24px;font-size:11px;font-weight:800;color:var(--muted)}
+  .chipRow{flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;-ms-overflow-style:none;padding:1px 0}
+  .chipRow::-webkit-scrollbar{display:none}
+  .chip{flex:0 0 auto;height:30px;padding:0 11px;border-radius:999px;border:1px solid var(--line);background:#fff;color:#334155;font:inherit;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+  .chip:active{transform:scale(.96)}
+  .chip.active{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 2px 8px rgba(62,106,225,.25)}
+
+  main{padding-top:8px}
+  .metaLine{margin:0 16px 6px;font-size:10.5px;font-weight:600;color:var(--subtle);text-align:right}
+
+  .card{background:var(--card);border-radius:16px;margin:0 12px 12px;padding:14px;box-shadow:0 1px 3px rgba(15,23,42,.05),0 0 0 1px rgba(15,23,42,.04);min-width:0}
+  .cardHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+  .cardTitle{margin:0;font-size:15px;font-weight:800;letter-spacing:-.2px}
+  .cardSub{font-size:10.5px;font-weight:700;color:var(--subtle);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .subTitle{font-size:12px;font-weight:800;color:#334155;margin:14px 2px 4px;letter-spacing:-.1px}
+  .subTitle:first-of-type{margin-top:6px}
+  .subHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 2px 4px}
+  .subHead .subTitle{margin:0}
+  .subNote{font-size:10.5px;font-weight:700;color:var(--subtle);margin-left:4px}
+
+  .kpiGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .kpi{min-width:0;padding:11px 12px;border-radius:13px;background:#f8fafc;border:1px solid var(--line)}
+  .kpiLbl{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:-.1px}
+  .kpiVal{margin-top:3px;font-size:19px;font-weight:800;letter-spacing:-.4px;line-height:1.18;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .kpiSub{margin-top:2px;font-size:10.5px;font-weight:700;color:var(--subtle);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .kpiStrip{margin-top:9px;padding:7px 10px;border-radius:10px;background:#f1f5f9;font-size:11px;font-weight:700;color:#475569;text-align:center;line-height:1.45}
+  .kpiStrip b{color:var(--ink);font-weight:800}
+  .kpiStrip .dot{margin:0 6px;color:#94a3b8}
+
+  .seg{display:inline-flex;flex:0 0 auto;background:#f1f5f9;border:1px solid var(--line);border-radius:999px;padding:2px;gap:2px}
+  .segBtn{border:0;background:transparent;border-radius:999px;height:26px;padding:0 10px;font:inherit;font-size:11.5px;font-weight:700;color:var(--muted);cursor:pointer;white-space:nowrap}
+  .segBtn.active{background:#fff;color:var(--blue);box-shadow:0 1px 2px rgba(15,23,42,.12)}
+  .seg.tabs{display:flex;width:100%;margin:6px 0 6px;overflow-x:auto;scrollbar-width:none;border-radius:12px}
+  .seg.tabs::-webkit-scrollbar{display:none}
+  .seg.tabs .segBtn{flex:1 0 auto;height:30px;padding:0 8px;font-size:11.5px}
+  .seg.sm .segBtn{height:24px;padding:0 9px;font-size:11px}
+
+  .chartBox{position:relative;width:100%;min-width:0;margin:2px 0 4px}
+  .chartBox canvas{display:block;max-width:100%}
+  .h200{height:200px}.h210{height:210px}.h220{height:220px}.h230{height:230px}.h240{height:240px}.h250{height:250px}
+
+  .empty{padding:24px 10px;margin:4px 0 6px;text-align:center;color:var(--subtle);font-size:12px;font-weight:600;line-height:1.5;background:#f8fafc;border:1px dashed var(--line);border-radius:12px}
+
+  .tbl{display:flex;flex-direction:column;gap:4px;margin-top:4px;min-width:0}
+  .trow{display:grid;align-items:center;gap:6px;padding:7px 8px;border-radius:10px;background:#f8fafc;border:1px solid transparent;color:inherit;text-decoration:none;font-size:12px;min-width:0}
+  a.trow{cursor:pointer}
+  a.trow:active{background:var(--blue-soft);border-color:var(--blue-line)}
+  .trow.head{background:transparent;padding:1px 8px 3px;border:0;font-size:10.5px;font-weight:700;color:var(--subtle)}
+  .trow.station{grid-template-columns:18px minmax(0,1fr) 36px 68px}
+  .trow.place{grid-template-columns:18px minmax(0,1fr) 34px 54px}
+  .trow.fsd{grid-template-columns:minmax(0,1fr) 50px 50px 40px}
+  .trow.rec{grid-template-columns:18px minmax(0,1fr) auto}
+  .tRank{font-size:11px;font-weight:800;color:var(--subtle);text-align:center}
+  .tMain{min-width:0;display:flex;flex-direction:column;gap:1px}
+  .trow.station .tMain{flex-direction:row;align-items:center;gap:4px}
+  .tName{display:block;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .tSub{display:block;font-size:10.5px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tNum{text-align:right;font-weight:700;color:#334155;white-space:nowrap}
+  .tNum.strong,.tVal{font-weight:800;color:var(--blue);text-align:right;white-space:nowrap}
+  .badge{flex:0 0 auto;display:inline-block;padding:1px 5px;border-radius:6px;font-size:9.5px;font-weight:800;line-height:1.3;background:#f1f5f9;color:#475569}
+  .badge.super{background:var(--blue-soft);color:var(--blue);border:1px solid var(--blue-line)}
+
+  .kpiMini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:4px 0 6px}
+  .mini{padding:8px 6px;border-radius:10px;background:#f8fafc;border:1px solid var(--line);text-align:center;min-width:0}
+  .miniLbl{font-size:10px;font-weight:700;color:var(--muted)}
+  .miniVal{margin-top:2px;font-size:13px;font-weight:800;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  .setupCard{display:flex;flex-direction:column;gap:9px}
+  .setupTitle{font-size:15px;font-weight:800}
+  .setupDesc{font-size:12px;color:var(--muted);line-height:1.5}
+  .setupCard label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:4px}
+  .setupCard input{width:100%;height:40px;border:1px solid var(--line);border-radius:10px;padding:0 11px;font:inherit;font-size:13px;background:#f8fafc;color:var(--ink)}
+  .primaryBtn{width:100%;height:40px;border:0;border-radius:11px;background:var(--blue);color:#fff;font:inherit;font-size:13px;font-weight:800;cursor:pointer;box-shadow:0 2px 8px rgba(62,106,225,.22)}
+  .primaryBtn:active{transform:scale(.98)}
+  .errCard{display:flex;flex-direction:column;gap:10px}
+  .errMsg{font-size:12.5px;font-weight:700;color:var(--red);line-height:1.45}
+
+  .loading{padding:0 12px}
+  .spinRow{display:flex;align-items:center;justify-content:center;gap:7px;padding:14px 0 12px;font-size:12.5px;font-weight:700;color:var(--muted)}
+  .spin{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--blue);animation:skelSpin .7s linear infinite;flex:0 0 auto}
+  @keyframes skelSpin{to{transform:rotate(360deg)}}
+  .skelGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .skel{height:74px;border-radius:14px;background:#e2e8f0;animation:skelPulse 1.2s ease-in-out infinite}
+  .skel.tall{height:220px;margin-top:10px}
+  @keyframes skelPulse{0%,100%{opacity:.55}50%{opacity:1}}
+
+  .footNote{padding:2px 16px 10px;text-align:center;font-size:10px;font-weight:600;color:var(--subtle)}
+</style>
+</head>
+<body>
+<header>
+  <a class="iconBtn backBtn" id="backBtn" href="index.html">← 달력</a>
+  <div class="hdrTitle">Days 통계 <span class="ver">v.001</span></div>
+  <button class="iconBtn iconOnly" id="refreshBtn" type="button" aria-label="새로고침" title="새로고침"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 21H3v-5"/></svg></button>
+</header>
+
+<div class="filterBar" id="filterBar" aria-label="통계 필터">
+  <div class="fltRow">
+    <span class="fltLbl">연도</span>
+    <div class="chipRow" id="yearChips" role="group" aria-label="연도 필터"></div>
+  </div>
+  <div class="fltRow">
+    <span class="fltLbl">차량</span>
+    <div class="chipRow" id="carChips" role="group" aria-label="차량 필터"></div>
+  </div>
+</div>
+
+<main>
+  <div class="metaLine" id="updatedAt" hidden></div>
+
+  <div class="card setupCard" id="setupBox" hidden>
+    <div class="setupTitle">통계를 보려면 연결이 필요해요</div>
+    <div class="setupDesc">달력(index.html)에서 한 번 연결하면 여기서도 자동으로 열려요. 직접 입력해도 됩니다.</div>
+    <div>
+      <label for="inApi">Apps Script /exec 주소</label>
+      <input id="inApi" type="url" placeholder="https://script.google.com/macros/s/.../exec">
+    </div>
+    <div>
+      <label for="inKey">접근 키 (k)</label>
+      <input id="inKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="WEB_KEY">
+    </div>
+    <button class="primaryBtn" id="connectBtn" type="button">연결하고 불러오기</button>
+  </div>
+
+  <div class="card errCard" id="errorBox" hidden>
+    <div class="errMsg" id="errMsg"></div>
+    <button class="primaryBtn" id="retryBtn" type="button">다시 시도</button>
+  </div>
+
+  <div class="loading" id="loading" hidden>
+    <div class="spinRow"><span class="spin"></span> 통계를 불러오는 중…</div>
+    <div class="skelGrid"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+    <div class="skel tall"></div>
+  </div>
+
+  <div id="dash" hidden>
+    <section class="card" id="sec1" aria-label="핵심 요약">
+      <div class="cardHead"><h2 class="cardTitle">핵심 요약</h2><span class="cardSub" id="kpiSub"></span></div>
+      <div class="kpiGrid" id="kpiGrid"></div>
+      <div class="kpiStrip" id="kpiStrip" hidden></div>
+    </section>
+
+    <section class="card" id="sec2" aria-label="주행 추이">
+      <div class="cardHead">
+        <h2 class="cardTitle">주행 추이</h2>
+        <div class="seg" id="trendSeg" role="tablist" aria-label="추이 단위">
+          <button class="segBtn active" data-trend="year" type="button">연도별</button>
+          <button class="segBtn" data-trend="month" type="button">월별</button>
+        </div>
+      </div>
+      <div class="subTitle">주행거리 · 주행 건수 <span class="subNote" id="trendNote"></span></div>
+      <div class="chartBox h220" id="cb_trend"><canvas id="c_trend"></canvas></div>
+      <div class="empty" id="e_trend" hidden></div>
+      <div class="subTitle">차량별 주행거리</div>
+      <div class="chartBox h210" id="cb_byCar"><canvas id="c_byCar"></canvas></div>
+      <div class="empty" id="e_byCar" hidden></div>
+      <div class="subTitle">누적 오도미터 <span class="subNote" id="odoNote">월말 최고</span></div>
+      <div class="chartBox h200" id="cb_odo"><canvas id="c_odo"></canvas></div>
+      <div class="empty" id="e_odo" hidden></div>
+    </section>
+
+    <section class="card" id="sec3" aria-label="충전과 비용">
+      <div class="cardHead"><h2 class="cardTitle">충전 &amp; 비용</h2></div>
+      <div class="subTitle">월별 충전요금 · 100km당 비용 <span class="subNote" id="chgNote"></span></div>
+      <div class="chartBox h230" id="cb_chgCost"><canvas id="c_chgCost"></canvas></div>
+      <div class="empty" id="e_chgCost" hidden></div>
+      <div class="subTitle">슈퍼차저 vs 일반 충전소</div>
+      <div class="chartBox h220" id="cb_chgType"><canvas id="c_chgType"></canvas></div>
+      <div class="empty" id="e_chgType" hidden></div>
+      <div class="subTitle">충전소 Top<span class="subNote" id="stationNote"></span></div>
+      <div class="tbl" id="stationTbl"></div>
+      <div class="empty" id="e_station" hidden></div>
+    </section>
+
+    <section class="card" id="sec4" aria-label="FSD 자율주행">
+      <div class="cardHead"><h2 class="cardTitle">FSD 자율주행</h2></div>
+      <div class="subTitle">전체 FSD 비율</div>
+      <div class="chartBox h220" id="cb_fsdRatio"><canvas id="c_fsdRatio"></canvas></div>
+      <div class="empty" id="e_fsdRatio" hidden></div>
+      <div class="subTitle">월별 FSD 사용률 <span class="subNote" id="fsdMonthNote"></span></div>
+      <div class="chartBox h210" id="cb_fsdMonth"><canvas id="c_fsdMonth"></canvas></div>
+      <div class="empty" id="e_fsdMonth" hidden></div>
+      <div class="subTitle">FSD 버전별</div>
+      <div class="tbl" id="fsdTbl"></div>
+      <div class="empty" id="e_fsdVer" hidden></div>
+    </section>
+
+    <section class="card" id="sec5" aria-label="지역과 자주 가는 곳">
+      <div class="cardHead"><h2 class="cardTitle">지역 &amp; 자주 가는 곳</h2></div>
+      <div class="subTitle">시·도 방문 비율</div>
+      <div class="chartBox h230" id="cb_sido"><canvas id="c_sido"></canvas></div>
+      <div class="empty" id="e_sido" hidden></div>
+      <div class="subTitle">시·군·구 방문</div>
+      <div class="chartBox" id="cb_sigungu"><canvas id="c_sigungu"></canvas></div>
+      <div class="empty" id="e_sigungu" hidden></div>
+      <div class="subHead">
+        <div class="subTitle">자주 가는 곳 Top 12</div>
+        <div class="seg sm" id="placeSeg" role="tablist" aria-label="장소 구분">
+          <button class="segBtn active" data-place="dest" type="button">도착지</button>
+          <button class="segBtn" data-place="orig" type="button">출발지</button>
+        </div>
+      </div>
+      <div class="tbl" id="placeTbl"></div>
+      <div class="empty" id="e_place" hidden></div>
+    </section>
+
+    <section class="card" id="sec6" aria-label="주행 패턴과 기록">
+      <div class="cardHead"><h2 class="cardTitle">주행 패턴 &amp; 기록</h2></div>
+      <div class="subTitle">요일별 주행</div>
+      <div class="chartBox h200" id="cb_dow"><canvas id="c_dow"></canvas></div>
+      <div class="empty" id="e_dow" hidden></div>
+      <div class="subTitle">시간대별 주행 <span class="subNote">0~23시</span></div>
+      <div class="chartBox h200" id="cb_hour"><canvas id="c_hour"></canvas></div>
+      <div class="empty" id="e_hour" hidden></div>
+      <div class="subTitle">거리 구간 분포</div>
+      <div class="chartBox h200" id="cb_dist"><canvas id="c_dist"></canvas></div>
+      <div class="empty" id="e_dist" hidden></div>
+      <div class="subTitle">기록 TOP 5</div>
+      <div class="seg tabs" id="recSeg" role="tablist" aria-label="기록 종류">
+        <button class="segBtn active" data-rec="longestKm" type="button">최장 거리</button>
+        <button class="segBtn" data-rec="longestMin" type="button">최장 시간</button>
+        <button class="segBtn" data-rec="highestSpeed" type="button">최고 속도</button>
+        <button class="segBtn" data-rec="longestPark" type="button">최장 주차</button>
+      </div>
+      <div class="tbl" id="recTbl"></div>
+      <div class="empty" id="e_rec" hidden></div>
+    </section>
+
+    <section class="card" id="sec7" aria-label="전비, 기온, 날씨">
+      <div class="cardHead"><h2 class="cardTitle">전비 · 기온 · 날씨</h2></div>
+      <div class="subTitle">기온대별 평균 전비</div>
+      <div class="chartBox h210" id="cb_effTemp"><canvas id="c_effTemp"></canvas></div>
+      <div class="empty" id="e_effTemp" hidden></div>
+      <div class="subTitle">기온 ↔ 전비 <span class="subNote">주행별 산점도</span></div>
+      <div class="chartBox h240" id="cb_effScatter"><canvas id="c_effScatter"></canvas></div>
+      <div class="empty" id="e_effScatter" hidden></div>
+      <div class="subTitle">날씨별 주행</div>
+      <div class="chartBox h250" id="cb_weather"><canvas id="c_weather"></canvas></div>
+      <div class="empty" id="e_weather" hidden></div>
+      <div class="subTitle">미세먼지별 주행</div>
+      <div class="chartBox h200" id="cb_dust"><canvas id="c_dust"></canvas></div>
+      <div class="empty" id="e_dust" hidden></div>
+      <div class="subTitle">월별 평균 전비 <span class="subNote" id="effMonthNote"></span></div>
+      <div class="chartBox h200" id="cb_effMonth"><canvas id="c_effMonth"></canvas></div>
+      <div class="empty" id="e_effMonth" hidden></div>
+    </section>
+
+    <section class="card" id="sec8" aria-label="차량 건강">
+      <div class="cardHead"><h2 class="cardTitle">차량 건강</h2></div>
+      <div class="subTitle">4바퀴 공기압 <span class="subNote">월별 평균 · FL/FR/RL/RR</span></div>
+      <div class="chartBox h230" id="cb_tpms"><canvas id="c_tpms"></canvas></div>
+      <div class="empty" id="e_tpms" hidden></div>
+      <div class="subTitle">100% 환산 추정 주행가능거리</div>
+      <div class="chartBox h200" id="cb_range"><canvas id="c_range"></canvas></div>
+      <div class="empty" id="e_range" hidden></div>
+      <div class="subTitle">주차시간 분포</div>
+      <div class="kpiMini" id="parkKpi"></div>
+      <div class="chartBox h200" id="cb_park"><canvas id="c_park"></canvas></div>
+      <div class="empty" id="e_park" hidden></div>
+    </section>
+  </div>
+
+  <div class="footNote">Days 통계 · Apps Script action=stats 집계 기준</div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script>
+(() => {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const qs = new URLSearchParams(location.search);
+  const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  /* ===== 연결 정보 (index.html과 같은 기준·같은 localStorage 키) ===== */
+  const isScriptApiUrl = (v) => {
+    if (!v) return false;
+    let u;
+    try { u = new URL(v); } catch (e) { return false; }
+    return u.protocol === 'https:' && u.hostname === 'script.google.com';
+  };
+  let api = '';
+  const qsApi = (qs.get('api') || '').trim();
+  if (qsApi && isScriptApiUrl(qsApi)) {
+    api = qsApi;
+    try { localStorage.setItem('days_api', api); } catch (e) {}
+  } else {
+    try {
+      let storedApi = (localStorage.getItem('days_api') || '').trim();
+      if (!storedApi) storedApi = (localStorage.getItem('tepilot_api') || '').trim(); // 구 키 1회 호환
+      if (isScriptApiUrl(storedApi)) api = storedApi;
+    } catch (e) {}
+  }
+  let key = qs.get('k') || '';
+  if (key) { try { localStorage.setItem('days_key', key); } catch (e) {} }
+  else { try { key = localStorage.getItem('days_key') || localStorage.getItem('tepilot_key') || ''; } catch (e) {} }
+
+  /* ===== 상태 ===== */
+  const CACHE_PREFIX = 'days_stats_v1_';
+  const CACHE_TTL = 10 * 60 * 1000;
+  const FILTER_STORE = 'days_stats_filter_v1';
+  const TREND_STORE = 'days_stats_trend_v1';
+  const REC_KEYS = ['longestKm', 'longestMin', 'highestSpeed', 'longestPark'];
+
+  const isValidYear = (v) => v === 'all' || /^\d{4}$/.test(v);
+  let curYear = (qs.get('year') || '').trim();
+  if (!isValidYear(curYear)) curYear = '';
+  let curCar = (qs.get('car') || '').trim();
+  try {
+    if (!curYear || !curCar) {
+      const f = JSON.parse(sessionStorage.getItem(FILTER_STORE) || 'null');
+      if (f) {
+        if (!curYear && f.year && isValidYear(String(f.year))) curYear = String(f.year);
+        if (!curCar && f.car) curCar = String(f.car);
+      }
+    }
+  } catch (e) {}
+  if (!curYear) curYear = 'all';
+  if (!curCar) curCar = 'all';
+
+  let trendMode = 'year';
+  try { const t = sessionStorage.getItem(TREND_STORE); if (t === 'month' || t === 'year') trendMode = t; } catch (e) {}
+  let placeMode = 'dest';
+  let recMode = 'longestKm';
+  let metaYears = [];
+  let metaCars = [];
+  let curData = null;
+  let loadSeq = 0;
+  const charts = {};
+
+  /* ===== 숫자·문자 도우미 ===== */
+  const arr = (v) => (Array.isArray(v) ? v : []);
+  const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
+  const num = (v) => { if (v === null || v === undefined || v === '') return 0; const n = Number(v); return isFinite(n) ? n : 0; };
+  const numN = (v) => { if (v === null || v === undefined || v === '') return null; const n = Number(v); return isFinite(n) ? n : null; };
+  const txt = (v) => {
+    if (v === null || v === undefined) return '';
+    if (typeof v === 'string' || typeof v === 'number') return String(v);
+    if (typeof v === 'object') return String(v.label ?? v.name ?? v.addr ?? '');
+    return String(v);
+  };
+  const nf = (n, d = 1) => {
+    const x = Number(n);
+    if (!isFinite(x)) return '—';
+    return x.toLocaleString('ko-KR', { minimumFractionDigits: 0, maximumFractionDigits: d });
+  };
+  const ni = (n) => {
+    const x = Number(n);
+    if (!isFinite(x)) return '—';
+    return Math.round(x).toLocaleString('ko-KR');
+  };
+  function fmtDur(min) {
+    const t = Math.max(0, Math.round(num(min)));
+    if (t >= 60) {
+      const h = Math.floor(t / 60), r = t % 60;
+      return r ? `${h}시간 ${r}분` : `${h}시간`;
+    }
+    return `${t}분`;
+  }
+  function fmtWon(v) {
+    const n = num(v);
+    return n > 0 ? '₩' + Math.round(n).toLocaleString('ko-KR') : '—';
+  }
+  function fmtYmShort(ym) {
+    const m = /^(\d{4})-(\d{1,2})/.exec(String(ym || ''));
+    return m ? `${m[1].slice(2)}.${m[2].padStart(2, '0')}` : String(ym || '');
+  }
+  function fmtYmLong(ym) {
+    const m = /^(\d{4})-(\d{1,2})/.exec(String(ym || ''));
+    return m ? `${m[1]}년 ${Number(m[2])}월` : String(ym || '');
+  }
+  function fmtUpdated(v) {
+    if (!v) return '';
+    const s = String(v);
+    const d = new Date(s);
+    if (!isNaN(d.getTime()) && /^\d{4}-\d{2}-\d{2}T/.test(s)) {
+      try {
+        const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(d);
+        const g = (t) => (parts.find((p) => p.type === t) || {}).value || '';
+        return `${g('year')}-${g('month')}-${g('day')} ${g('hour')}:${g('minute')}`;
+      } catch (e) { return s; }
+    }
+    return s;
+  }
+  function pageUrl(base, params) {
+    const u = new URL(base, location.href);
+    if (api) u.searchParams.set('api', api);
+    if (key) u.searchParams.set('k', key);
+    Object.entries(params || {}).forEach(([k, v]) => { if (v !== null && v !== undefined && v !== '') u.searchParams.set(k, v); });
+    return u.toString();
+  }
+
+  /* ===== Chart.js 공통 ===== */
+  const PALETTE = ['#3e6ae1', '#dc2626', '#f59e0b', '#16a34a', '#8b5cf6', '#06b6d4', '#ec4899', '#64748b', '#84cc16', '#f97316', '#14b8a6', '#a855f7'];
+  const BLUE = '#3e6ae1', RED = '#dc2626', AMBER = '#f59e0b', GREEN = '#16a34a';
+  const CHART_FONT = '-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",sans-serif';
+
+  if (typeof Chart !== 'undefined') {
+    try {
+      Chart.defaults.font.family = CHART_FONT;
+      Chart.defaults.font.size = 10.5;
+      Chart.defaults.color = '#64748b';
+      Chart.defaults.animation = { duration: 320 };
+    } catch (e) {}
+  }
+
+  const TOOLTIP = {
+    backgroundColor: 'rgba(15,23,42,.92)', titleColor: '#fff', bodyColor: '#e2e8f0', padding: 9, cornerRadius: 8,
+    titleFont: { weight: '700', size: 11.5 }, bodyFont: { size: 11.5 }, titleMarginBottom: 4, boxPadding: 3,
+    usePointStyle: true, boxWidth: 8, boxHeight: 8
+  };
+  const LEGEND_BOTTOM = {
+    display: true, position: 'bottom',
+    labels: { usePointStyle: true, pointStyle: 'circle', boxWidth: 8, boxHeight: 8, padding: 8, font: { size: 10.5, weight: '600' }, color: '#475569' }
+  };
+
+  function mergeDeep(a, b) {
+    if (b === undefined) return a;
+    if (Array.isArray(a) || Array.isArray(b) || typeof a !== 'object' || a === null || typeof b !== 'object' || b === null) return b;
+    const out = Object.assign({}, a);
+    Object.keys(b).forEach((k) => { out[k] = (k in a) ? mergeDeep(a[k], b[k]) : b[k]; });
+    return out;
+  }
+  function xCat(extra) {
+    return mergeDeep({
+      grid: { display: false }, border: { display: false },
+      ticks: { color: '#64748b', font: { size: 10, weight: '600' }, maxRotation: 0, autoSkip: true, maxTicksLimit: 8 }
+    }, extra || {});
+  }
+  function yNum(extra) {
+    return mergeDeep({
+      beginAtZero: true, grid: { color: 'rgba(148,163,184,.18)', drawTicks: false }, border: { display: false },
+      ticks: { color: '#64748b', font: { size: 10, weight: '600' }, padding: 4, maxTicksLimit: 5 }
+    }, extra || {});
+  }
+  function baseOpts(extra) {
+    return mergeDeep({
+      responsive: true, maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: { legend: { display: false }, tooltip: TOOLTIP },
+      scales: { x: xCat(), y: yNum() }
+    }, extra || {});
+  }
+  function doughnutOpts(extra) {
+    return mergeDeep({ responsive: true, maintainAspectRatio: false, cutout: '62%', plugins: { legend: LEGEND_BOTTOM, tooltip: TOOLTIP } }, extra || {});
+  }
+
+  const centerPlugin = {
+    id: 'dashCenter',
+    afterDraw(chart) {
+      const opts = (chart.options.plugins && chart.options.plugins.dashCenter) || {};
+      if (!opts || !opts.text) return;
+      const area = chart.chartArea;
+      if (!area) return;
+      const ctx = chart.ctx;
+      const x = (area.left + area.right) / 2;
+      const y = (area.top + area.bottom) / 2;
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '800 21px ' + CHART_FONT;
+      ctx.fillText(String(opts.text), x, opts.sub ? y - 8 : y);
+      if (opts.sub) {
+        ctx.fillStyle = '#64748b';
+        ctx.font = '700 10.5px ' + CHART_FONT;
+        ctx.fillText(String(opts.sub), x, y + 13);
+      }
+      ctx.restore();
+    }
+  };
+
+  function destroyChart(name) {
+    if (charts[name]) { try { charts[name].destroy(); } catch (e) {} delete charts[name]; }
+  }
+  function renderChart(name, hasData, config, emptyMsg) {
+    const box = $('cb_' + name), em = $('e_' + name);
+    if (!hasData) {
+      destroyChart(name);
+      if (box) box.hidden = true;
+      if (em) { em.hidden = false; em.textContent = emptyMsg || '표시할 데이터가 없어요.'; }
+      return;
+    }
+    if (typeof Chart === 'undefined') {
+      destroyChart(name);
+      if (box) box.hidden = true;
+      if (em) { em.hidden = false; em.textContent = '차트 라이브러리를 불러오지 못했어요.'; }
+      return;
+    }
+    if (em) em.hidden = true;
+    if (box) box.hidden = false;
+    destroyChart(name);
+    try {
+      charts[name] = new Chart($('c_' + name), config);
+    } catch (e) {
+      try { console.warn('[stats] chart failed: ' + name, e); } catch (e2) {}
+      if (box) box.hidden = true;
+      if (em) { em.hidden = false; em.textContent = '차트를 그리지 못했어요.'; }
+    }
+  }
+
+  /* ===== JSONP·캐시 ===== */
+  function statsUrl(year, car) {
+    const p = ['format=json', 'src=days', 'action=stats', `year=${encodeURIComponent(year || 'all')}`, `car=${encodeURIComponent(car || 'all')}`, `k=${encodeURIComponent(key || '')}`];
+    return api + (api.includes('?') ? '&' : '?') + p.join('&');
+  }
+  function jsonp(url) {
+    return new Promise((resolve, reject) => {
+      const cb = 'days_stats_cb_' + Math.random().toString(36).slice(2, 10);
+      const sep = url.includes('?') ? '&' : '?';
+      const sc = document.createElement('script');
+      let done = false;
+      const timer = setTimeout(() => { if (!done) { done = true; cleanup(); reject(new Error('응답 시간 초과')); } }, 25000);
+      function cleanup() { clearTimeout(timer); delete window[cb]; sc.remove(); }
+      window[cb] = (data) => { if (!done) { done = true; cleanup(); resolve(data); } };
+      sc.onerror = () => { if (!done) { done = true; cleanup(); reject(new Error('네트워크 오류')); } };
+      sc.src = url + sep + 'callback=' + cb;
+      document.head.appendChild(sc);
+    });
+  }
+  function cacheKey(year, car) { return CACHE_PREFIX + encodeURIComponent(year || 'all') + '_' + encodeURIComponent(car || 'all'); }
+  function readCache(ck) {
+    try {
+      const raw = JSON.parse(sessionStorage.getItem(ck) || 'null');
+      if (raw && raw.ts && raw.data && (Date.now() - raw.ts) < CACHE_TTL && raw.data.ok !== false && raw.data.ok !== 'false') return raw.data;
+    } catch (e) {}
+    return null;
+  }
+  function writeCache(ck, data) {
+    try { sessionStorage.setItem(ck, JSON.stringify({ ts: Date.now(), data })); } catch (e) {}
+  }
+
+  /* ===== 상태 표시 ===== */
+  function setLoading(on) {
+    $('loading').hidden = !on;
+    const rb = $('refreshBtn');
+    if (rb) rb.classList.toggle('spinning', !!on);
+    if (on) { $('errorBox').hidden = true; $('dash').hidden = true; }
+  }
+  function showError(msg) {
+    $('errMsg').textContent = msg || '통계를 불러오지 못했어요.';
+    $('errorBox').hidden = false;
+    $('dash').hidden = true;
+    $('loading').hidden = true;
+    $('refreshBtn').classList.remove('spinning');
+  }
+  function showSetup(on) {
+    $('setupBox').hidden = !on;
+    if (on) {
+      $('loading').hidden = true;
+      $('dash').hidden = true;
+      $('errorBox').hidden = true;
+      $('refreshBtn').classList.remove('spinning');
+    }
+  }
+  function saveFilter() {
+    try { sessionStorage.setItem(FILTER_STORE, JSON.stringify({ year: curYear, car: curCar })); } catch (e) {}
+  }
+  function syncUrl() {
+    try {
+      const u = new URL(location.href);
+      if (curYear === 'all') u.searchParams.delete('year'); else u.searchParams.set('year', curYear);
+      if (curCar === 'all') u.searchParams.delete('car'); else u.searchParams.set('car', curCar);
+      history.replaceState(null, '', u.toString());
+    } catch (e) {}
+  }
+
+  /* ===== 필터 칩 ===== */
+  function normYears(meta) {
+    const out = [];
+    arr(meta.years).forEach((v) => {
+      const s = String(v && typeof v === 'object' ? (v.year ?? v.y ?? v.name ?? '') : v).trim();
+      if (/^\d{4}$/.test(s) && !out.includes(s)) out.push(s);
+    });
+    out.sort((a, b) => b.localeCompare(a));
+    return out;
+  }
+  function normCars(meta, res) {
+    const raw = meta.cars;
+    let out = [];
+    if (Array.isArray(raw)) {
+      raw.forEach((it) => {
+        if (it && typeof it === 'object') {
+          const name = String(it.car ?? it.name ?? it.label ?? '').trim();
+          if (name) out.push({ name, count: numN(it.count ?? it.trips ?? it.n) });
+        } else {
+          const name = String(it ?? '').trim();
+          if (name) out.push({ name, count: null });
+        }
+      });
+    } else if (raw && typeof raw === 'object') {
+      Object.keys(raw).forEach((k) => {
+        const name = String(k).trim();
+        const val = raw[k];
+        if (!name) return;
+        if (val && typeof val === 'object') out.push({ name, count: numN(val.count ?? val.trips) });
+        else out.push({ name, count: numN(val) });
+      });
+    }
+    if (!out.length) {
+      arr(obj(obj(res).trends).byCar).forEach((r) => {
+        const name = String(obj(r).car ?? '').trim();
+        if (name) out.push({ name, count: numN(obj(r).trips) });
+      });
+    }
+    const seen = new Set();
+    return out.filter((c) => c.name && !seen.has(c.name) && seen.add(c.name));
+  }
+  function renderChips() {
+    const yc = $('yearChips');
+    yc.innerHTML = '';
+    addChip(yc, '전체', 'all', curYear === 'all', '');
+    metaYears.forEach((y) => addChip(yc, y + '년', y, curYear === y, ''));
+    if (curYear !== 'all' && !metaYears.includes(curYear)) addChip(yc, curYear + '년', curYear, true, '');
+
+    const cc = $('carChips');
+    cc.innerHTML = '';
+    addChip(cc, '전체', 'all', curCar === 'all', '');
+    metaCars.forEach((c) => addChip(cc, c.name, c.name, curCar === c.name, c.count != null ? `주행 ${ni(c.count)}건` : c.name));
+    if (curCar !== 'all' && !metaCars.some((c) => c.name === curCar)) addChip(cc, curCar, curCar, true, curCar);
+  }
+  function addChip(row, text, value, active, title) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chip' + (active ? ' active' : '');
+    b.textContent = text;
+    b.dataset.val = value;
+    if (title) b.title = title;
+    b.setAttribute('aria-pressed', active ? 'true' : 'false');
+    b.addEventListener('click', () => {
+      const kind = row.id === 'yearChips' ? 'year' : 'car';
+      if (kind === 'year') setFilter(value, curCar); else setFilter(curYear, value);
+    });
+    row.appendChild(b);
+  }
+  function setFilter(y, c) {
+    if (y === curYear && c === curCar) return;
+    curYear = y; curCar = c;
+    saveFilter();
+    syncUrl();
+    renderChips();
+    loadStats(false);
+  }
+
+  /* ===== 불러오기 ===== */
+  async function loadStats(force) {
+    if (!api) { showSetup(true); return; }
+    showSetup(false);
+    const seq = ++loadSeq;
+    const ck = cacheKey(curYear, curCar);
+    if (!force) {
+      const cached = readCache(ck);
+      if (cached) { applyData(cached); return; }
+    } else {
+      try { sessionStorage.removeItem(ck); } catch (e) {}
+    }
+    setLoading(true);
+    try {
+      const res = await jsonp(statsUrl(curYear, curCar));
+      if (seq !== loadSeq) return;
+      if (!res || res.ok === false || res.ok === 'false') {
+        throw new Error((res && (res.error || res.message)) ? String(res.error || res.message) : '조회 실패');
+      }
+      writeCache(ck, res);
+      applyData(res);
+    } catch (err) {
+      if (seq !== loadSeq) return;
+      showError((err && err.message) ? ('통계를 불러오지 못했어요: ' + err.message) : '통계를 불러오지 못했어요.');
+    }
+  }
+  function applyData(res) {
+    curData = res;
+    const meta = obj(res.meta);
+    metaYears = normYears(meta);
+    metaCars = normCars(meta, res);
+    renderChips();
+    const filterTxt = `${curYear === 'all' ? '전체 연도' : curYear + '년'} · ${curCar === 'all' ? '전체 차량' : curCar}`;
+    const upd = fmtUpdated(meta.updatedAt);
+    const line = [filterTxt, upd ? `데이터 기준 ${upd}` : ''].filter(Boolean).join(' · ');
+    $('updatedAt').textContent = line;
+    $('updatedAt').hidden = !line;
+    $('kpiSub').textContent = filterTxt;
+    setLoading(false);
+    $('dash').hidden = false;
+    renderAll(res);
+  }
+
+  function renderAll(res) {
+    const fns = [renderKpi, renderTrend, renderCharging, renderFsd, renderRegions, renderPatterns, renderEfficiency, renderHealth];
+    fns.forEach((fn) => {
+      try { fn(res); } catch (e) { try { console.warn('[stats] section failed: ' + fn.name, e); } catch (e2) {} }
+    });
+  }
+
+  /* ===== 1. 핵심 요약 KPI ===== */
+  function renderKpi(res) {
+    const s = obj(res.summary);
+    const fsdPct = numN(s.fsdPct);
+    const cards = [
+      { label: '총 주행거리', val: nf(num(s.totalKm), 0) + ' km', sub: num(s.avgKm) > 0 ? `평균 ${nf(s.avgKm, 1)} km/건` : '' },
+      { label: '주행 건수', val: ni(num(s.trips)) + '건', sub: num(s.days) > 0 ? `${ni(num(s.days))}일 주행` : '' },
+      { label: '총 소요시간', val: fmtDur(s.totalMin), sub: num(s.avgSpeed) > 0 ? `평균 ${nf(s.avgSpeed, 0)} km/h` : '' },
+      { label: '평균 전비', val: num(s.avgEff) > 0 ? nf(s.avgEff, 2) + ' km/kWh' : '—', sub: num(s.totalKwh) > 0 ? `${nf(s.totalKwh, 0)} kWh 사용` : '' },
+      { label: '충전 총액', val: fmtWon(s.totalFee), sub: num(s.chgCount) > 0 ? `${ni(num(s.chgCount))}회 충전` : '' },
+      { label: '충전 횟수', val: ni(num(s.chgCount)) + '회', sub: num(s.chgPctSum) > 0 ? `배터리 +${nf(s.chgPctSum, 0)}%` : '' },
+      { label: 'FSD 비율', val: fsdPct !== null ? nf(fsdPct, 1) + '%' : '—', sub: num(s.fsdKmTotal) > 0 ? `${nf(s.fsdKmTotal, 0)} km 자율주행` : '' },
+      { label: '총 에너지', val: num(s.totalKwh) > 0 ? nf(s.totalKwh, 0) + ' kWh' : '—', sub: num(s.maxSpeed) > 0 ? `최고 ${ni(num(s.maxSpeed))} km/h` : '' }
+    ];
+    $('kpiGrid').innerHTML = cards.map((c) =>
+      `<div class="kpi"><div class="kpiLbl">${esc(c.label)}</div><div class="kpiVal">${esc(c.val)}</div>${c.sub ? `<div class="kpiSub">${esc(c.sub)}</div>` : ''}</div>`
+    ).join('');
+    const strip = [];
+    if (num(s.maxOdo) > 0) strip.push(num(s.minOdo) > 0 ? `오도미터 <b>${ni(num(s.minOdo))} → ${ni(num(s.maxOdo))} km</b>` : `최고 오도미터 <b>${ni(num(s.maxOdo))} km</b>`);
+    if (num(s.avgKm) > 0) strip.push(`건당 평균 <b>${nf(s.avgKm, 1)} km</b>`);
+    if (num(s.fsdKmTotal) > 0) strip.push(`FSD <b>${nf(s.fsdKmTotal, 0)} km</b>`);
+    $('kpiStrip').innerHTML = strip.join('<span class="dot">·</span>');
+    $('kpiStrip').hidden = !strip.length;
+  }
+
+  /* ===== 2. 주행 추이 ===== */
+  const MAX_MONTHS = 24;
+  function capMonths(rows, noteId) {
+    const el = $(noteId);
+    if (rows.length > MAX_MONTHS) {
+      if (el) el.textContent = `최근 ${MAX_MONTHS}개월`;
+      return rows.slice(rows.length - MAX_MONTHS);
+    }
+    if (el) el.textContent = el.id === 'odoNote' ? '월말 최고' : '';
+    return rows;
+  }
+  function renderTrend(res) {
+    const t = obj(res.trends);
+    const yearly = arr(t.yearly).map((r) => {
+      const o = obj(r);
+      return { label: String(o.year ?? ''), km: num(o.km), trips: num(o.trips), fee: num(o.fee), kwh: num(o.kwh), avgEff: num(o.avgEff) };
+    }).filter((r) => r.label).sort((a, b) => a.label.localeCompare(b.label));
+    const monthlyAll = arr(t.monthly).map((r) => {
+      const o = obj(r);
+      const ym = String(o.ym ?? '');
+      return { ym, label: fmtYmShort(ym), km: num(o.km), trips: num(o.trips), fee: num(o.fee), kwh: num(o.kwh), avgEff: num(o.avgEff), maxOdo: numN(o.maxOdo) };
+    }).filter((r) => r.ym).sort((a, b) => a.ym.localeCompare(b.ym));
+    const monthly = trendMode === 'month' ? capMonths(monthlyAll, 'trendNote') : monthlyAll;
+    if (trendMode !== 'month') { const tn = $('trendNote'); if (tn) tn.textContent = ''; }
+
+    const rows = trendMode === 'month' ? monthly : yearly;
+    const labels = rows.map((r) => r.label);
+    const km = rows.map((r) => r.km);
+    const trips = rows.map((r) => r.trips);
+    const hasTrend = labels.length > 0 && (km.some((v) => v > 0) || trips.some((v) => v > 0));
+    renderChart('trend', hasTrend, {
+      type: 'bar',
+      data: {
+        labels,
+        datasets: [
+          { type: 'bar', label: '주행거리(km)', data: km, backgroundColor: 'rgba(62,106,225,.82)', hoverBackgroundColor: BLUE, borderRadius: 6, borderSkipped: false, maxBarThickness: 34, yAxisID: 'y', order: 2 },
+          { type: 'line', label: '주행 건수', data: trips, borderColor: AMBER, backgroundColor: AMBER, borderWidth: 2.2, tension: 0.32, pointRadius: 3, pointHoverRadius: 5, pointBackgroundColor: '#fff', pointBorderColor: AMBER, pointBorderWidth: 2, fill: false, yAxisID: 'y1', order: 1 }
+        ]
+      },
+      options: baseOpts({
+        plugins: {
+          legend: LEGEND_BOTTOM,
+          tooltip: {
+            callbacks: {
+              title: (items) => { const r = rows[items[0].dataIndex]; if (!r) return ''; return trendMode === 'month' ? fmtYmLong(r.ym) : `${r.label}년`; },
+              label: (ctx) => (ctx.datasetIndex === 0 ? ` 주행거리 ${nf(ctx.parsed.y, 1)} km` : ` 주행 건수 ${ni(ctx.parsed.y)}건`)
+            }
+          }
+        },
+        scales: {
+          x: xCat(),
+          y: yNum({ position: 'left', ticks: { color: BLUE, font: { size: 10, weight: '600' }, padding: 4, maxTicksLimit: 5, callback: (v) => ni(v) } }),
+          y1: { beginAtZero: true, position: 'right', grid: { display: false }, border: { display: false }, ticks: { color: AMBER, font: { size: 10, weight: '600' }, padding: 4, maxTicksLimit: 5, callback: (v) => ni(v) } }
+        }
+      })
+    }, '선택한 조건에 주행 추이 데이터가 없어요.');
+
+    // 차량별 주행거리 도넛
+    const cars = arr(t.byCar).map((r) => {
+      const o = obj(r);
+      return { car: String(o.car ?? '').trim() || '기타', trips: num(o.trips), km: num(o.km), fee: num(o.fee), kwh: num(o.kwh) };
+    }).filter((c) => c.car).sort((a, b) => b.km - a.km);
+    const hasCar = cars.length > 0 && cars.some((c) => c.km > 0 || c.trips > 0);
+    renderChart('byCar', hasCar, {
+      type: 'doughnut',
+      data: {
+        labels: cars.map((c) => c.car),
+        datasets: [{ data: cars.map((c) => (c.km > 0 ? c.km : c.trips)), backgroundColor: cars.map((_, i) => PALETTE[i % PALETTE.length]), borderColor: '#fff', borderWidth: 2, hoverOffset: 4 }]
+      },
+      options: doughnutOpts({
+        plugins: {
+          tooltip: {
+            callbacks: {
+              label: (ctx) => {
+                const c = cars[ctx.dataIndex] || {};
+                return ` ${ctx.label}: ${nf(c.km, 0)} km · ${ni(c.trips)}건`;
+              }
+            }
+          }
+        }
+      })
+    }, '차량별 데이터가 없어요.');
+
+    // 누적 오도미터
+    const odo = capMonths(monthlyAll.filter((r) => r.maxOdo !== null && r.maxOdo > 0), 'odoNote');
+    renderChart('odo', odo.length > 0, {
+      type: 'line',
+      data: {
+        labels: odo.map((r) => fmtYmShort(r.ym)),
+        datasets: [{
+          label: '오도미터(km)', data: odo.map((r) => r.maxOdo),
+          borderColor: BLUE, backgroundColor: 'rgba(62,106,225,.10)', borderWidth: 2.2, tension: 0.3,
+          pointRadius: 2.5, pointHoverRadius: 5, pointBackgroundColor: '#fff', pointBorderColor: BLUE, pointBorderWidth: 2, fill: true
+        }]
+      },
+      options: baseOpts({
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              title: (items) => { const r = odo[items[0].dataIndex]; return r ? fmtYmLong(r.ym) : ''; },
+              label: (ctx) => ` 오도미터 ${ni(ctx.parsed.y)} km`
+            }
+          }
+        },
+        scales: { x: xCat(), y: yNum({ ticks: { color: '#64748b', font: { size: 10, weight: '600' }, padding: 4, maxTicksLimit: 5, callback: (v) => ni(v) } }) }
+      })
+    }, '오도미터 기록이 없어요.');
+  }
+
+  /* ===== 3. 충전 & 비용 ===== */
+  function renderCharging(res) {
+    const c = obj(res.charging);
+    // 월별 충전요금 + 100km당 비용
+    const mcAll = arr(c.monthlyCostPer100km).map((r) => {
+      const o = obj(r);
+      return { ym: String(o.ym ?? ''), fee: num(o.fee), km: num(o.km), cost: numN(o.costPer100km) };
+    }).filter((r) => r.ym).sort((a, b) => a.ym.localeCompare(b.ym));
+    const mc = capMonths(mcAll, 'chgNote');
+    const hasCost = mc.length > 0 && mc.some((r) => r.fee > 0 || (r.cost !== null && r.cost > 0));
+    renderChart('chgCost', hasCost, {
+      type: 'bar',
+      data: {
+        labels: mc.map((r) => fmtYmShort(r.ym)),
+        datasets: [
+          { type: 'bar', label: '충전요금', data: mc.map((r) => r.fee), backgroundColor: 'rgba(220,38,38,.72)', hoverBackgroundColor: RED, borderRadius: 6, borderSkipped: false, maxBarThickness: 26, yAxisID: 'y', order: 2 },
+          { type: 'line', label: '100km당 비용', data: mc.map((r) => (r.cost !== null && r.cost > 0 ? r.cost : null)), borderColor: AMBER, backgroundColor: AMBER, borderWidth: 2.2, tension: 0.3, pointRadius: 2.5, pointHoverRadius: 5, pointBackgroundColor: '#fff', pointBorderColor: AMBER, pointBorderWidth: 2, spanGaps: true, fill: false, yAxisID: 'y1', order: 1 }
+        ]
+      },
+      options: baseOpts({
+        plugins: {
+          legend: LEGEND_BOTTOM,
+          tooltip: {
+            callbacks: {
+              title: (items) => (mc[items[0].dataIndex] ? fmtYmLong(mc[items[0].dataIndex].ym) : ''),
+              label: (ctx) => (ctx.datasetIndex === 0 ? ` 충전요금 ₩${ni(ctx.parsed.y)}` : ` 100km당 ₩${ni(ctx.parsed.y)}`)
+            }
+          }
+        },
+        scales: {
+          x: xCat(),
+          y: yNum({ position: 'left', ticks: { color: RED, font: { size: 10, weight: '600' }, padding: 4, maxTicksLimit: 4, callback: (v) => ni(v) } }),
+          y1: { beginAtZero: true, position: 'right', grid: { display: false }, border: { display: false }, ticks: { color: AMBER, font: { size: 10, weight: '600' }, padding: 4, maxTicksLimit: 4, callback: (v) => ni(v) } }
+        }
+      })
+    }, '충전 비용 기록이 없어요.');
+
+    // 슈퍼차저 vs 일반 충전소
+    const ts = obj(c.typeSplit);
+    const sc = obj(ts.supercharger), ot = obj(ts.other);
+    const scCount = num(sc.count), otCount = num(ot.count);
+    const scFee = num(sc.fee), otFee = num(ot.fee);
+    const byCount = (scCount + otCount) > 0;
+    const vals = byCount ? [scCount, otCount] : [scFee, otFee];
+    const hasType = (scCount + otCount) > 0 || (scFee + otFee) > 0;
+    renderChart('chgType', hasType, {
+      type: 'doughnut',
+      data: {
+        labels: ['슈퍼차저', '일반 충전소'],
+        datasets: [{ data: vals, backgroundColor: [BLUE, AMBER], borderColor: '#fff', borderWidth: 2, hoverOffset: 4 }]
+      },
+      options: doughnutOpts({
+        plugins: {
+          tooltip: {
+            callbacks: {
+              label: (ctx) => {
+                const isS = ctx.dataIndex === 0;
+                return ` ${ctx.label}: ${ni(isS ? scCount : otCount)}회 · ₩${ni(isS ? scFee : otFee)}`;
+              }
+            }
+          }
+        }
+      })
+    }, '충전소 구분 데이터가 없어요.');
+
+    // 충전소 Top 랭킹 표
+    const st = arr(c.stations).map((r) => {
+      const o = obj(r);
+      const name = String(o.name ?? '').trim() || '기타/미기재';
+      return { name, count: num(o.count), fee: num(o.fee), isTesla: !!o.isTesla || String(o.name ?? '').trim() === 'TeslaMotors' };
+    }).filter((s) => s.name);
+    const stRows = st.slice(0, 15);
+    const stationTbl = $('stationTbl'), eStation = $('e_station');
+    $('stationNote').textContent = st.length ? ` (${st.length}곳)` : '';
+    if (stRows.length) {
+      stationTbl.innerHTML =
+        '<div class="trow head station"><span class="tRank">#</span><span class="tMain">충전소</span><span class="tNum">횟수</span><span class="tNum">요금</span></div>' +
+        stRows.map((s, i) => {
+          const badge = s.isTesla && s.name !== '슈퍼차저' ? '<span class="badge super">슈퍼</span>' : '';
+          return `<div class="trow station"><span class="tRank">${i + 1}</span><span class="tMain"><span class="tName">${esc(s.name)}</span>${badge}</span><span class="tNum">${ni(s.count)}회</span><span class="tNum strong">${s.fee > 0 ? '₩' + ni(s.fee) : '—'}</span></div>`;
+        }).join('');
+      stationTbl.hidden = false;
+      eStation.hidden = true;
+    } else {
+      stationTbl.hidden = true;
+      stationTbl.innerHTML = '';
+      eStation.hidden = false;
+      eStation.textContent = '충전소 기록이 없어요.';
+    }
+  }
+
+  /* ===== 4. FSD 자율주행 ===== */
+  function renderFsd(res) {
+    const f = obj(res.fsd);
+    const covered = num(f.coveredKm), fsdKm = num(f.fsdKm), non = Math.max(0, num(f.nonFsdKm));
+    let pct = numN(f.overallPct);
+    if (pct === null && covered > 0) pct = (fsdKm / covered) * 100;
+    const hasRatio = covered > 0 || fsdKm > 0 || non > 0;
+    renderChart('fsdRatio', hasRatio, {
+      type: 'doughnut',
+      data: {
+        labels: ['FSD', '일반 주행'],
+        datasets: [{ data: [fsdKm, non], backgroundColor: [BLUE, '#e2e8f0'], borderColor: '#fff', borderWidth: 2, hoverOffset: 4 }]
+      },
+      plugins: [centerPlugin],
+      options: doughnutOpts({
+        cutout: '68%',
+        plugins: {
+          dashCenter: { text: pct !== null ? nf(pct, 1) + '%' : '—', sub: `FSD ${nf(fsdKm, 0)} km` },
+          tooltip: {
+            callbacks: {
+              label: (ctx) => (ctx.dataIndex === 0 ? ` FSD ${nf(fsdKm, 0)} km` : ` 일반 주행 ${nf(non, 0)} km`)
+            }
+          }
+        }
+      })
+    }, '이 차량은 FSD 데이터가 없어요.');
+
+    // 월별 FSD 사용률
+    const mrowsAll = arr(obj(res.trends).monthly).map((r) => {
+      const o = obj(r);
+      return { ym: String(o.ym ?? ''), pct: numN(o.fsdPct) };
+    }).filter((r) => r.ym).sort((a, b) => a.ym.localeCompare(b.ym));
+    const mrows = capMonths(mrowsAll.filter((r) => r.pct !== null), 'fsdMonthNote');
+    const hasFsdMonth = mrows.some((r) => r.pct !== null && r.pct > 0);
+    renderChart('fsdMonth', hasFsdMonth, {
+      type: 'line',
+      data: {
+        labels: mrows.map((r) => fmtYmShort(r.ym)),
+        datasets: [{
+          label: 'FSD 사용률(%)', data: mrows.map((r) => r.pct),
+          borderColor: BLUE, backgroundColor: 'rgba(62,106,225,.10)', borderWidth: 2.2, tension: 0.3,
+          pointRadius: 2.5, pointHoverRadius: 5, pointBackgroundColor: '#fff', pointBorderColor: BLUE, pointBorderWidth: 2, spanGaps: true, fill: true
+        }]
+      },
+      options: baseOpts({
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              title: (items) => { const r = mrows[items[0].dataIndex]; return r ? fmtYmLong(r.ym) : ''; },
+              label: (ctx) => ` FSD 사용률 ${nf(ctx.parsed.y, 1)}%`
+            }
+          }
+        },
+        scales: {
+          x: xCat(),
+          y: yNum({ max: 100, ticks: { color: '#64748b', font: { size: 10, weight: '600' }, padding: 4, maxTicksLimit: 5, callback: (v) => nf(v, 0) + '%' } })
+        }
+      })
+    }, '월별 FSD 데이터가 없어요.');
+
+    // FSD 버전별 표
+    const vs = arr(f.versions).map((r) => {
+      const o = obj(r);
+      const km = num(o.km), fkm = num(o.fsdKm);
+      let p = numN(o.pct);
+      if (p === null && km > 0) p = (fkm / km) * 100;
+      return { version: String(o.version ?? '').trim() || '미상', trips: num(o.trips), km, fsdKm: fkm, pct: p };
+    }).filter((v) => v.version);
+    const fsdTbl = $('fsdTbl'), eFsd = $('e_fsdVer');
+    if (vs.length) {
+      fsdTbl.innerHTML =
+        '<div class="trow head fsd"><span class="tMain">버전</span><span class="tNum">주행km</span><span class="tNum">FSDkm</span><span class="tNum">비율</span></div>' +
+        vs.map((v) => `<div class="trow fsd"><span class="tMain"><span class="tName">${esc(v.version)}</span><span class="tSub">${ni(v.trips)}건</span></span><span class="tNum">${nf(v.km, 0)}</span><span class="tNum">${nf(v.fsdKm, 0)}</span><span class="tNum strong">${v.pct !== null ? nf(v.pct, 0) + '%' : '—'}</span></div>`).join('');
+      fsdTbl.hidden = false;
+      eFsd.hidden = true;
+    } else {
+      fsdTbl.hidden = true;
+      fsdTbl.innerHTML = '';
+      eFsd.hidden = false;
+      eFsd.textContent = 'FSD 버전 데이터가 없어요.';
+    }
+  }
+
+  /* ===== 5. 지역 & 자주 가는 곳 ===== */
+  function capList(list, max) {
+    if (list.length <= max) return list;
+    const head = list.slice(0, max - 1);
+    const rest = list.slice(max - 1);
+    const restVal = rest.reduce((s, it) => s + num(it.value), 0);
+    if (restVal > 0) head.push({ label: '기타', value: restVal, restCount: rest.length });
+    return head;
+  }
+  function renderRegions(res) {
+    const rg = obj(res.regions);
+    const pl = obj(res.places);
+
+    // 시·도 도넛
+    const sido = arr(rg.sido).map((r) => { const o = obj(r); return { name: String(o.name ?? '').trim() || '미상', count: num(o.count), km: num(o.km) }; }).filter((r) => r.name).sort((a, b) => b.count - a.count || b.km - a.km);
+    const byCountS = sido.some((r) => r.count > 0);
+    const sSlice = capList(sido.map((r) => ({ label: r.name, value: byCountS ? r.count : r.km, count: r.count, km: r.km })), 8);
+    renderChart('sido', sido.length > 0 && sSlice.some((x) => x.value > 0), {
+      type: 'doughnut',
+      data: {
+        labels: sSlice.map((x) => x.label),
+        datasets: [{ data: sSlice.map((x) => x.value), backgroundColor: sSlice.map((_, i) => PALETTE[i % PALETTE.length]), borderColor: '#fff', borderWidth: 2, hoverOffset: 4 }]
+      },
+      options: doughnutOpts({
+        plugins: {
+          tooltip: {
+            callbacks: {
+              label: (ctx) => {
+                const x = sSlice[ctx.dataIndex] || {};
+                if (x.restCount) return ` 기타: ${ni(x.value)}회 (${x.restCount}개 지역)`;
+                const tot = sSlice.reduce((s, it) => s + num(it.value), 0);
+                const p = tot > 0 ? (num(x.value) / tot) * 100 : 0;
+                return ` ${ctx.label}: ${ni(x.count)}회 (${nf(p, 0)}%) · ${nf(x.km, 0)} km`;
+              }
+            }
+          }
+        }
+      })
+    }, '지역 데이터가 없어요.');
+
+    // 시·군·구 가로 막대
+    const sgg = arr(rg.sigungu).map((r) => { const o = obj(r); return { name: String(o.name ?? '').trim() || '미상', count: num(o.count), km: num(o.km) }; }).filter((r) => r.name).sort((a, b) => b.count - a.count || b.km - a.km).slice(0, 15);
+    const sggBox = $('cb_sigungu');
+    if (sgg.length) sggBox.style.height = Math.max(140, Math.min(430, sgg.length * 25 + 30)) + 'px';
+    renderChart('sigungu', sgg.length > 0 && sgg.some((r) => r.count > 0 || r.km > 0), {
+      type: 'bar',
+      data: {
+        labels: sgg.map((r) => r.name),
+        datasets: [{ label: '방문 횟수', data: sgg.map((r) => (r.count > 0 ? r.count : r.km)), backgroundColor: 'rgba(62,106,225,.82)', hoverBackgroundColor: BLUE, borderRadius: 5, borderSkipped: false, maxBarThickness: 16 }]
+      },
+      options: baseOpts({
+        indexAxis: 'y',
+        interaction: { mode: 'nearest', intersect: true },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: (ctx) => { const r = sgg[ctx.dataIndex] || {}; return ` ${ni(r.count)}회 · ${nf(r.km, 0)} km`; }
+            }
+          }
+        },
+        scales: {
+          x: { beginAtZero: true, grid: { color: 'rgba(148,163,184,.18)', drawTicks: false }, border: { display: false }, ticks: { color: '#64748b', font: { size: 10, weight: '600' }, maxTicksLimit: 5, callback: (v) => ni(v) } },
+          y: { grid: { display: false }, border: { display: false }, ticks: { color: '#475569', font: { size: 10.5, weight: '600' }, autoSkip: false } }
+        }
+      })
+    }, '시·군·구 데이터가 없어요.');
+
+    // 자주 가는 곳 Top 12 표
+    const src = placeMode === 'orig' ? pl.topOrigins : (pl.topPlaces ?? pl.topDestinations);
+    const places = arr(src).map((r) => {
+      const o = obj(r);
+      const label = String(o.label ?? '').trim() || String(o.addr ?? '').trim();
+      return { label, addr: String(o.addr ?? '').trim(), count: num(o.count), km: num(o.km), avgKm: num(o.avgKm) };
+    }).filter((p) => p.label).slice(0, 12);
+    const placeTbl = $('placeTbl'), ePlace = $('e_place');
+    if (places.length) {
+      placeTbl.innerHTML =
+        '<div class="trow head place"><span class="tRank">#</span><span class="tMain">장소</span><span class="tNum">방문</span><span class="tNum">거리</span></div>' +
+        places.map((p, i) => {
+          const href = pageUrl('index.html', { q: p.label });
+          const addr = p.addr && p.addr !== p.label ? `<span class="tSub">${esc(p.addr)}</span>` : (p.count > 0 ? `<span class="tSub">평균 ${nf(p.avgKm > 0 ? p.avgKm : (p.count ? p.km / p.count : 0), 1)} km</span>` : '');
+          return `<a class="trow place" href="${esc(href)}"><span class="tRank">${i + 1}</span><span class="tMain"><span class="tName">${esc(p.label)}</span>${addr}</span><span class="tNum">${ni(p.count)}회</span><span class="tNum">${nf(p.km, 0)} km</span></a>`;
+        }).join('');
+      placeTbl.hidden = false;
+      ePlace.hidden = true;
+    } else {
+      placeTbl.hidden = true;
+      placeTbl.innerHTML = '';
+      ePlace.hidden = false;
+      ePlace.textContent = '자주 가는 곳 데이터가 없어요.';
+    }
+  }
+
+  /* ===== 6. 주행 패턴 & 기록 ===== */
+  const REC_DEF = {
+    longestKm: { label: '최장 거리', fmt: (v) => nf(v, 1) + ' km' },
+    longestMin: { label: '최장 시간', fmt: (v) => fmtDur(v) },
+    highestSpeed: { label: '최고 속도', fmt: (v) => nf(v, 0) + ' km/h' },
+    longestPark: { label: '최장 주차', fmt: (v) => fmtDur(v) }
+  };
+  function renderPatterns(res) {
+    const p = obj(res.patterns);
+
+    // 요일별
+    const dowRaw = arr(p.byDow);
+    const dowNames = ['월', '화', '수', '목', '금', '토', '일'];
+    const dow = dowRaw.map((r, i) => {
+      const o = obj(r);
+      const lab = typeof o.label === 'string' && o.label.trim() ? o.label.trim() : (o.dow !== undefined && typeof o.dow === 'string' && o.dow.trim() ? o.dow.trim() : dowNames[i % 7]);
+      return { label: lab, trips: num(o.trips), km: num(o.km) };
+    });
+    renderChart('dow', dow.length > 0 && dow.some((r) => r.trips > 0 || r.km > 0), {
+      type: 'bar',
+      data: {
+        labels: dow.map((r) => r.label),
+        datasets: [{ label: '주행 건수', data: dow.map((r) => r.trips), backgroundColor: dow.map((r) => (r.label === '일' ? 'rgba(220,38,38,.75)' : 'rgba(62,106,225,.82)')), hoverBackgroundColor: BLUE, borderRadius: 6, borderSkipped: false, maxBarThickness: 30 }]
+      },
+      options: baseOpts({
+        plugins: {
+          legend: { display: false },
+          tooltip: { callbacks: { label: (ctx) => { const r = dow[ctx.dataIndex] || {}; return ` ${ni(r.trips)}건 · ${nf(r.km, 0)} km`; } } }
+        },
+        scales: { x: xCat({ ticks: { color: '#475569', font: { size: 10.5, weight: '700' }, autoSkip: false } }), y: yNum({ ticks: { color: '#64748b', font: { size: 10, weight: '600' }, padding: 4, maxTicksLimit: 5, callback: (v) => ni(v) } }) }
+      })
+    }, '요일별 데이터가 없어요.');
+
+    // 시간대별
+    const hrRaw = arr(p.byHour);
+    const hours = Array.from({ length: 24 }, (_, i) => ({ hour: i, trips: 0, km: 0 }));
+    hrRaw.forEach((r) => {
+      const o = obj(r);
+      const h = Math.round(num(o.hour));
+      if (h >= 0 && h < 24) { hours[h].trips = num(o.trips); hours[h].km = num(o.km); }
+    });
+    renderChart('hour', hrRaw.length > 0 && hours.some((h) => h.trips > 0 || h.km > 0), {
+      type: 'bar',
+      data: {
+        labels: hours.map((h) => String(h.hour)),
+        datasets: [{ label: '주행 건수', data: hours.map((h) => h.trips), backgroundColor: 'rgba(62,106,225,.82)', hoverBackgroundColor: BLUE, borderRadius: 4, borderSkipped: false, maxBarThickness: 12 }]
+      },
+      options: baseOpts({
+        plugins: {
+          legend: { display: false },
+          tooltip: { callbacks: { title: (items) => `${items[0].label}시`, label: (ctx) => { const h = hours[ctx.dataIndex] || {}; return ` ${ni(h.trips)}건 · ${nf(h.km, 0)} km`; } } }
+        },
+        scales: { x: xCat({ ticks: { color: '#64748b', font: { size: 9.5, weight: '600' }, autoSkip: true, maxTicksLimit: 12 } }), y: yNum({ ticks: { color: '#64748b', font: { size: 10, weight: '600' }, padding: 4, maxTicksLimit: 5, callback: (v) => ni(v) } }) }
+      })
+    }, '시간대별 데이터가 없어요.');
+
+    // 거리 구간 분포 (가로 막대)
+    const db = arr(p.distBuckets).map((r) => { const o = obj(r); return { label: String(o.label ?? '').trim() || '구간', trips: num(o.trips), km: num(o.km) }; }).filter((r) => r.label);
+    renderChart('dist', db.length > 0 && db.some((r) => r.trips > 0), {
+      type: 'bar',
+      data: {
+        labels: db.map((r) => r.label),
+        datasets: [{ label: '주행 건수', data: db.map((r) => r.trips), backgroundColor: 'rgba(62,106,225,.82)', hoverBackgroundColor: BLUE, borderRadius: 5, borderSkipped: false, maxBarThickness: 18 }]
+      },
+      options: baseOpts({
+        indexAxis: 'y',
+        interaction: { mode: 'nearest', intersect: true },
+        plugins: {
+          legend: { display: false },
+          tooltip: { callbacks: { label: (ctx) => { const r = db[ctx.dataIndex] || {}; return ` ${ni(r.trips)}건 · ${nf(r.km, 0)} km`; } } }
+        },
+        scales: {
+          x: { beginAtZero: true, grid: { color: 'rgba(148,163,184,.18)', drawTicks: false }, border: { display: false }, ticks: { color: '#64748b', font: { size: 10, weight: '600' }, maxTicksLimit: 5, callback: (v) => ni(v) } },
+          y: { grid: { display: false }, border: { display: false }, ticks: { color: '#475569', font: { size: 10.5, weight: '600' }, autoSkip: false } }
+        }
+      })
+    }, '거리 구간 데이터가 없어요.');
+
+    // 기록 TOP 5
+    const rec = obj(p.records);
+    const def = REC_DEF[recMode] || REC_DEF.longestKm;
+    const list = arr(rec[recMode]).slice(0, 5).map((r) => {
+      const o = obj(r);
+      return { id: o.id ?? '', dt: String(o.dt ?? '').trim(), st: String(o.st ?? '').trim(), from: txt(o.from), to: txt(o.to), val: num(o.val) };
+    });
+    const recTbl = $('recTbl'), eRec = $('e_rec');
+    if (list.length) {
+      recTbl.innerHTML =
+        `<div class="trow head rec"><span class="tRank">#</span><span class="tMain">${esc(def.label)}</span><span class="tVal">값</span></div>` +
+        list.map((r, i) => {
+          const route = `${r.from || '—'} → ${r.to || '—'}`;
+          const sub = [r.dt, r.st].filter(Boolean).join(' · ');
+          const inner = `<span class="tRank">${i + 1}</span><span class="tMain"><span class="tName">${esc(route)}</span>${sub ? `<span class="tSub">${esc(sub)}</span>` : ''}</span><span class="tVal">${esc(def.fmt(r.val))}</span>`;
+          if (r.id !== '' && r.id !== null && r.id !== undefined) {
+            return `<a class="trow rec" href="${esc(pageUrl('viewer.html', { id: r.id }))}">${inner}</a>`;
+          }
+          return `<div class="trow rec">${inner}</div>`;
+        }).join('');
+      recTbl.hidden = false;
+      eRec.hidden = true;
+    } else {
+      recTbl.hidden = true;
+      recTbl.innerHTML = '';
+      eRec.hidden = false;
+      eRec.textContent = '기록 데이터가 없어요.';
+    }
+  }
+
+  /* ===== 7. 전비 · 기온 · 날씨 ===== */
+  function renderEfficiency(res) {
+    const e = obj(res.efficiency);
+    // 기온대별 평균 전비
+    const bt = arr(e.byTemp).map((r) => { const o = obj(r); return { label: String(o.label ?? '').trim() || '—', trips: num(o.trips), km: num(o.km), kwh: num(o.kwh), avgEff: num(o.avgEff) }; });
+    const btPos = bt.filter((r) => r.avgEff > 0);
+    renderChart('effTemp', btPos.length > 0, {
+      type: 'bar',
+      data: {
+        labels: btPos.map((r) => r.label),
+        datasets: [{ label: '평균 전비', data: btPos.map((r) => r.avgEff), backgroundColor: btPos.map((r) => (r.avgEff >= 5 ? 'rgba(22,163,74,.82)' : r.avgEff >= 4 ? 'rgba(62,106,225,.82)' : 'rgba(245,158,11,.85)')), hoverBackgroundColor: BLUE, borderRadius: 6, borderSkipped: false, maxBarThickness: 30 }]
+      },
+      options: baseOpts({
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              title: (items) => (btPos[items[0].dataIndex] ? btPos[items[0].dataIndex].label : ''),
+              label: (ctx) => { const r = btPos[ctx.dataIndex] || {}; return ` 평균 전비 ${nf(r.avgEff, 2)} km/kWh`; },
+              afterBody: (items) => { const r = btPos[items[0].dataIndex] || {}; return [`주행 ${ni(r.trips)}건 · ${nf(r.km, 0)} km`, r.kwh > 0 ? `에너지 ${nf(r.kwh, 1)} kWh` : ''].filter(Boolean); }
+            }
+          }
+        },
+        scales: { x: xCat({ ticks: { color: '#475569', font: { size: 10, weight: '600' }, autoSkip: false } }), y: yNum({ ticks: { color: '#64748b', font: { size: 10, weight: '600' }, padding: 4, maxTicksLimit: 5, callback: (v) => nf(v, 1) } }) }
+      })
+    }, '기온대별 전비 데이터가 없어요.');
+
+    // 기온 ↔ 전비 산점도
+    const pts = arr(e.tempPoints).map((r) => {
+      const o = obj(r);
+      const x = numN(o.temp), y = numN(o.eff);
+      return (x === null || y === null || y <= 0) ? null : { x, y, km: num(o.km), dt: String(o.dt ?? '') };
+    }).filter(Boolean);
+    renderChart('effScatter', pts.length > 0, {
+      type: 'scatter',
+      data: {
+        datasets: [{
+          label: '주행', data: pts, backgroundColor: 'rgba(62,106,225,.55)', borderColor: 'rgba(62,106,225,.85)', borderWidth: 1, pointRadius: 4, pointHoverRadius: 6
+        }]
+      },
+      options: baseOpts({
+        interaction: { mode: 'nearest', intersect: true },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              title: (items) => { const p = items[0].raw || {}; return p.dt || ''; },
+              label: (ctx) => { const p = ctx.raw || {}; return ` ${nf(p.x, 1)}°C · ${nf(p.y, 2)} km/kWh`; }
+            }
+          }
+        },
+        scales: {
+          x: { type: 'linear', grid: { color: 'rgba(148,163,184,.18)', drawTicks: false }, border: { display: false }, title: { display: true, text: '기온(°C)', color: '#64748b', font: { size: 10, weight: '700' } }, ticks: { color: '#64748b', font: { size: 10, weight: '600' }, maxTicksLimit: 6 } },
+          y: { beginAtZero: true, grid: { color: 'rgba(148,163,184,.18)', drawTicks: false }, border: { display: false }, title: { display: true, text: '전비(km/kWh)', color: '#64748b', font: { size: 10, weight: '700' } }, ticks: { color: '#64748b', font: { size: 10, weight: '600' }, maxTicksLimit: 5, padding: 4 } }
+        }
+      })
+    }, '기온·전비 데이터가 없어요.');
+
+    // 날씨별 도넛
+    const wr = arr(e.byWeather).map((r) => { const o = obj(r); return { label: String(o.label ?? '').trim() || '미상', trips: num(o.trips), km: num(o.km), avgEff: num(o.avgEff) }; }).filter((r) => r.label).sort((a, b) => b.trips - a.trips || b.km - a.km);
+    let wl = wr.map((r) => r.label);
+    let wv = wr.map((r) => (r.trips > 0 ? r.trips : r.km));
+    let wd = wr.map((r) => `주행 ${ni(r.trips)}건 · ${nf(r.km, 0)} km · 전비 ${r.avgEff > 0 ? nf(r.avgEff, 2) + ' km/kWh' : '—'}`);
+    if (wl.length > 7) {
+      const restVal = wv.slice(6).reduce((s, v) => s + num(v), 0);
+      const restN = wl.length - 6;
+      wl = wl.slice(0, 6).concat('기타');
+      wv = wv.slice(0, 6).concat(restVal);
+      wd = wd.slice(0, 6).concat(`${restN}개 항목 합계`);
+    }
+    renderChart('weather', wv.length > 0 && wv.some((v) => v > 0), {
+      type: 'doughnut',
+      data: { labels: wl, datasets: [{ data: wv, backgroundColor: wl.map((_, i) => PALETTE[i % PALETTE.length]), borderColor: '#fff', borderWidth: 2, hoverOffset: 4 }] },
+      options: doughnutOpts({
+        cutout: '58%',
+        plugins: { tooltip: { callbacks: { label: (ctx) => ` ${ctx.label}: ${wd[ctx.dataIndex] || ''}` } } }
+      })
+    }, '날씨별 데이터가 없어요.');
+
+    // 미세먼지별 막대
+    const dust = arr(e.byDust).map((r) => { const o = obj(r); return { label: String(o.label ?? '').trim() || '미상', trips: num(o.trips), km: num(o.km) }; }).filter((r) => r.label);
+    renderChart('dust', dust.length > 0 && dust.some((r) => r.trips > 0 || r.km > 0), {
+      type: 'bar',
+      data: {
+        labels: dust.map((r) => r.label),
+        datasets: [{ label: '주행 건수', data: dust.map((r) => (r.trips > 0 ? r.trips : r.km)), backgroundColor: dust.map((_, i) => PALETTE[(i + 4) % PALETTE.length]), borderRadius: 5, borderSkipped: false, maxBarThickness: 22 }]
+      },
+      options: baseOpts({
+        plugins: {
+          legend: { display: false },
+          tooltip: { callbacks: { label: (ctx) => { const r = dust[ctx.dataIndex] || {}; return ` ${ni(r.trips)}건 · ${nf(r.km, 0)} km`; } } }
+        },
+        scales: { x: xCat({ ticks: { color: '#475569', font: { size: 10, weight: '600' }, autoSkip: false } }), y: yNum({ ticks: { color: '#64748b', font: { size: 10, weight: '600' }, padding: 4, maxTicksLimit: 5, callback: (v) => ni(v) } }) }
+      })
+    }, '미세먼지 데이터가 없어요.');
+
+    // 월별 평균 전비
+    const mEffAll = arr(obj(res.trends).monthly).map((r) => {
+      const o = obj(r);
+      return { ym: String(o.ym ?? ''), avgEff: num(o.avgEff) };
+    }).filter((r) => r.ym).sort((a, b) => a.ym.localeCompare(b.ym));
+    const mEff = capMonths(mEffAll.filter((r) => r.avgEff > 0), 'effMonthNote');
+    renderChart('effMonth', mEff.some((r) => r.avgEff > 0), {
+      type: 'line',
+      data: {
+        labels: mEff.map((r) => fmtYmShort(r.ym)),
+        datasets: [{
+          label: '평균 전비(km/kWh)', data: mEff.map((r) => (r.avgEff > 0 ? r.avgEff : null)),
+          borderColor: GREEN, backgroundColor: 'rgba(22,163,74,.10)', borderWidth: 2.2, tension: 0.3,
+          pointRadius: 2.5, pointHoverRadius: 5, pointBackgroundColor: '#fff', pointBorderColor: GREEN, pointBorderWidth: 2, spanGaps: true, fill: true
+        }]
+      },
+      options: baseOpts({
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              title: (items) => (mEff[items[0].dataIndex] ? fmtYmLong(mEff[items[0].dataIndex].ym) : ''),
+              label: (ctx) => ` 평균 전비 ${nf(ctx.parsed.y, 2)} km/kWh`
+            }
+          }
+        },
+        scales: { x: xCat(), y: yNum({ ticks: { color: '#64748b', font: { size: 10, weight: '600' }, padding: 4, maxTicksLimit: 5, callback: (v) => nf(v, 1) } }) }
+      })
+    }, '월별 전비 데이터가 없어요.');
+  }
+
+  /* ===== 8. 차량 건강 ===== */
+  function renderHealth(res) {
+    const h = obj(res.health);
+
+    // 4바퀴 공기압
+    const tp = arr(h.tpmsMonthly).map((r) => {
+      const o = obj(r);
+      const pos = (v) => { const n = num(v); return n > 0 ? n : null; };
+      return { ym: String(o.ym ?? ''), fl: pos(o.fl), fr: pos(o.fr), rl: pos(o.rl), rr: pos(o.rr) };
+    }).filter((r) => r.ym).sort((a, b) => a.ym.localeCompare(b.ym));
+    const tpKeys = ['fl', 'fr', 'rl', 'rr'];
+    const tpColors = [BLUE, RED, AMBER, GREEN];
+    const tpLabels = ['FL 앞왼쪽', 'FR 앞오른쪽', 'RL 뒤왼쪽', 'RR 뒤오른쪽'];
+    const hasTpms = tp.some((r) => tpKeys.some((k) => r[k] !== null));
+    renderChart('tpms', hasTpms, {
+      type: 'line',
+      data: {
+        labels: tp.map((r) => fmtYmShort(r.ym)),
+        datasets: tpKeys.map((k, i) => ({
+          label: tpLabels[i], data: tp.map((r) => r[k]),
+          borderColor: tpColors[i], backgroundColor: tpColors[i], borderWidth: 2, tension: 0.3,
+          pointRadius: 2.5, pointHoverRadius: 5, pointBackgroundColor: '#fff', pointBorderColor: tpColors[i], pointBorderWidth: 2, spanGaps: true, fill: false
+        }))
+      },
+      options: baseOpts({
+        plugins: {
+          legend: LEGEND_BOTTOM,
+          tooltip: {
+            callbacks: {
+              title: (items) => (tp[items[0].dataIndex] ? fmtYmLong(tp[items[0].dataIndex].ym) : ''),
+              label: (ctx) => ` ${ctx.dataset.label}: ${ctx.parsed.y === null ? '—' : nf(ctx.parsed.y, 1)}`
+            }
+          }
+        },
+        scales: { x: xCat(), y: yNum({ beginAtZero: false, grace: '15%', ticks: { color: '#64748b', font: { size: 10, weight: '600' }, padding: 4, maxTicksLimit: 5 } }) }
+      })
+    }, '이 차량은 공기압(TPMS) 데이터가 없어요.');
+
+    // 100% 환산 추정 주행가능거리
+    const rm = arr(h.rangeMonthly).map((r) => {
+      const o = obj(r);
+      const v = numN(o.estFullRange);
+      return { ym: String(o.ym ?? ''), v: (v !== null && v > 0) ? v : null, count: num(o.count) };
+    }).filter((r) => r.ym).sort((a, b) => a.ym.localeCompare(b.ym));
+    renderChart('range', rm.some((r) => r.v !== null), {
+      type: 'line',
+      data: {
+        labels: rm.map((r) => fmtYmShort(r.ym)),
+        datasets: [{
+          label: '추정 주행가능거리(km)', data: rm.map((r) => r.v),
+          borderColor: BLUE, backgroundColor: 'rgba(62,106,225,.10)', borderWidth: 2.2, tension: 0.3,
+          pointRadius: 2.5, pointHoverRadius: 5, pointBackgroundColor: '#fff', pointBorderColor: BLUE, pointBorderWidth: 2, spanGaps: true, fill: true
+        }]
+      },
+      options: baseOpts({
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              title: (items) => (rm[items[0].dataIndex] ? fmtYmLong(rm[items[0].dataIndex].ym) : ''),
+              label: (ctx) => ` 100% 환산 ${nf(ctx.parsed.y, 0)} km`
+            }
+          }
+        },
+        scales: { x: xCat(), y: yNum({ beginAtZero: false, grace: '15%', ticks: { color: '#64748b', font: { size: 10, weight: '600' }, padding: 4, maxTicksLimit: 5, callback: (v) => ni(v) } }) }
+      })
+    }, '주행가능거리 데이터가 없어요.');
+
+    // 주차시간
+    const pk = obj(h.parking);
+    const pkCount = num(pk.count);
+    const pkAvg = numN(pk.avgMin), pkMax = numN(pk.maxMin);
+    const hasPk = pkCount > 0 || (pkAvg !== null && pkAvg > 0) || (pkMax !== null && pkMax > 0);
+    $('parkKpi').innerHTML = hasPk ? [
+      { l: '평균 주차', v: pkAvg !== null ? fmtDur(pkAvg) : '—' },
+      { l: '최장 주차', v: pkMax !== null ? fmtDur(pkMax) : '—' },
+      { l: '주차 횟수', v: ni(pkCount) + '회' }
+    ].map((m) => `<div class="mini"><div class="miniLbl">${esc(m.l)}</div><div class="miniVal">${esc(m.v)}</div></div>`).join('') : '';
+    const buckets = arr(pk.buckets).map((r) => { const o = obj(r); return { label: String(o.label ?? '').trim() || '구간', count: num(o.count) }; }).filter((b) => b.label);
+    renderChart('park', buckets.length > 0 && buckets.some((b) => b.count > 0), {
+      type: 'bar',
+      data: {
+        labels: buckets.map((b) => b.label),
+        datasets: [{ label: '주차 횟수', data: buckets.map((b) => b.count), backgroundColor: 'rgba(139,92,246,.80)', hoverBackgroundColor: '#8b5cf6', borderRadius: 6, borderSkipped: false, maxBarThickness: 34 }]
+      },
+      options: baseOpts({
+        plugins: {
+          legend: { display: false },
+          tooltip: { callbacks: { label: (ctx) => ` ${ni(ctx.parsed.y)}회` } }
+        },
+        scales: { x: xCat({ ticks: { color: '#475569', font: { size: 10, weight: '600' }, autoSkip: false } }), y: yNum({ ticks: { color: '#64748b', font: { size: 10, weight: '600' }, padding: 4, maxTicksLimit: 5, callback: (v) => ni(v) } }) }
+      })
+    }, '주차 기록이 없어요.');
+  }
+
+  /* ===== 이벤트 연결 ===== */
+  function wireEvents() {
+    // 추이 토글
+    $('trendSeg').addEventListener('click', (e) => {
+      const btn = e.target.closest('.segBtn');
+      if (!btn) return;
+      const v = btn.dataset.trend;
+      if (!v || v === trendMode) return;
+      trendMode = v;
+      try { sessionStorage.setItem(TREND_STORE, trendMode); } catch (e2) {}
+      Array.from($('trendSeg').querySelectorAll('.segBtn')).forEach((b) => b.classList.toggle('active', b === btn));
+      if (curData) { try { renderTrend(curData); } catch (e2) {} }
+    });
+    // 장소 구분 토글
+    $('placeSeg').addEventListener('click', (e) => {
+      const btn = e.target.closest('.segBtn');
+      if (!btn) return;
+      const v = btn.dataset.place;
+      if (!v || v === placeMode) return;
+      placeMode = v;
+      Array.from($('placeSeg').querySelectorAll('.segBtn')).forEach((b) => b.classList.toggle('active', b === btn));
+      if (curData) { try { renderRegions(curData); } catch (e2) {} }
+    });
+    // 기록 종류 토글
+    $('recSeg').addEventListener('click', (e) => {
+      const btn = e.target.closest('.segBtn');
+      if (!btn) return;
+      const v = btn.dataset.rec;
+      if (!v || v === recMode) return;
+      recMode = v;
+      Array.from($('recSeg').querySelectorAll('.segBtn')).forEach((b) => b.classList.toggle('active', b === btn));
+      if (curData) { try { renderPatterns(curData); } catch (e2) {} }
+    });
+    // 새로고침
+    $('refreshBtn').addEventListener('click', () => { if (!api) { showSetup(true); return; } loadStats(true); });
+    $('retryBtn').addEventListener('click', () => loadStats(true));
+    // 연결 입력
+    $('connectBtn').addEventListener('click', () => {
+      const nApi = $('inApi').value.trim();
+      const nKey = $('inKey').value.trim();
+      if (!isScriptApiUrl(nApi)) {
+        $('errMsg').textContent = 'Apps Script 주소(https://script.google.com/macros/s/…/exec)만 사용할 수 있어요.';
+        $('errorBox').hidden = false;
+        return;
+      }
+      api = nApi;
+      key = nKey;
+      try { localStorage.setItem('days_api', api); localStorage.setItem('days_key', key); } catch (e) {}
+      try { $('backBtn').href = pageUrl('index.html', {}); } catch (e) {}
+      showSetup(false);
+      loadStats(true);
+    });
+  }
+
+  /* ===== 초기화 ===== */
+  try { $('backBtn').href = pageUrl('index.html', {}); } catch (e) {}
+  renderChips();
+  wireEvents();
+  if (api) loadStats(false); else showSetup(true);
+})();
+</script>
+</body>
+</html>
