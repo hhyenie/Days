@@ -12,6 +12,15 @@ const CSS = `
 pointer-events:none;filter:drop-shadow(0 2px 6px rgba(0,0,0,.85));will-change:transform;
 transition:transform 1.1s cubic-bezier(.55,.06,.85,.36)}
 .scene-top.exiting .car{transform:translate(-50%,calc(-50% - 88vh)) scale(.94)}
+/* 예비 동작(anticipation): 0.26초(24%) 아래로 8%(=3.72vh) 눌러앉았다가, 0.84초(76%) 위로 폭발 가속해 화면 밖으로 */
+@media (prefers-reduced-motion:no-preference){
+  .scene-top.exiting .car{animation:topCarExit 1.1s both}
+}
+@keyframes topCarExit{
+  0%{transform:translate(-50%,-50%) scale(1);animation-timing-function:cubic-bezier(.61,1,.88,1)}
+  24%{transform:translate(-50%,calc(-50% + 3.72vh)) scale(1);animation-timing-function:cubic-bezier(.32,0,.67,0)}
+  100%{transform:translate(-50%,calc(-50% - 88vh)) scale(.94)}
+}
 .scene-top.below .car{transition:none;transform:translate(-50%,calc(-50% + 88vh)) scale(.94)}
 .scene-top.returning .car{transition:transform 1.4s cubic-bezier(.22,.61,.36,1);transform:translate(-50%,-50%)}
 .scene-top .shade{position:absolute;inset:0;z-index:2;pointer-events:none;
@@ -320,8 +329,19 @@ export function create(coreCtx) {
       var nowMs = performance.now();
       /* 파란 경로는 처음엔 없고, 탭하면 차 앞에서 아래→위로 자라나며 나타난다.
          차가 빠져나갈 때는 차와 같이 위로 올라가 화면에서 사라진다 */
-      var exitK = anim.exitT0 ? Math.min(1, Math.max(0, (nowMs - anim.exitT0) / 1100)) : 0;
-      var exitOff = exitEase(exitK) * H * 0.88; /* 차의 translateY(-88vh)와 동일 */
+      /* 출발 예비 동작: 0~24%(0.26초) 동안 아래로 살짝 눌러앉았다가(dip = 차 높이 8%),
+         24~100%(0.84초) 동안 그 자리에서 위로 폭발 가속해 화면 밖으로 나간다.
+         두 구간 모두 경계(exitK=0.24)에서 속도가 0이라 꺾임 없이 C¹ 연속 */
+      var exitK = anim.exitT0 ? Math.min(1, Math.max(0, (nowMs - anim.exitT0) / CAR_EXIT_MS)) : 0;
+      var maxExit = H * 0.88; /* 차의 translateY(-88vh)와 동일 */
+      var dip = G.car.h * 0.08; /* 예비 동작: 아래로 눌러앉는 깊이 */
+      var exitOff;
+      if (exitK < 0.24) {
+        exitOff = -dip * Math.sin((exitK / 0.24) * Math.PI * 0.5); /* 아래로 (ease-out sine) */
+      } else {
+        var exU = (exitK - 0.24) / 0.76;
+        exitOff = -dip + (maxExit + dip) * (exU * exU * exU); /* 위로 폭발 가속 (ease-in cubic) */
+      }
       var bk = blueK(nowMs);
       var bkEase = 1 - Math.pow(1 - bk, 3);
       var blueBottom = b.bottom - exitOff;
