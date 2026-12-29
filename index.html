@@ -17,8 +17,8 @@ html[data-nav="forward"]::view-transition-new(root){animation-name:days-in-right
 html[data-nav="back"]::view-transition-old(root){animation-name:days-out-right;z-index:2;box-shadow:-12px 0 32px rgba(15,23,42,.18)}
 html[data-nav="back"]::view-transition-new(root){animation-name:days-in-left;z-index:1}
 @keyframes days-in-right{from{transform:translateX(100%)}to{transform:translateX(0)}}
-@keyframes days-out-left{from{transform:translateX(0);filter:brightness(1)}to{transform:translateX(-28%);filter:brightness(.92)}}
-@keyframes days-in-left{from{transform:translateX(-28%);filter:brightness(.92)}to{transform:translateX(0);filter:brightness(1)}}
+@keyframes days-out-left{from{transform:translateX(0);opacity:1;filter:brightness(1)}to{transform:translateX(-20%);opacity:.25;filter:brightness(.94)}}
+@keyframes days-in-left{from{transform:translateX(-20%);opacity:.25;filter:brightness(.94)}to{transform:translateX(0);opacity:1;filter:brightness(1)}}
 @keyframes days-out-right{from{transform:translateX(0)}to{transform:translateX(100%)}}
 html.vt-fb[data-nav="forward"]{animation:days-in-right .3s cubic-bezier(.22,1,.36,1) both}
 html.vt-fb[data-nav="back"]{animation:days-in-left-full .3s cubic-bezier(.22,1,.36,1) both}
@@ -336,7 +336,7 @@ html.vt-fb[data-nav="back"]{animation:days-in-left-full .3s cubic-bezier(.22,1,.
   <div class="hLeft">
     <button class="iconBtn iconOnly" id="searchBtn" type="button" aria-label="장소 검색" aria-expanded="false" title="장소 검색"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button>
   </div>
-  <div class="hTitle">Days 달력<span class="ver">v.051</span></div>
+  <div class="hTitle">Days 달력<span class="ver">v.052</span></div>
   <div class="hBtns">
     <a class="iconBtn iconOnly" id="statsBtn" href="stats.html" aria-label="통계" title="통계 대시보드"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></a>
     <div class="cfgWrap">
