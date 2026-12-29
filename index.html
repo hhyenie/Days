@@ -32,7 +32,22 @@ html.vt-fb[data-nav="back"]{animation:days-in-left-full .3s cubic-bezier(.22,1,.
   function dirFor(u){if(!u)return'';var p=String(u).split('?')[0].split('#')[0];if(/\/(viewer|stats)\.html$/i.test(p))return'forward';if(/\/index\.html$/i.test(p)||/\/Days\/?$/i.test(p))return'back';return''}
   try{
     var d=sessionStorage.getItem('days_nav_dir')||'';
-    if(d){sessionStorage.removeItem('days_nav_dir');R.dataset.nav=d;
+    if(d)sessionStorage.removeItem('days_nav_dir');
+    if(!d&&document.referrer){
+      try{
+        var ru=new URL(document.referrer);
+        if(ru.origin===location.origin){
+          var rp=ru.pathname,cp=location.pathname;
+          var fromCal=/\/index\.html$/i.test(rp)||/\/Days\/?$/i.test(rp);
+          var fromSub=/\/(viewer|stats)\.html$/i.test(rp);
+          var toCal=/\/index\.html$/i.test(cp)||/\/Days\/?$/i.test(cp);
+          var toSub=/\/(viewer|stats)\.html$/i.test(cp);
+          if(fromCal&&toSub)d='forward';
+          else if(fromSub&&toCal)d='back';
+        }
+      }catch(e){}
+    }
+    if(d){R.dataset.nav=d;
       if(!('onpagereveal' in window)){R.classList.add('vt-fb');setTimeout(clearNav,360)}
       else{setTimeout(clearNav,480)}
     }
@@ -321,7 +336,7 @@ html.vt-fb[data-nav="back"]{animation:days-in-left-full .3s cubic-bezier(.22,1,.
   <div class="hLeft">
     <button class="iconBtn iconOnly" id="searchBtn" type="button" aria-label="장소 검색" aria-expanded="false" title="장소 검색"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button>
   </div>
-  <div class="hTitle">Days 달력<span class="ver">v.050</span></div>
+  <div class="hTitle">Days 달력<span class="ver">v.051</span></div>
   <div class="hBtns">
     <a class="iconBtn iconOnly" id="statsBtn" href="stats.html" aria-label="통계" title="통계 대시보드"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></a>
     <div class="cfgWrap">
@@ -1310,11 +1325,15 @@ html.vt-fb[data-nav="back"]{animation:days-in-left-full .3s cubic-bezier(.22,1,.
   /* v.034: 검색 결과의 날짜 머리글 '경로' 버튼 — 그 날 전체 경로 지도(viewer.html)를 연다.
      현재 검색 히스토리 항목(?q=·필터 URL 유지, daysView:'search')과 스냅샷을 남겨 두고
      하루 전체(day=YYYY-MM-DD) viewer 로 이동 — viewer 에서 Back 하면 검색 화면이 그대로 복원된다. */
+  function goViewer(url) {
+    try { sessionStorage.setItem('days_nav_dir', 'forward'); document.documentElement.dataset.nav = 'forward'; } catch (e) {}
+    location.href = url;
+  }
   function openDayViewerFromSearch(dt) {
     if (!isDay(dt)) return;
     saveSearchState(); // days_srch_state_v1(+ days_srch_back_v1) 에 스냅샷 보존
     try { syncUrlQuery(searchShownQ); } catch (e) {} // ?q=·필터 + history.state daysView:'search' 유지
-    location.href = viewerUrl({ src: 'days', day: dt });
+    goViewer(viewerUrl({ src: 'days', day: dt }));
   }
   /* v.033/v.034: 히스토리 이동(Back/Forward) 처리 —
      검색 항목으로 돌아오면 저장 스냅샷으로 검색 결과를 API 요청 없이 그대로 복원(강조·풀주소·스크롤 포함).
@@ -1989,8 +2008,8 @@ html.vt-fb[data-nav="back"]{animation:days-in-left-full .3s cubic-bezier(.22,1,.
   $('openSelBtn').addEventListener('click', () => {
     const ids = curTrips.map(t => t.id).filter(id => checkedIds.has(id));
     if (!ids.length) return;
-    if (ids.length === 1) location.href = viewerUrl({ id: ids[0] });
-    else location.href = viewerUrl({ from: rangeStart, to: rangeEnd, ids: ids.join(',') });
+    if (ids.length === 1) goViewer(viewerUrl({ id: ids[0] }));
+    else goViewer(viewerUrl({ from: rangeStart, to: rangeEnd, ids: ids.join(',') }));
   });
   function setSetupOpen(open) {
     if (open) {
