@@ -227,7 +227,7 @@
 <header>
   <div class="brand">
     <span>Days</span>
-    <span class="ver">v.035</span>
+    <span class="ver">v.036</span>
   </div>
   <div class="hBtns">
     <button class="iconBtn iconOnly" id="searchBtn" type="button" aria-label="장소 검색" aria-expanded="false" title="장소 검색"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button>
@@ -456,7 +456,7 @@
         const mraw = JSON.parse(localStorage.getItem(k) || 'null');
         if (mraw && mraw.days) {
           Object.entries(mraw.days).forEach(([dt, st]) => {
-            if (st && st.count > 0) dayStats[dt] = { count: st.count, km: Number(st.km) || 0, hasChg: !!st.hasChg };
+            if (st && st.count > 0) dayStats[dt] = { count: st.count, km: Number(st.km) || 0, hasChg: !!st.hasChg, fee: Number(st.fee) || 0 };
           });
         }
       }
@@ -466,7 +466,7 @@
   // 목록 표시에 필요한 필드만 캐시에 남긴다 (enc 경로 인코딩·raw 등 무거운 필드 제외).
   function slimTrip(t) {
     // 시작 시 캐시 복원에서도 호출되므로 키 목록은 함수 안에 둔다 (const 초기화 순서 회피).
-    const keys = ['id', 'dt', 'st', 'et', 'a', 'b', 'aa', 'ba', 'k', 'km', 'd', 'sb', 'eb', 'fsdKm', 'car'];
+    const keys = ['id', 'dt', 'st', 'et', 'a', 'b', 'aa', 'ba', 'k', 'km', 'd', 'sb', 'eb', 'fsdKm', 'car', 'chgFee'];
     const o = {};
     if (t && typeof t === 'object') keys.forEach(k => { if (t[k] !== undefined) o[k] = t[k]; });
     return o;
@@ -485,12 +485,14 @@
   }
 
   function summarizeStats(trips) {
-    let hasChg = false, km = 0;
+    let hasChg = false, km = 0, fee = 0;
     for (let i = 0; i < trips.length; i++) {
       km += Number(trips[i] && (trips[i].k ?? trips[i].km)) || 0;
+      const f = Number(trips[i] && trips[i].chgFee);
+      if (isFinite(f) && f > 0) fee += f;
       if (i < trips.length - 1 && chargeDelta(trips[i], trips[i + 1]) > 0) hasChg = true;
     }
-    return { count: trips.length, km: Math.round(km * 10) / 10, hasChg };
+    return { count: trips.length, km: Math.round(km * 10) / 10, hasChg, fee };
   }
 
   const hasBattVal = v => v != null && String(v).trim() !== '' && isFinite(Number(v));
@@ -625,19 +627,21 @@
     const sumEl = $('calSummary');
     if (sumEl) {
       const ym = `${viewY}-${String(viewM).padStart(2, '0')}-`;
-      let mDays = 0, mCnt = 0, mKm = 0, mChg = 0;
+      let mDays = 0, mCnt = 0, mKm = 0, mChg = 0, mFee = 0;
       Object.entries(dayStats).forEach(([dt, st]) => {
         if (!dt.startsWith(ym) || !st || !(st.count > 0)) return;
         mDays++;
         mCnt += Number(st.count) || 0;
         mKm += Number(st.km) || 0;
         if (st.hasChg) mChg++;
+        mFee += Number(st.fee) || 0;
       });
       if (mCnt > 0) {
         sumEl.hidden = false;
         sumEl.classList.remove('loading');
         const kmTxt = mKm > 0 ? `<b>${Math.round(mKm).toLocaleString('ko-KR')}km</b><span class="sumSep">·</span>` : '';
-        sumEl.innerHTML = `${kmTxt}주행 <b>${mDays}일</b><span class="sumSep">·</span><b>${mCnt}건</b>` + (mChg ? `<span class="sumSep">·</span><span class="sumChg"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>충전 ${mChg}일</span>` : '');
+        sumEl.innerHTML = `${kmTxt}주행 <b>${mDays}일</b><span class="sumSep">·</span><b>${mCnt}건</b>` + (mChg ? `<span class="sumSep">·</span><span class="sumChg"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>충전 ${mChg}일</span>` : '')
+          + (mFee > 0 ? `<span class="sumSep">·</span><b>${Math.round(mFee).toLocaleString('ko-KR')}원</b>` : '');
       } else if (monthInflight.has(`${viewY}-${String(viewM).padStart(2, '0')}`)) {
         sumEl.hidden = false;
         sumEl.classList.add('loading');
@@ -1466,7 +1470,8 @@
     let chgCnt = 0;
     for (let i = 0; i < curTrips.length - 1; i++) if (chargeDelta(curTrips[i], curTrips[i + 1]) > 0) chgCnt++;
 
-    $('daySub').textContent = `${curTrips.length}건 · ${totalKm.toFixed(1)}km · ${fmtDurHm(totalMin)}` + (chgCnt ? ` · 충전 ${chgCnt}회` : '');
+    const feeSum = curTrips.reduce((s, t) => { const f = Number(t && t.chgFee); return s + (isFinite(f) && f > 0 ? f : 0); }, 0);
+    $('daySub').textContent = `${curTrips.length}건 · ${totalKm.toFixed(1)}km · ${fmtDurHm(totalMin)}` + (chgCnt ? ` · 충전 ${chgCnt}회` : '') + (feeSum > 0 ? ` · ${Math.round(feeSum).toLocaleString('ko-KR')}원` : '');
     $('openAllBtn').hidden = false;
 
     const wrap = document.createElement('div');
@@ -1649,7 +1654,7 @@
     const hasCached = !!(cached && cached.days);
     if (hasCached) {
       Object.entries(cached.days).forEach(([dt, st]) => {
-        if (st && st.count > 0) dayStats[dt] = { count: st.count, km: Number(st.km) || 0, hasChg: !!st.hasChg };
+        if (st && st.count > 0) dayStats[dt] = { count: st.count, km: Number(st.km) || 0, hasChg: !!st.hasChg, fee: Number(st.fee) || 0 };
       });
       renderCal();
       // 이번 달은 짧게, 그 외 달은 1시간 이내 캐시면 재조회를 생략한다.
@@ -1665,7 +1670,7 @@
         writeCacheEntry(MON_CACHE_PREFIX + ym, { ts: Date.now(), days: res.days });
         Object.keys(dayStats).forEach(dt => { if (dt.startsWith(ym + '-')) delete dayStats[dt]; });
         Object.entries(res.days).forEach(([dt, st]) => {
-          if (st && st.count > 0) dayStats[dt] = { count: st.count, km: Number(st.km) || 0, hasChg: !!st.hasChg };
+          if (st && st.count > 0) dayStats[dt] = { count: st.count, km: Number(st.km) || 0, hasChg: !!st.hasChg, fee: Number(st.fee) || 0 };
         });
       } catch (e) {}
     })();
