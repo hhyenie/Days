@@ -693,7 +693,7 @@
   <div id="mapArea">
     <div id="topSheet">
       <a id="topBackCal" href="index.html" aria-label="달력으로" title="달력으로">← 달력</a>
-      <div id="topSheetTitle"><span>Days 지도</span><span class="ver">v.683</span></div>
+      <div id="topSheetTitle"><span>Days 지도</span><span class="ver">v.684</span></div>
       <div class="topRight">
       <button id="menuTop" class="topBtn" type="button" aria-label="설정" title="설정" aria-haspopup="true" aria-expanded="false" aria-controls="topMenu"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="menuDots"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></g></svg></button>
       <div id="topMenu" hidden>
@@ -951,7 +951,7 @@
         <div id="spdAvgPill" class="spdSign avg" hidden aria-label="평균속도"><span class="spdLbl">구간평균</span><span class="spdVal" id="spdAvgVal"></span><span class="spdUnit">km/h</span></div>
         <div id="weatherPill" hidden aria-label="주행 날씨"><span class="wpIc" id="wpIc"></span><span class="wpTemp" id="wpTemp"></span><span class="wpDust" id="wpDust" hidden>미세</span></div>
       </div>
-      <button id="tr2" class="navFloat on" type="button" aria-label="차량 추적" title="차량 추적"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-locate-off trOff" aria-hidden="true"><path d="M12 19v3"/><path d="M12 2v3"/><path d="M18.89 13.24a7 7 0 0 0-8.13-8.13"/><path d="M19 12h3"/><path d="M2 12h3"/><path d="m2 2 20 20"/><path d="M7.05 7.05a7 7 0 0 0 9.9 9.9"/></svg><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-locate-fixed trOn" aria-hidden="true"><line x1="2" x2="5" y1="12" y2="12"/><line x1="19" x2="22" y1="12" y2="12"/><line x1="12" x2="12" y1="2" y2="5"/><line x1="12" x2="12" y1="19" y2="22"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/></svg></button>
+      <button id="tr2" class="navFloat on" type="button" aria-label="차량 추적" title="차량 추적"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-navigation-vertical-off trOff" aria-hidden="true"><path d="m10.26 4.6.81-1.98a1 1 0 0 1 1.86 0l3.25 7.9"/><path d="m2 2 20 20"/><path d="M20 19.97a1 1 0 0 1-1.43.93l-5.28-2.5a3 3 0 0 0-2.58 0l-5.28 2.5a1 1 0 0 1-1.36-1.28L8.61 8.61"/></svg><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-navigation-vertical trOn" aria-hidden="true"><path d="M5.43 20.9a1 1 0 0 1-1.36-1.28l7-17a1 1 0 0 1 1.85 0l7 17a1 1 0 0 1-1.35 1.28l-5.28-2.5a3 3 0 0 0-2.58 0z"/></svg></button>
     </div>
     <div id="panelBody">
       <div id="sheetUpper">
@@ -7133,12 +7133,12 @@ function bindUI() {
         state.track3 = state.track3 === false ? true : false;
       }
       updateTrackBtn();
-      postTo3D({ type: 'days:setOpts', track: state.track3 });
+      postTo3D({ type: 'days:setOpts', track: state.track3, centerCar: state.track3 });
       return;
     }
     state.track = !state.track;
     updateTrackBtn();
-    if (state.track && state.car && (state.playing || (state.p > 0 && state.p < 1))) {
+    if (state.track && state.car) {
       const z2 = followZoom2D();
       gmSetView(centerForSheet2D(state.car.getLatLng(), z2), z2);
     }
@@ -10019,6 +10019,9 @@ function drawML() {
   const st = PURE.stateAt(J, tl, state.t, { introSmooth: !!state.introExport });
   let cam = PURE.cameraAt(J, tl, st, state.views, vW, vH,
                             { pxScale: 0.5, zoomOffset: -1 });
+  if (state.focusCar && !state.playing && state.track !== false && st.car && !state.exporting && !(state.panPx && (state.panPx.x || state.panPx.y))) {
+    cam = { center: { lat: st.car.lat, lng: st.car.lng }, zoom: state.views.followZoom };
+  }
   if (state.pinchAdj) cam = { ...cam, zoom: cam.zoom + state.pinchAdj };
   if (state.playing && state.track !== false && state.panPx) {
     state.panPx.x *= 0.92; state.panPx.y *= 0.92;
@@ -10871,6 +10874,7 @@ function embedOnMessage(ev) {
       }
       if (typeof d.track === 'boolean') {
         state.track = d.track;
+        state.focusCar = d.track && !!d.centerCar;
         if (!d.track) state.frozenCam = null; // 다음 draw에서 현재 카메라를 고정
       }
       if (typeof d.mapStyle === 'string' && ['liberty', 'bright', 'positron'].includes(d.mapStyle) && d.mapStyle !== state.ml.styleName) {
