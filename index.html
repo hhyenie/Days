@@ -53,6 +53,14 @@
   .mBadge.mEnd{background:#f1f5f9;color:#475569;border-color:#e2e8f0}
   .mBadge.mVia{background:#fef3c7;color:#b45309;border-color:#fde68a}
   a.tripRow{text-decoration:none;color:inherit}
+  /* v.033: 검색 결과 — 별칭 아래 풀 주소 + 검색어 강조 */
+  .srchAddrs{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .srchAddr{display:flex;align-items:baseline;gap:5px;min-width:0;font-size:11px;line-height:1.35;color:#64748b;font-weight:600;letter-spacing:-.1px}
+  .srchAddrTag{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:4px;font-size:9px;font-weight:800;line-height:1;background:var(--blue-soft);color:var(--blue);border:1px solid var(--blue-line)}
+  .srchAddrTag.end{background:#f1f5f9;color:#475569;border-color:#e2e8f0}
+  .srchAddrTxt{min-width:0;overflow-wrap:anywhere;word-break:keep-all}
+  mark.srchHl{background:#fef08a;color:#1e293b;border-radius:3px;padding:0 2px;font-weight:600}
+  .tripRow.srchRow .tRoute{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;word-break:keep-all;line-height:1.35;min-width:0}
 
   .card{background:var(--card);border-radius:16px;margin:0 12px 12px;padding:14px;box-shadow:0 1px 3px rgba(15,23,42,.05),0 0 0 1px rgba(15,23,42,.04)}
   .calHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
@@ -215,7 +223,7 @@
 <header>
   <div class="brand">
     <span>Days</span>
-    <span class="ver">v.032</span>
+    <span class="ver">v.033</span>
   </div>
   <div class="hBtns">
     <button class="iconBtn iconOnly" id="searchBtn" type="button" aria-label="장소 검색" aria-expanded="false" title="장소 검색"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button>
@@ -415,6 +423,7 @@
   let searchShownSig = ''; // 화면에 떠 있는 결과의 검색어+필터 서명 (적용 중복 요청 방지)
   let lastSearchRes = null; // 마지막 검색 응답 (viewer.html 뒤로가기 복원용)
   const SRCH_STATE_KEY = 'days_srch_state_v1';
+  const SRCH_BACK_KEY = 'days_srch_back_v1'; // v.033: 날짜 머리글 이동 후 Back 복원용 스냅샷 사본
   const SRCH_FILTER_KEYS = ['from', 'to', 'minKm', 'maxKm', 'minMin', 'maxMin'];
   const SRCH_FILTER_INPUTS = { from: 'fFrom', to: 'fTo', minKm: 'fMinKm', maxKm: 'fMaxKm', minMin: 'fMinMin', maxMin: 'fMaxMin' };
   const emptyFilter = () => ({ from: '', to: '', minKm: '', maxKm: '', minMin: '', maxMin: '' });
@@ -499,6 +508,60 @@
   function shortPlace(s, max = 10) {
     const txt = String(s || '').trim().replace(/^(서울특별시|경기도|인천광역시|부산광역시|대구광역시|대전광역시|광주광역시|울산광역시|세종특별자치시|강원특별자치도|충청북도|충청남도|전북특별자치도|전라남도|경상북도|경상남도|제주특별자치도)\s*/, '');
     return txt.length > max ? txt.slice(0, max) + '…' : txt;
+  }
+
+  /* v.033: 검색 결과 — '별칭 · 주소' 분해(dlAlias_/dlAddr_ 와 같은 기준, 합쳐진 문자열이 와도 안전) */
+  function parsePlaceParts(alias, addr) {
+    let al = String(alias == null ? '' : alias).trim();
+    let ad = String(addr == null ? '' : addr).trim();
+    const cut = (s) => { const i = s.indexOf(' · '); return i >= 0 ? [s.slice(0, i).trim(), s.slice(i + 3).trim()] : null; };
+    if (!al) { const c = cut(ad); if (c) { al = c[0]; ad = c[1]; } }
+    if (al) { const c = cut(al); if (c) { if (!ad) ad = c[1]; al = c[0]; } }
+    if (ad) { const c = cut(ad); if (c) { if (!al) al = c[0]; ad = c[1]; } }
+    if (al && ad && al === ad) ad = '';
+    return { alias: al, addr: ad };
+  }
+
+  /* v.033: 검색어 강조 — 백엔드 dlSearchNorm_(소문자 + 공백 제거) 부분일치와 같은 기준으로
+     원문 문자 위치를 매핑해 '<mark class="srchHl">' 로 감싼다. 원문 글자는 모두 esc() 후 출력(XSS 안전).
+     q 가 비어 있으면 esc(text) 그대로. */
+  function hlText(text, q) {
+    const raw = String(text == null ? '' : text);
+    if (!raw) return '';
+    const qNorm = String(q == null ? '' : q).toLowerCase().replace(/\s+/g, '');
+    if (!qNorm) return esc(raw);
+    const chars = Array.from(raw);
+    let norm = '';
+    const map = []; // 정규화 문자열 위치 → 원문 chars 인덱스
+    chars.forEach((ch, i) => {
+      const low = ch.toLowerCase();
+      for (const c of Array.from(low)) {
+        if (/\s/.test(c)) continue;
+        norm += c;
+        map.push(i);
+      }
+    });
+    if (!norm || qNorm.length > norm.length) return esc(raw);
+    const marks = [];
+    let from = 0;
+    while (from <= norm.length - qNorm.length) {
+      const pos = norm.indexOf(qNorm, from);
+      if (pos < 0) break;
+      const s = map[pos], e = map[pos + qNorm.length - 1] + 1;
+      const last = marks[marks.length - 1];
+      if (last && s <= last[1]) last[1] = Math.max(last[1], e);
+      else marks.push([s, e]);
+      from = pos + qNorm.length;
+    }
+    if (!marks.length) return esc(raw);
+    let out = '', cur = 0;
+    marks.forEach(([s, e]) => {
+      if (s > cur) out += esc(chars.slice(cur, s).join(''));
+      out += `<mark class="srchHl">${esc(chars.slice(s, e).join(''))}</mark>`;
+      cur = e;
+    });
+    if (cur < chars.length) out += esc(chars.slice(cur).join(''));
+    return out;
   }
 
   function viewerUrl(params) {
@@ -889,7 +952,9 @@
     else filterTimer = setTimeout(run, 300);
   }
 
-  /* 검색어·필터를 URL에 반영한다. api·k·day 등 기존 파라미터는 그대로 둔다. */
+  /* 검색어·필터를 URL에 반영한다. api·k·day 등 기존 파라미터는 그대로 둔다.
+     v.033: 검색 조건(q·필터)이 있는 현재 히스토리 항목에 daysView:'search' 를 표시해
+     날짜 이동 뒤 Back 으로 돌아올 때 검색 화면을 복원할 수 있게 한다. */
   function syncUrlQuery(q) {
     try {
       const u = new URL(location.href);
@@ -901,21 +966,28 @@
         if (v !== '') u.searchParams.set(k, v);
         else u.searchParams.delete(k);
       });
-      history.replaceState(history.state, '', u.pathname + u.search + u.hash);
+      const cur = (history.state && typeof history.state === 'object') ? { ...history.state } : {};
+      const hasSearch = !!u.searchParams.get('q') || SRCH_FILTER_KEYS.some(k => u.searchParams.get(k));
+      if (hasSearch) { cur.daysView = 'search'; delete cur.fromSearch; delete cur.day; }
+      else if (cur.daysView === 'search') { delete cur.daysView; }
+      const nst = Object.keys(cur).length ? cur : null;
+      history.replaceState(nst, '', u.pathname + u.search + u.hash);
     } catch (e) {}
   }
   function clearSearchSavedState() {
-    try { sessionStorage.removeItem(SRCH_STATE_KEY); } catch (e) {}
+    try { sessionStorage.removeItem(SRCH_STATE_KEY); sessionStorage.removeItem(SRCH_BACK_KEY); } catch (e) {}
   }
   function saveSearchState() {
     if (!searchShownActive || !lastSearchRes) return;
     try {
-      sessionStorage.setItem(SRCH_STATE_KEY, JSON.stringify({
+      const payload = JSON.stringify({
         q: searchShownQ,
         f: snapshotFilter(),
         res: lastSearchRes,
         scrollY: window.scrollY || 0
-      }));
+      });
+      sessionStorage.setItem(SRCH_STATE_KEY, payload);
+      sessionStorage.setItem(SRCH_BACK_KEY, payload);
     } catch (e) {}
   }
   function applyRestoredSearch(q, res, scrollY, f) {
@@ -936,14 +1008,20 @@
     requestAnimationFrame(jump);
     setTimeout(jump, 60);
   }
-  function readSavedSearchState() {
+  function parseStoredSearchState(raw) {
     try {
-      const st = JSON.parse(sessionStorage.getItem(SRCH_STATE_KEY) || 'null');
+      const st = JSON.parse(raw || 'null');
       if (!st || typeof st.q !== 'string' || !st.res || !Array.isArray(st.res.trips) || !st.res.trips.length) return null;
       const f = (st.f && typeof st.f === 'object') ? st.f : {};
       if (!st.q.trim() && filterSig(f) === '|||||') return null;
       return { q: st.q, f, res: st.res, scrollY: st.scrollY };
     } catch (e) { return null; }
+  }
+  function readSavedSearchState() {
+    try { return parseStoredSearchState(sessionStorage.getItem(SRCH_STATE_KEY)); } catch (e) { return null; }
+  }
+  function readBackSearchState() {
+    try { return parseStoredSearchState(sessionStorage.getItem(SRCH_BACK_KEY)); } catch (e) { return null; }
   }
   function readUrlFilters() {
     let sp;
@@ -982,10 +1060,40 @@
     syncUrlQuery(''); // ?q=·필터 파라미터 제거
     clearSearchSavedState();
   }
-  /* 검색 결과의 날짜 머리글을 탭하면 그 날짜로 달력에서 이동 */
+  /* v.033: 검색 화면만 닫는다 — 저장된 검색 상태와 URL·히스토리는 건드리지 않는다 (날짜 이동·Back 복원용). */
+  function closeSearchVisual() {
+    clearTimeout(searchTimer);
+    clearTimeout(filterTimer);
+    searchSeq++;
+    try { $('searchInput').blur(); } catch (e) {}
+    $('searchInput').value = '';
+    syncSearchClear();
+    srchFilter = emptyFilter();
+    setFilterOpen(false);
+    syncFilterUI();
+    searchShownQ = '';
+    searchShownActive = false;
+    searchShownSig = '';
+    lastSearchRes = null;
+    $('searchBody').innerHTML = '';
+    setSearchMode(false);
+  }
+  /* 검색 결과의 날짜 머리글을 탭하면 그 날짜로 달력에서 이동.
+     v.033: 검색 히스토리 항목(?q=·필터 URL 유지, daysView:'search')을 남겨 두고
+     달력 항목(daysView:'calendar', fromSearch:true)을 새로 push — Back 하면 검색 결과로 돌아온다. */
   function jumpToDateFromSearch(dt) {
     if (!isDay(dt)) return;
-    closeSearch();
+    saveSearchState(); // days_srch_state_v1(+ days_srch_back_v1) 에 스냅샷 보존
+    try {
+      const curUrl = location.href;
+      const cur = (history.state && typeof history.state === 'object') ? { ...history.state } : {};
+      history.replaceState({ ...cur, daysView: 'search' }, '', curUrl);
+      const u = new URL(curUrl);
+      u.searchParams.delete('q');
+      SRCH_FILTER_KEYS.forEach(k => u.searchParams.delete(k));
+      history.pushState({ daysView: 'calendar', fromSearch: true, day: dt }, '', u.pathname + u.search + u.hash);
+    } catch (e) {}
+    closeSearchVisual();
     viewY = Number(dt.slice(0, 4));
     viewM = Number(dt.slice(5, 7));
     rangeStart = dt;
@@ -995,6 +1103,49 @@
     loadMonth(viewY, viewM);
     try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { try { window.scrollTo(0, 0); } catch (e2) {} }
   }
+  /* v.033: 히스토리 이동(Back/Forward) 처리 —
+     검색 항목으로 돌아오면 저장 스냅샷으로 검색 결과를 API 요청 없이 그대로 복원(강조·풀주소·스크롤 포함).
+     달력 항목(fromSearch)으로 Forward 하면 검색을 닫고 그 날짜 달력으로 간다. */
+  function applyCalendarFromState(st) {
+    closeSearchVisual();
+    const day = isDay(st && st.day) ? st.day : '';
+    if (!day) return;
+    viewY = Number(day.slice(0, 4));
+    viewM = Number(day.slice(5, 7));
+    rangeStart = day;
+    rangeEnd = day;
+    awaitingEnd = true;
+    selectRange(day, day);
+    loadMonth(viewY, viewM);
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+  function onPopState() {
+    const st = (history.state && typeof history.state === 'object') ? history.state : {};
+    const sp = new URLSearchParams(location.search);
+    const urlQ = (sp.get('q') || '').trim();
+    const urlF = readUrlFilters();
+    const urlHasSearch = !!urlQ || filterSig(urlF) !== '|||||';
+    const matchSnap = (snap) => (snap && snap.q === urlQ && filterSig(snap.f) === filterSig(urlF)) ? snap : null;
+    const snapHit = matchSnap(readBackSearchState()) || matchSnap(readSavedSearchState());
+    if (st.daysView === 'search' || (!st.fromSearch && urlHasSearch && snapHit)) {
+      if (snapHit) { applyRestoredSearch(snapHit.q, snapHit.res, snapHit.scrollY, snapHit.f); return; }
+      if (urlHasSearch) {
+        /* 저장 스냅샷이 없으면 URL 조건으로 다시 조회 */
+        srchFilter = emptyFilter();
+        SRCH_FILTER_KEYS.forEach(k => { srchFilter[k] = filterParamVal(k, urlF); });
+        $('searchInput').value = urlQ;
+        syncSearchClear();
+        setSetupOpen(false);
+        setSearchMode(true);
+        setFilterOpen(false);
+        syncFilterUI();
+        runSearch(urlQ);
+        return;
+      }
+    }
+    applyCalendarFromState(st);
+  }
+  window.addEventListener('popstate', onPopState);
   function initSearchFromUrl() {
     const rawQ = (qs.get('q') || '').trim();
     const urlF = readUrlFilters();
@@ -1057,13 +1208,20 @@
         wrap.appendChild(dd);
       }
       const row = document.createElement('a');
-      row.className = 'tripRow';
+      row.className = 'tripRow srchRow';
       row.href = viewerUrl({ id: t.id });
       row.addEventListener('click', saveSearchState);
       const a = document.createElement('div');
       a.className = 'tripMain';
-      const from = shortPlace(t.aa || t.a, 8) || '출발';
-      const to = shortPlace(t.ba || t.b, 8) || '도착';
+      /* v.033: 별칭 아래 풀 주소 표시 + 검색어(q) 강조. 별칭 없는 쪽은 주소 자체를 한 번만 보여준다. */
+      const fp = parsePlaceParts(t.aa, t.a);
+      const tp = parsePlaceParts(t.ba, t.b);
+      const fromTxt = fp.alias || fp.addr || '출발';
+      const toTxt = tp.alias || tp.addr || '도착';
+      const addrRows = [];
+      if (fp.alias && fp.addr) addrRows.push(`<div class="srchAddr"><span class="srchAddrTag" aria-label="출발 주소">출</span><span class="srchAddrTxt">${hlText(fp.addr, qTxt)}</span></div>`);
+      if (tp.alias && tp.addr) addrRows.push(`<div class="srchAddr"><span class="srchAddrTag end" aria-label="도착 주소">도</span><span class="srchAddrTxt">${hlText(tp.addr, qTxt)}</span></div>`);
+      const addrHtml = addrRows.length ? `<div class="srchAddrs">${addrRows.join('')}</div>` : '';
       const timeStr = (t.st && t.et) ? `${t.st}~${t.et}` : (t.st || t.et || '');
       const battStr = (hasBattVal(t.sb) && hasBattVal(t.eb)) ? `${Math.round(Number(t.sb))}→${Math.round(Number(t.eb))}%` : '';
       const tripKm = Number(t.k ?? t.km);
@@ -1079,9 +1237,10 @@
       }).join('');
       a.innerHTML = `
         <div class="tTop">
-          <div class="tRoute">${esc(from)} → ${esc(to)}</div>
+          <div class="tRoute">${hlText(fromTxt, qTxt)} → ${hlText(toTxt, qTxt)}</div>
           <div class="tTime">${esc(timeStr)}</div>
         </div>
+        ${addrHtml}
         <div class="tMeta">
           ${mBadges}
           ${carStr ? `<span class="${carCls}">${esc(carStr)}</span>` : ''}
