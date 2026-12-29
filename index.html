@@ -11,10 +11,10 @@
 <link rel="apple-touch-icon" sizes="180x180" href="viewer_icon_180.png?v=5">
 <style>
   :root{
-    --bg:#f4f6f9;--card:#fff;--panel:#f1f5f9;--line:#e2e8f0;
+    --bg:#f7f8fa;--card:#fff;--panel:#f1f5f9;--line:#e8edf3;
     --ink:#0f172a;--muted:#64748b;--subtle:#94a3b8;
-    --blue:#3e6ae1;--blue-soft:#eff6ff;--blue-line:#bfdbfe;
-    --red:#dc2626;--green:#16a34a;
+    --blue:#3e6ae1;--blue-soft:#eef4ff;--blue-line:#bfdbfe;
+    --red:#ef4444;--green:#16a34a;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;min-height:100dvh}
@@ -27,11 +27,11 @@
   .hTitle .ver{position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:6px;font-size:10px;font-weight:700;color:var(--subtle);background:#e2e8f0;padding:2px 6px;border-radius:999px;line-height:1.4}
   .hBtns{justify-self:end;display:flex;align-items:center;gap:6px}
   .cfgWrap{position:relative;display:flex}
-  .iconBtn{height:34px;padding:0 11px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font-size:12.5px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:5px;text-decoration:none}
-  .iconBtn:active{transform:scale(.96)}
-  .iconBtn.iconOnly{width:34px;padding:0;justify-content:center}
-  .iconBtn.iconOnly svg{display:block}
-  .iconBtn.iconOnly.active{background:var(--blue-soft);border-color:var(--blue-line);color:var(--blue)}
+  .iconBtn{height:34px;padding:0 11px;border:0;border-radius:999px;background:transparent;color:var(--ink);font-size:12.5px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:5px;text-decoration:none;transition:background .15s ease,transform .1s ease}
+  .iconBtn:active{transform:scale(.94);background:rgba(15,23,42,.06)}
+  .iconBtn.iconOnly{width:36px;height:36px;padding:0;justify-content:center;color:#334155}
+  .iconBtn.iconOnly svg{display:block;width:19px;height:19px}
+  .iconBtn.iconOnly.active{background:var(--blue-soft);color:var(--blue)}
 
   #searchCard{flex:1}
   .searchRow{display:flex;align-items:center;gap:6px}
@@ -76,16 +76,18 @@
   mark.srchHl{background:#fef08a;color:#1e293b;border-radius:3px;padding:0 2px;font-weight:600}
   .tripRow.srchRow .tRoute{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;word-break:keep-all;line-height:1.35;min-width:0}
 
-  .card{background:var(--card);border-radius:16px;margin:0 12px 12px;padding:14px;box-shadow:0 1px 3px rgba(15,23,42,.05),0 0 0 1px rgba(15,23,42,.04)}
-  .calHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
-  .calTitle{font-size:17px;font-weight:800;letter-spacing:-.2px}
-  .calSummary{display:block;text-align:center;margin-bottom:10px;padding:7px 10px;border-radius:10px;background:#f1f5f9;font-size:12px;font-weight:700;color:#475569;font-variant-numeric:tabular-nums;line-height:1.4}
-  .calSummary b{color:var(--ink);font-weight:800}
-  .calSummary .sumSep{margin:0 6px;color:#94a3b8}
-  .calSummary .sumChg{display:inline-flex;align-items:center;gap:2px;color:var(--red);font-weight:800;vertical-align:middle}
-  .calSummary .sumChg svg{transform:translateY(-0.5px)}
+  .card{background:var(--card);border-radius:20px;margin:0 12px 12px;padding:16px 15px;box-shadow:0 2px 12px rgba(15,23,42,.04)}
+  .calHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .calTitle{font-size:19px;font-weight:800;letter-spacing:-.35px}
+  .calSummary{display:grid;grid-template-columns:repeat(3,1fr);align-items:center;margin:0 0 14px;padding:10px 4px;border-top:1px solid #f1f5f9;border-bottom:1px solid #f1f5f9;font-variant-numeric:tabular-nums;text-align:center}
+  .calSummary .sumCell{display:flex;flex-direction:column;align-items:center;gap:2px;padding:2px 4px}
+  .calSummary .sumCell+.sumCell{border-left:1px solid #f1f5f9}
+  .calSummary .sumVal{font-size:17px;font-weight:800;color:var(--ink);letter-spacing:-.3px;line-height:1.2}
+  .calSummary .sumLbl{font-size:11px;font-weight:600;color:var(--subtle);line-height:1.2}
+  .calSummary .sumVal.chg{color:var(--red)}
+  .calSummary .sumSub{font-size:10px;font-weight:600;color:var(--muted);line-height:1.1}
   .calSummary[hidden]{display:none}
-  .calSummary.loading{color:var(--muted);font-weight:700}
+  .calSummary.loading{display:block;color:var(--muted);font-size:12.5px;font-weight:700;padding:12px 8px}
   .calSpin{width:13px;height:13px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--blue);animation:calSpin .7s linear infinite;flex:0 0 auto;margin-left:2px}
   .calSpin[hidden]{display:none}
   @keyframes calSpin{to{transform:rotate(360deg)}}
@@ -111,9 +113,10 @@
   .carBadge{display:inline-block;padding:1px 6px;border-radius:6px;font-size:10.5px;font-weight:800;background:#f1f5f9;color:#475569}
   .carBadge.tesla{background:var(--blue-soft);color:var(--blue)}
   .calNav{display:flex;align-items:center;gap:4px}
-  .navBtn{width:34px;height:34px;border:0;border-radius:10px;background:var(--panel);color:var(--ink);font-size:16px;font-weight:700;cursor:pointer;display:grid;place-items:center}
-  .navBtn:active{transform:scale(.94)}
-  .todayBtn{height:34px;padding:0 10px;border:0;border-radius:10px;background:var(--blue-soft);color:var(--blue);font-size:12.5px;font-weight:800;cursor:pointer}
+  .navBtn{width:32px;height:32px;border:0;border-radius:999px;background:transparent;color:#475569;cursor:pointer;display:grid;place-items:center;transition:background .15s ease,transform .1s ease}
+  .navBtn:active{transform:scale(.92);background:var(--panel)}
+  .navBtn svg{width:18px;height:18px;display:block}
+  .todayBtn{height:30px;padding:0 11px;border:0;border-radius:999px;background:var(--blue-soft);color:var(--blue);font-size:12px;font-weight:800;cursor:pointer;transition:transform .1s ease}
   .todayBtn:active{transform:scale(.95)}
 
   .wkRow{display:grid;grid-template-columns:repeat(7,1fr);margin-bottom:4px;text-align:center;font-size:11.5px;font-weight:700;color:var(--subtle)}
@@ -134,12 +137,12 @@
   .cell.rangeStart{border-radius:12px 0 0 12px!important}
   .cell.rangeEnd{border-radius:0 12px 12px 0!important}
   .cell.rangeStart.rangeEnd{border-radius:12px!important}
-  .cell .dots{display:flex;gap:3px;height:14px;align-items:center;justify-content:center}
-  .dot{width:5px;height:5px;border-radius:999px;background:var(--blue)}
-  .dot.chg{width:13px;height:13px;border-radius:999px;background:var(--red);color:#fff;display:inline-flex;align-items:center;justify-content:center;flex:0 0 13px}
-  .dot.chg svg{width:8.5px;height:8.5px;display:block}
+  .cell .dots{display:flex;gap:2.5px;height:12px;align-items:center;justify-content:center}
+  .dot{width:4.5px;height:4.5px;border-radius:999px;background:var(--blue)}
+  .dot.chg{width:11px;height:11px;border-radius:0;background:transparent;color:var(--red);display:inline-flex;align-items:center;justify-content:center;flex:0 0 11px}
+  .dot.chg svg{width:10.5px;height:10.5px;display:block}
   .cell.sel .dot{background:#fff}
-  .cell.sel .dot.chg{background:#fde047;color:#1e293b}
+  .cell.sel .dot.chg{background:transparent;color:#fde047}
   .cell .cnt{position:absolute;top:4px;right:5px;font-size:9px;font-weight:800;color:var(--muted);line-height:1}
   .cell.sel .cnt{color:rgba(255,255,255,.85)}
 
@@ -154,10 +157,10 @@
   .spinner{width:20px;height:20px;border:2.5px solid #e2e8f0;border-top-color:var(--blue);border-radius:50%;animation:sp .7s linear infinite;margin:0 auto 10px}
   @keyframes sp{to{transform:rotate(360deg)}}
 
-  .trips{display:flex;flex-direction:column;gap:8px}
-  .dayDiv{display:flex;align-items:center;gap:6px;margin:6px 2px 0;font-size:12.5px;font-weight:800;color:#475569;letter-spacing:-.1px}
+  .trips{display:flex;flex-direction:column;gap:0}
+  .dayDiv{display:flex;align-items:center;gap:6px;margin:14px 2px 6px;font-size:13px;font-weight:800;color:#334155;letter-spacing:-.15px}
   .dayDiv:first-child{margin-top:0}
-  .dayDiv::after{content:"";width:5px;height:5px;border-radius:999px;background:var(--blue);opacity:.75}
+  .dayDiv::after{content:"";width:4px;height:4px;border-radius:999px;background:var(--blue);opacity:.7}
   /* v.034: 검색 날짜 머리글 — 왼쪽 순수 날짜 라벨 + 오른쪽 달력/경로 타원 버튼 */
   .srchDayRow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 0 0;min-width:0}
   .srchDayRow:first-child{margin-top:0}
@@ -168,29 +171,43 @@
   .srchDayBtn.cal:active{background:var(--panel)}
   .srchDayBtn.route{border-color:var(--blue-line);background:var(--blue-soft);color:var(--blue)}
   .srchDayBtn.route:active{background:#dbeafe}
-  .chgDiv{display:flex;align-items:center;gap:8px;margin:1px 4px;font-size:11.5px;font-weight:800;color:var(--red)}
-  .chgDiv::before,.chgDiv::after{content:"";flex:1;height:1px;background:#fecaca}
-  .chgDiv span{display:inline-flex;align-items:center;gap:3px;padding:3px 10px;border-radius:999px;background:#fef2f2;border:1px solid #fee2e2;white-space:nowrap}
-  .tripRow{display:flex;align-items:stretch;gap:10px;padding:11px 12px;border-radius:12px;background:#f8fafc;border:1px solid var(--line);transition:border-color .15s ease,background .15s ease}
-  .tripRow.checked{background:var(--blue-soft);border-color:var(--blue)}
-  .chkWrap{display:flex;align-items:center;justify-content:center;flex:0 0 26px;cursor:pointer}
-  .chk{width:20px;height:20px;border-radius:6px;border:1.8px solid #cbd5e1;background:#fff;display:grid;place-items:center;color:#fff;transition:all .15s ease}
+  .chgDiv{display:flex;align-items:center;gap:8px;margin:6px 2px;font-size:11.5px;font-weight:800;color:var(--red)}
+  .chgDiv::before,.chgDiv::after{content:"";flex:1;height:1px;background:#f1f5f9}
+  .chgDiv span{display:inline-flex;align-items:center;gap:3px;padding:3px 10px;border-radius:999px;background:#fef2f2;white-space:nowrap}
+  .tripRow{display:flex;align-items:center;gap:10px;padding:12px 6px;border-radius:12px;background:transparent;border:0;border-bottom:1px solid #f1f5f9;transition:background .15s ease}
+  .tripRow:last-child{border-bottom:0}
+  .tripRow.checked{background:var(--blue-soft);border-bottom-color:transparent;margin:2px 0}
+  .tripRow.srchRow{padding:11px 10px;margin-bottom:6px;border-radius:14px;background:#f8fafc;border:0}
+  .chkWrap{display:flex;align-items:center;justify-content:center;flex:0 0 22px;cursor:pointer}
+  .chk{width:19px;height:19px;border-radius:6px;border:1.6px solid #cbd5e1;background:#fff;display:grid;place-items:center;color:#fff;transition:all .15s ease}
   .tripRow.checked .chk{background:var(--blue);border-color:var(--blue)}
-  .tripMain{flex:1;min-width:0;cursor:pointer;text-decoration:none;color:inherit;display:flex;flex-direction:column;gap:3px}
+  .tripMain{flex:1;min-width:0;cursor:pointer;text-decoration:none;color:inherit;display:flex;flex-direction:column;gap:4px}
+  .tlRow{display:flex;align-items:stretch;justify-content:space-between;gap:10px}
+  .tlStops{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;position:relative;padding-left:14px}
+  .tlStops::before{content:"";position:absolute;left:3.5px;top:7px;bottom:7px;width:1.5px;background:#cbd5e1;border-radius:1px}
+  .tlStop{position:relative;display:flex;align-items:baseline;gap:6px;min-width:0;font-size:13.5px;line-height:1.25}
+  .tlStop::before{content:"";position:absolute;left:-14px;top:5px;width:8px;height:8px;border-radius:999px;background:var(--blue);box-sizing:border-box}
+  .tlStop.end::before{background:#fff;border:2px solid var(--blue)}
+  .tlTime{flex:0 0 auto;font-size:12px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums;min-width:34px}
+  .tlPlace{min-width:0;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tlRight{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:2px;font-variant-numeric:tabular-nums;text-align:right}
+  .tlKm{font-size:15px;font-weight:800;color:var(--ink);letter-spacing:-.2px;line-height:1.15}
+  .tlDur{font-size:11.5px;font-weight:600;color:var(--muted);line-height:1.15}
   .tTop{display:flex;align-items:center;justify-content:space-between;gap:6px}
   .tRoute{font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .tTime{flex:0 0 auto;font-size:11.5px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
-  .tMeta{display:flex;flex-wrap:wrap;gap:6px 9px;font-size:12px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+  .tMeta{display:flex;flex-wrap:wrap;gap:4px 8px;font-size:11.5px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;padding-left:14px}
+  .tripRow.srchRow .tMeta{padding-left:0}
   .tMeta b{color:var(--ink);font-weight:700}
   .tBadge{display:inline-flex;align-items:center;gap:2px;font-size:10.5px;font-weight:800;padding:1px 6px;border-radius:999px;background:#fee2e2;color:var(--red)}
 
   @keyframes barUp{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
-  .actionBar{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:20;margin:auto 12px calc(10px + env(safe-area-inset-bottom));padding:8px;border-radius:999px;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);box-shadow:0 10px 28px rgba(15,23,42,.16),0 0 0 1px rgba(15,23,42,.06);display:flex;gap:8px;animation:barUp .18s ease-out}
+  .actionBar{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom));z-index:20;margin:auto 16px calc(12px + env(safe-area-inset-bottom));padding:6px;border-radius:999px;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(15,23,42,.14),0 0 0 1px rgba(15,23,42,.05);display:flex;gap:6px;animation:barUp .18s ease-out}
   .actionBar[hidden]{display:none}
   .actionBtn{flex:1;height:44px;border:0;border-radius:999px;font-size:14px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
-  .actionBtn.primary{background:var(--red);color:#fff;box-shadow:0 3px 10px rgba(220,38,38,.28)}
-  .actionBtn.primary:active{background:#b91c1c}
-  .actionBtn.secondary{flex:0 0 auto;padding:0 18px;background:var(--panel);color:var(--ink);border:0}
+  .actionBtn.primary{background:var(--blue);color:#fff;box-shadow:0 4px 14px rgba(62,106,225,.30)}
+  .actionBtn.primary:active{background:#3058c9}
+  .actionBtn.secondary{flex:0 0 auto;padding:0 18px;background:var(--panel);color:#475569;border:0}
 
   /* 설정 팝오버 — viewer.html #topMenu와 같은 흰 카드·그림자·삼각 화살표 */
   #setupCard{position:absolute;top:calc(100% + 9px);right:0;width:min(310px,calc(100vw - 24px));padding:12px;
@@ -245,7 +262,7 @@
   <div class="hLeft">
     <button class="iconBtn iconOnly" id="searchBtn" type="button" aria-label="장소 검색" aria-expanded="false" title="장소 검색"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button>
   </div>
-  <div class="hTitle">Days 달력<span class="ver">v.045</span></div>
+  <div class="hTitle">Days 달력<span class="ver">v.046</span></div>
   <div class="hBtns">
     <a class="iconBtn iconOnly" id="statsBtn" href="stats.html" aria-label="통계" title="통계 대시보드"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></a>
     <div class="cfgWrap">
@@ -346,9 +363,9 @@
   <div class="calHead">
     <button class="calTitle calTitleBtn" id="calTitleBtn" type="button" aria-expanded="false" aria-controls="ymPicker"><span id="calTitle">2026년 12월</span><span class="calSpin" id="calSpin" aria-label="불러오는 중" hidden></span><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
     <div class="calNav">
+      <button class="navBtn" id="prevMon" type="button" aria-label="이전 달"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+      <button class="navBtn" id="nextMon" type="button" aria-label="다음 달"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
       <button class="todayBtn" id="todayBtn" type="button">오늘</button>
-      <button class="navBtn" id="prevMon" type="button" aria-label="이전 달">‹</button>
-      <button class="navBtn" id="nextMon" type="button" aria-label="다음 달">›</button>
     </div>
   </div>
   <div class="ymPicker" id="ymPicker" hidden>
@@ -672,9 +689,12 @@
       if (mCnt > 0) {
         sumEl.hidden = false;
         sumEl.classList.remove('loading');
-        const kmTxt = mKm > 0 ? `<b>${Math.round(mKm).toLocaleString('ko-KR')}km</b><span class="sumSep">·</span>` : '';
-        sumEl.innerHTML = `${kmTxt}주행 <b>${mDays}일</b><span class="sumSep">·</span><b>${mCnt}건</b>` + (mChg ? `<span class="sumSep">·</span><span class="sumChg"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>충전 ${mChg}일</span>` : '')
-          + (mFee > 0 ? `<span class="sumSep">·</span><b>${Math.round(mFee).toLocaleString('ko-KR')}원</b>` : '');
+        const kmTxt = mKm > 0 ? `${Math.round(mKm).toLocaleString('ko-KR')} km` : '-';
+        const chgSub = mFee > 0 ? `<span class="sumSub">${Math.round(mFee).toLocaleString('ko-KR')}원</span>` : '';
+        sumEl.innerHTML =
+          `<div class="sumCell"><span class="sumVal">${kmTxt}</span><span class="sumLbl">총 거리</span></div>` +
+          `<div class="sumCell"><span class="sumVal">${mDays}일</span><span class="sumLbl">주행일 · ${mCnt}건</span></div>` +
+          `<div class="sumCell"><span class="sumVal${mChg ? ' chg' : ''}">${mChg}일</span><span class="sumLbl">충전</span>${chgSub}</div>`;
       } else if (monthInflight.has(`${viewY}-${String(viewM).padStart(2, '0')}`)) {
         sumEl.hidden = false;
         sumEl.classList.add('loading');
@@ -1638,18 +1658,30 @@
       const carStr = String(t.car || '').trim();
       const carCls = carStr.includes('테슬라') ? 'carBadge tesla' : 'carBadge';
 
+      const metaBits = [
+        carStr ? `<span class="${carCls}">${esc(carStr)}</span>` : '',
+        battStr ? `<span>🔋 ${battStr}</span>` : '',
+        fsdVal != null && isFinite(fsdVal) ? `<span>FSD ${fsdVal}%</span>` : '',
+      ].filter(Boolean).join('');
+
       a.innerHTML = `
-        <div class="tTop">
-          <div class="tRoute">${esc(from)} → ${esc(to)}</div>
-          <div class="tTime">${esc(timeStr)}</div>
+        <div class="tlRow">
+          <div class="tlStops">
+            <div class="tlStop start">
+              ${t.st ? `<span class="tlTime">${esc(t.st)}</span>` : ''}
+              <span class="tlPlace">${esc(from)}</span>
+            </div>
+            <div class="tlStop end">
+              ${t.et ? `<span class="tlTime">${esc(t.et)}</span>` : ''}
+              <span class="tlPlace">${esc(to)}</span>
+            </div>
+          </div>
+          <div class="tlRight">
+            <div class="tlKm">${Number(t.k ?? t.km ?? 0).toFixed(1)} km</div>
+            <div class="tlDur">${fmtDurHm(t.d)}</div>
+          </div>
         </div>
-        <div class="tMeta">
-          ${carStr ? `<span class="${carCls}">${esc(carStr)}</span>` : ''}
-          <span><b>${Number(t.k ?? t.km ?? 0).toFixed(1)}km</b></span>
-          <span>${fmtDurHm(t.d)}</span>
-          ${battStr ? `<span>🔋 ${battStr}</span>` : ''}
-          ${fsdVal != null && isFinite(fsdVal) ? `<span>FSD ${fsdVal}%</span>` : ''}
-        </div>
+        ${metaBits ? `<div class="tMeta">${metaBits}</div>` : ''}
       `;
 
       row.appendChild(chkWrap);
