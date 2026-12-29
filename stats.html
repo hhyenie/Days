@@ -128,7 +128,7 @@
 <body>
 <header>
   <a class="iconBtn backBtn" id="backBtn" href="index.html">← 달력</a>
-  <div class="hdrTitle">Days 통계 <span class="ver">v.001</span></div>
+  <div class="hdrTitle">Days 통계 <span class="ver">v.002</span></div>
   <button class="iconBtn iconOnly" id="refreshBtn" type="button" aria-label="새로고침" title="새로고침"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 21H3v-5"/></svg></button>
 </header>
 
@@ -393,6 +393,19 @@
       return r ? `${h}시간 ${r}분` : `${h}시간`;
     }
     return `${t}분`;
+  }
+  function fmtDayHourMin(min) {
+    const m = Math.max(0, num(min));
+    if (Math.round(m) < 1440) return fmtDur(m);
+    let d = Math.floor(m / 1440);
+    let h = Math.floor((m % 1440) / 60);
+    let mm = Math.round(m % 60);
+    if (mm === 60) { mm = 0; h += 1; }
+    if (h === 24) { h = 0; d += 1; }
+    const parts = [`${d}일`];
+    if (h > 0) parts.push(`${h}시간`);
+    if (mm > 0) parts.push(`${mm}분`);
+    return parts.join(' ');
   }
   function fmtWon(v) {
     const n = num(v);
@@ -1138,7 +1151,7 @@
     longestKm: { label: '최장 거리', fmt: (v) => nf(v, 1) + ' km' },
     longestMin: { label: '최장 시간', fmt: (v) => fmtDur(v) },
     highestSpeed: { label: '최고 속도', fmt: (v) => nf(v, 0) + ' km/h' },
-    longestPark: { label: '최장 주차', fmt: (v) => fmtDur(v) }
+    longestPark: { label: '최장 주차', fmt: (v) => fmtDayHourMin(v) }
   };
   function renderPatterns(res) {
     const p = obj(res.patterns);
@@ -1442,8 +1455,8 @@
     const pkAvg = numN(pk.avgMin), pkMax = numN(pk.maxMin);
     const hasPk = pkCount > 0 || (pkAvg !== null && pkAvg > 0) || (pkMax !== null && pkMax > 0);
     $('parkKpi').innerHTML = hasPk ? [
-      { l: '평균 주차', v: pkAvg !== null ? fmtDur(pkAvg) : '—' },
-      { l: '최장 주차', v: pkMax !== null ? fmtDur(pkMax) : '—' },
+      { l: '평균 주차', v: pkAvg !== null ? fmtDayHourMin(pkAvg) : '—' },
+      { l: '최장 주차', v: pkMax !== null ? fmtDayHourMin(pkMax) : '—' },
       { l: '주차 횟수', v: ni(pkCount) + '회' }
     ].map((m) => `<div class="mini"><div class="miniLbl">${esc(m.l)}</div><div class="miniVal">${esc(m.v)}</div></div>`).join('') : '';
     const buckets = arr(pk.buckets).map((r) => { const o = obj(r); return { label: String(o.label ?? '').trim() || '구간', count: num(o.count) }; }).filter((b) => b.label);
