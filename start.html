@@ -39,7 +39,7 @@ padding:calc(env(safe-area-inset-top) + 14px) 16px 0;pointer-events:none}
 .brand{font-weight:800;letter-spacing:-.2px;font-size:15px;color:#e8eef8;text-shadow:0 1px 8px rgba(0,0,0,.6);white-space:nowrap}
 .brand-row{position:relative;display:inline-flex;justify-content:center;align-items:center;height:40px}
 /* 버전 배지는 절대 배치해 제목의 정중앙 정렬을 흔들지 않음 (다른 화면들과 같은 소문자 v.XXX pill) */
-.ver{position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:6px;font-size:11px;font-weight:700;letter-spacing:0;line-height:1.25;color:#475569;background:rgba(226,232,240,.9);border-radius:999px;padding:2px 7px;font-variant-numeric:tabular-nums;white-space:nowrap;text-shadow:none;opacity:1}
+.ver{position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:6px;font-size:11px;font-weight:700;letter-spacing:0;line-height:1.25;color:rgba(226,232,240,.62);background:rgba(255,255,255,.10);border-radius:999px;padding:2px 7px;font-variant-numeric:tabular-nums;white-space:nowrap;text-shadow:none;opacity:1}
 .refresh-btn{pointer-events:auto;position:absolute;top:calc(env(safe-area-inset-top) + 14px);left:14px;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;
 background:rgba(7,11,20,.5);border:1px solid rgba(139,155,180,.34);color:#c6d3e8;cursor:pointer;padding:0;
 -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
@@ -165,7 +165,7 @@ opacity:0;transform:scale(.82);transition:opacity .14s ease,transform .18s cubic
 <body>
 <div id="sceneHost" aria-hidden="true"></div>
 <header class="top">
-  <div class="brand-row"><span class="brand">Days 출발</span><span class="ver">v.070</span></div>
+  <div class="brand-row"><span class="brand">Days 출발</span><span class="ver">v.071</span></div>
   <div id="offToast" class="off-toast" role="status" hidden></div>
   <div id="updToast" class="upd-toast" role="status" aria-live="polite" hidden></div>
   <button id="refreshBtn" class="refresh-btn" type="button" aria-label="새로고침">
