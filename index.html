@@ -86,7 +86,7 @@
   .tripRow.srchRow .tRoute{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;word-break:keep-all;line-height:1.35;min-width:0}
 
   .card{background:var(--card);border-radius:20px;margin:0 12px 12px;padding:16px 15px;box-shadow:0 2px 12px rgba(15,23,42,.04)}
-  .calHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .calHead{position:relative;display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
   .calTitle{font-size:19px;font-weight:800;letter-spacing:-.35px}
   .calSummary{display:grid;grid-template-columns:repeat(3,1fr);align-items:center;margin:0 0 14px;padding:10px 4px;border-top:1px solid #f1f5f9;border-bottom:1px solid #f1f5f9;font-variant-numeric:tabular-nums;text-align:center}
   .calSummary .sumCell{display:flex;flex-direction:column;align-items:center;gap:2px;padding:2px 4px}
@@ -111,14 +111,26 @@
   .calTitleBtn{border:0;background:transparent;color:var(--ink);font:inherit;font-size:inherit;font-weight:800;padding:4px 8px;margin:-4px -8px;border-radius:10px;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
   .calTitleBtn:active{background:var(--panel)}
   .calTitleBtn svg{opacity:.55}
-  .ymPicker{margin:0 0 10px;padding:10px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
+  /* v.056: 연·월 선택 — 제목 아래에 뜨는 플로팅 팝오버(iOS 스타일 세로 드럼 휠) */
+  .ymPicker{position:absolute;top:calc(100% + 6px);left:0;z-index:40;width:min(260px,calc(100vw - 40px));padding:12px 12px 10px;border-radius:16px;background:#fff;border:1px solid var(--line);box-shadow:0 12px 32px rgba(15,23,42,.14);transform-origin:top left;animation:ymPop .15s ease-out}
   .ymPicker[hidden]{display:none}
-  .ymYears{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}
-  .ymYears::-webkit-scrollbar{display:none}
-  .ymBtn{border:0;border-radius:9px;background:#fff;color:var(--ink);font-size:12.5px;font-weight:700;padding:7px 10px;cursor:pointer;white-space:nowrap;flex:0 0 auto;border:1px solid var(--line)}
-  .ymBtn.active{background:var(--blue);color:#fff;border-color:var(--blue)}
-  .ymMonths{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
-  .ymMonths .ymBtn{padding:7px 0;text-align:center}
+  @keyframes ymPop{from{opacity:0;transform:translateY(-4px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+  @media (prefers-reduced-motion:reduce){.ymPicker{animation:none}}
+  .ymWheels{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:6px;height:180px;margin-bottom:8px}
+  .ymBand{position:absolute;left:0;right:0;top:72px;height:36px;border-radius:10px;background:rgba(37,99,235,.08);border:1px solid rgba(37,99,235,.16);pointer-events:none;z-index:1}
+  .ymWheel{position:relative;z-index:2;height:180px;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;scroll-snap-type:y mandatory;scrollbar-width:none;-ms-overflow-style:none;-webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 32%,#000 68%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0%,#000 32%,#000 68%,transparent 100%)}
+  .ymWheel::-webkit-scrollbar{display:none}
+  .ymSpacer{height:72px;flex:0 0 auto;pointer-events:none}
+  .ymItem{display:flex;align-items:center;justify-content:center;width:100%;height:36px;padding:0;border:0;background:transparent;font:inherit;font-size:16px;font-weight:700;letter-spacing:-.2px;color:var(--muted);font-variant-numeric:tabular-nums;scroll-snap-align:center;cursor:pointer;user-select:none;-webkit-user-select:none;transform-origin:50% 50%;will-change:transform,opacity}
+  .ymItem.active{color:var(--blue);font-weight:800}
+  .ymItem:focus-visible{outline:2px solid var(--blue);outline-offset:-2px;border-radius:8px}
+  .ymFoot{display:flex;gap:6px;padding-top:8px;border-top:1px solid var(--line)}
+  .ymFootBtn{height:38px;border-radius:11px;font:inherit;font-size:13.5px;font-weight:800;cursor:pointer;border:0;transition:transform .1s ease}
+  .ymFootBtn:active{transform:scale(.97)}
+  .ymCancel{flex:0 0 auto;padding:0 18px;background:var(--panel);color:#475569}
+  .ymCancel:active{background:#e2e8f0}
+  .ymApply{flex:1;background:var(--blue);color:#fff;box-shadow:0 3px 10px rgba(62,106,225,.26)}
+  .ymApply:active{background:#3058c9}
   .carBadge{display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:6px;font-size:10.5px;font-weight:800;line-height:1;background:#f1f5f9;color:#475569}
   .carBadge.tesla{background:var(--blue-soft);color:var(--blue)}
   .calNav{display:flex;align-items:center;gap:4px}
@@ -273,7 +285,7 @@
   <div class="hLeft">
     <a class="iconBtn iconOnly" id="statsBtn" href="stats.html" aria-label="통계" title="통계 대시보드"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></a>
   </div>
-  <div class="hTitle">Days 달력<span class="ver">v.055</span></div>
+  <div class="hTitle">Days 달력<span class="ver">v.056</span></div>
   <div class="hBtns">
     <button class="iconBtn iconOnly" id="searchBtn" type="button" aria-label="장소 검색" aria-expanded="false" title="장소 검색"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button>
     <div class="cfgWrap">
@@ -378,10 +390,17 @@
       <button class="navBtn" id="nextMon" type="button" aria-label="다음 달"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
       <button class="todayBtn" id="todayBtn" type="button">오늘</button>
     </div>
-  </div>
-  <div class="ymPicker" id="ymPicker" hidden>
-    <div class="ymYears" id="ymYears"></div>
-    <div class="ymMonths" id="ymMonths"></div>
+    <div class="ymPicker" id="ymPicker" role="dialog" aria-label="연월 선택" hidden>
+      <div class="ymWheels">
+        <div class="ymBand" aria-hidden="true"></div>
+        <div class="ymWheel" id="ymYearWheel" aria-label="연도"></div>
+        <div class="ymWheel" id="ymMonthWheel" aria-label="월"></div>
+      </div>
+      <div class="ymFoot">
+        <button class="ymFootBtn ymCancel" id="ymCloseBtn" type="button">닫기</button>
+        <button class="ymFootBtn ymApply" id="ymApplyBtn" type="button">이동</button>
+      </div>
+    </div>
   </div>
   <div class="calSummary" id="calSummary" hidden></div>
   <div class="wkRow"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
@@ -1900,42 +1919,169 @@
     else setTimeout(run, 1200);
   }
 
+  /* v.056: 연·월 인라인 드럼 휠 피커 — 제목 아래 플로팅 팝오버, 두 개의 세로 스냅 휠 */
   const maxY = Number(todayStr.slice(0, 4));
   const minY = 2017;
+  const YM_ITEM_H = 36;
   let pickY = viewY;
-  function renderYmPicker() {
-    const yrs = $('ymYears'), mos = $('ymMonths');
-    yrs.innerHTML = '';
-    for (let y = maxY; y >= minY; y--) {
+  let pickM = viewM;
+  let ymBuilt = false;
+  let ymYearItems = [], ymMonthItems = [];
+  let ymYearIdx = 0, ymMonthIdx = 0;
+  let ymSuppressTick = false; // 여는 순간의 프로그래밍 스크롤에는 진동을 울리지 않는다
+  let ymRaf = { y: 0, m: 0 };
+  let ymSwallowClick = false;
+  const ymClampIdx = (i, n) => Math.max(0, Math.min(n - 1, i));
+  const ymTick = () => { try { if (navigator.vibrate) navigator.vibrate(6); } catch (e) {} };
+
+  function buildYmPicker() {
+    const yw = $('ymYearWheel'), mw = $('ymMonthWheel');
+    yw.innerHTML = ''; mw.innerHTML = '';
+    const top = document.createElement('div'); top.className = 'ymSpacer'; yw.appendChild(top);
+    for (let y = minY; y <= maxY; y++) {
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = 'ymBtn' + (y === pickY ? ' active' : '');
+      b.className = 'ymItem';
+      b.dataset.v = String(y);
       b.textContent = `${y}년`;
-      b.addEventListener('click', () => { pickY = y; renderYmPicker(); });
-      yrs.appendChild(b);
+      b.addEventListener('click', () => ymSnapTo(yw, y - minY));
+      yw.appendChild(b);
+      ymYearItems.push(b);
     }
-    mos.innerHTML = '';
+    const bot = document.createElement('div'); bot.className = 'ymSpacer'; yw.appendChild(bot);
+    const mtop = document.createElement('div'); mtop.className = 'ymSpacer'; mw.appendChild(mtop);
     for (let m = 1; m <= 12; m++) {
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = 'ymBtn' + (pickY === viewY && m === viewM ? ' active' : '');
+      b.className = 'ymItem';
+      b.dataset.v = String(m);
       b.textContent = `${m}월`;
-      b.addEventListener('click', () => {
-        viewY = pickY;
-        viewM = m;
-        $('ymPicker').hidden = true;
-        $('calTitleBtn').setAttribute('aria-expanded', 'false');
-        renderCal();
-        loadMonth(viewY, viewM).then(schedulePrefetch);
+      b.addEventListener('click', () => ymSnapTo(mw, m - 1));
+      mw.appendChild(b);
+      ymMonthItems.push(b);
+    }
+    const mbot = document.createElement('div'); mbot.className = 'ymSpacer'; mw.appendChild(mbot);
+    yw.addEventListener('scroll', () => ymOnScroll('y'), { passive: true });
+    mw.addEventListener('scroll', () => ymOnScroll('m'), { passive: true });
+    ymBuilt = true;
+  }
+
+  function ymPaint(items, wheel) {
+    const center = wheel.scrollTop / YM_ITEM_H;
+    for (let i = 0; i < items.length; i++) {
+      const d = i - center;
+      const ad = Math.abs(d);
+      const el = items[i];
+      el.style.opacity = ad < 0.01 ? '' : Math.max(0.25, 1 - ad * 0.30).toFixed(2);
+      if (ad < 0.01) {
+        el.style.transform = '';
+      } else {
+        const sc = Math.max(0.80, 1 - ad * 0.08);
+        const rx = Math.max(-60, Math.min(60, -d * 20));
+        el.style.transform = `rotateX(${rx.toFixed(1)}deg) scale(${sc.toFixed(3)})`;
+      }
+    }
+    return ymClampIdx(Math.round(center), items.length);
+  }
+
+  function ymSetActive(items, idx) {
+    for (let i = 0; i < items.length; i++) items[i].classList.toggle('active', i === idx);
+  }
+
+  function ymOnScroll(which) {
+    if (which === 'y') {
+      if (ymRaf.y) return;
+      ymRaf.y = requestAnimationFrame(() => {
+        ymRaf.y = 0;
+        const yw = $('ymYearWheel');
+        const idx = ymPaint(ymYearItems, yw);
+        if (idx !== ymYearIdx) {
+          ymYearIdx = idx;
+          pickY = minY + idx;
+          ymSetActive(ymYearItems, idx);
+          if (!ymSuppressTick) ymTick();
+        }
       });
-      mos.appendChild(b);
+    } else {
+      if (ymRaf.m) return;
+      ymRaf.m = requestAnimationFrame(() => {
+        ymRaf.m = 0;
+        const mw = $('ymMonthWheel');
+        const idx = ymPaint(ymMonthItems, mw);
+        if (idx !== ymMonthIdx) {
+          ymMonthIdx = idx;
+          pickM = idx + 1;
+          ymSetActive(ymMonthItems, idx);
+          if (!ymSuppressTick) ymTick();
+        }
+      });
     }
   }
+
+  function ymSnapTo(wheel, idx) {
+    wheel.scrollTo({ top: idx * YM_ITEM_H, behavior: 'smooth' });
+  }
+
+  function ymPosition(y, m) {
+    if (!ymBuilt) buildYmPicker();
+    const yw = $('ymYearWheel'), mw = $('ymMonthWheel');
+    const yi = ymClampIdx(y - minY, ymYearItems.length);
+    const mi = ymClampIdx(m - 1, ymMonthItems.length);
+    pickY = minY + yi; pickM = mi + 1;
+    ymYearIdx = yi; ymMonthIdx = mi;
+    ymSuppressTick = true;
+    yw.scrollTop = yi * YM_ITEM_H;
+    mw.scrollTop = mi * YM_ITEM_H;
+    ymPaint(ymYearItems, yw);
+    ymPaint(ymMonthItems, mw);
+    ymSetActive(ymYearItems, yi);
+    ymSetActive(ymMonthItems, mi);
+    requestAnimationFrame(() => requestAnimationFrame(() => { ymSuppressTick = false; }));
+  }
+
+  function openYmPicker() {
+    $('ymPicker').hidden = false;
+    $('calTitleBtn').setAttribute('aria-expanded', 'true');
+    ymPosition(viewY, viewM);
+  }
+
+  function closeYmPicker() {
+    if ($('ymPicker').hidden) return;
+    $('ymPicker').hidden = true;
+    $('calTitleBtn').setAttribute('aria-expanded', 'false');
+  }
+
+  function applyYmPicker() {
+    viewY = pickY;
+    viewM = pickM;
+    closeYmPicker();
+    renderCal();
+    loadMonth(viewY, viewM).then(schedulePrefetch);
+  }
+
   $('calTitleBtn').addEventListener('click', () => {
-    const open = $('ymPicker').hidden;
-    $('ymPicker').hidden = !open;
-    $('calTitleBtn').setAttribute('aria-expanded', open ? 'true' : 'false');
-    if (open) { pickY = viewY; renderYmPicker(); }
+    if ($('ymPicker').hidden) openYmPicker(); else closeYmPicker();
+  });
+  $('ymCloseBtn').addEventListener('click', closeYmPicker);
+  $('ymApplyBtn').addEventListener('click', applyYmPicker);
+
+  // 바깥 탭 / Esc 닫기 — 이번 탭의 클릭이 달력 뒤쪽 버튼(이전·다음 달 등)에 전달되지 않게 삼킨다
+  document.addEventListener('pointerdown', (e) => {
+    if ($('ymPicker').hidden) return;
+    const t = e.target;
+    if (t && t.closest && (t.closest('#ymPicker') || t.closest('#calTitleBtn'))) return;
+    closeYmPicker();
+    ymSwallowClick = true;
+    setTimeout(() => { ymSwallowClick = false; }, 400);
+  }, true);
+  document.addEventListener('click', (e) => {
+    if (!ymSwallowClick) return;
+    ymSwallowClick = false;
+    e.stopPropagation();
+    e.preventDefault();
+  }, true);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !$('ymPicker').hidden) closeYmPicker();
   });
 
   $('prevMon').addEventListener('click', () => { viewM--; if (viewM < 1) { viewM = 12; viewY--; } renderCal(); loadMonth(viewY, viewM).then(schedulePrefetch); });
