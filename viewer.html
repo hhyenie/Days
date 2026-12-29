@@ -17,7 +17,7 @@
   *{box-sizing:border-box}
   [hidden]{display:none!important}
   html,body{height:100%;margin:0;overflow:hidden;background:var(--ink);color:#0f172a;
-    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",sans-serif;
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
     -webkit-text-size-adjust:100%}
   button{font:inherit;cursor:pointer}
   #app{position:fixed;inset:0}
@@ -132,7 +132,7 @@
     border-radius:0;box-shadow:none}
   /* 윗카드와의 이음새: 서브픽셀 반올림으로 지도 한 줄이 비치는 것을 막는 흰 겹침 띠 */
   #sheetFooter::before{content:'';position:absolute;left:0;right:0;top:-4px;height:5px;background:#fff;pointer-events:none}
-  #summary2{touch-action:none}
+  #summary2{touch-action:pan-x}
   #panel:not(.docked) .ytCh{touch-action:none}
   #tabsRow.menuModeRow{display:flex;gap:4px;padding:3px;margin:4px 4px 6px;
     background:#f1f5f9;border-radius:999px}
@@ -341,7 +341,9 @@
   .details2.open{padding:2px 2px 4px}
   .metaRow{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-top:2px}
   .title2{font-size:15px;line-height:18px;min-height:18px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .time2{font-size:11.5px;line-height:14px;min-height:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+  .time2{display:block;font-size:11.5px;line-height:14px;min-height:14px;color:var(--muted);white-space:nowrap;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;touch-action:pan-x;text-overflow:clip;font-variant-numeric:tabular-nums}
+  .time2::-webkit-scrollbar{display:none}
+  .time2.tm2Overflow:not(.tm2End){mask-image:linear-gradient(to right,#000 calc(100% - 20px),transparent 100%);-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 20px),transparent 100%)}
   .route2{font-size:12.5px;color:#334155;font-weight:600;line-height:1.45;margin-top:6px;word-break:keep-all}
   .stats2{font-size:12.5px;color:var(--muted);line-height:1.5;margin-top:2px;word-break:keep-all}
 
@@ -691,7 +693,7 @@
   <div id="mapArea">
     <div id="topSheet">
       <a id="topBackCal" href="index.html" aria-label="달력으로" title="달력으로">← 달력</a>
-      <div id="topSheetTitle"><span>Days 지도</span><span class="ver">v.682</span></div>
+      <div id="topSheetTitle"><span>Days 지도</span><span class="ver">v.683</span></div>
       <div class="topRight">
       <button id="menuTop" class="topBtn" type="button" aria-label="설정" title="설정" aria-haspopup="true" aria-expanded="false" aria-controls="topMenu"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="menuDots"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></g></svg></button>
       <div id="topMenu" hidden>
@@ -872,7 +874,7 @@
         </div>
       </div>
       <div class="ldPill">
-        <div class="ldVer">v682</div>
+        <div class="ldVer">v683</div>
         <div class="ldTL" id="ldTL" data-tl="off" aria-hidden="true" hidden><i class="ldTLLight red"></i><i class="ldTLLight yellow"></i><i class="ldTLLight green"></i></div>
         <div class="ldStage" aria-hidden="true">
           <div class="ldWind"><i></i><i></i><i></i></div>
@@ -6361,13 +6363,23 @@ function fmtDateRange(a, b) {
   if (!d2 || d2 === d1) return d1;
   return d1.slice(0, 4) === d2.slice(0, 4) ? (d1 + ' ~ ' + d2.slice(5)) : (d1 + ' ~ ' + d2);
 }
+function syncTm2Fade() {
+  const el = $('tm2');
+  if (!el) return;
+  const over = el.scrollWidth > el.clientWidth + 1;
+  el.classList.toggle('tm2Overflow', over);
+  el.classList.toggle('tm2End', over && (el.scrollLeft + el.clientWidth >= el.scrollWidth - 2));
+}
 function updateMeta() {
   const sel = selectedTrips();
   const _metaKey = (state.trips || []).map(t => t.id).join(',') + '|' + (state.selectedIds ? state.selectedIds.join(',') : 'all') + '|' + (state.title || '');
   if (window.__metaKey === _metaKey && window.__metaTripsRef === state.trips && sel.length) return;
   window.__metaKey = _metaKey; window.__metaTripsRef = state.trips;
+  const tm2El = $('tm2');
+  if (tm2El) tm2El.scrollLeft = 0;
   if (!sel.length) {
     $('tt2').textContent = '경로 없음'; $('tm2').textContent = '';
+    syncTm2Fade();
     $('rt2').textContent = ''; $('st2').textContent = ''; renderTpms([]);
     return;
   }
@@ -6407,6 +6419,7 @@ function updateMeta() {
     const odo1 = odoTxtOf(t);
     if (odo1) subParts.push(odo1);
     $('tm2').textContent = subParts.filter(Boolean).join(' · ');
+    syncTm2Fade();
     $('rt2').textContent = ''; $('rt2').hidden = true;
     $('st2').textContent = ''; $('st2').hidden = true;
     renderTpms(sel); if (window.__syncSheetHeight) window.__syncSheetHeight();
@@ -6483,6 +6496,7 @@ function updateMeta() {
      const spanTime = (first.st && last.et) ? (first.st + ' ~ ' + last.et) : (first.st || last.et || '');
     const totalMin = sel.reduce((sum, tr) => sum + ((tr.d != null && isFinite(tr.d)) ? Number(tr.d) : 0), 0);
     $('tm2').textContent = [fmtDateRange(first.dt, last.dt), spanTime, totalMin > 0 ? ('총 ' + fmtDurHm(totalMin)) : '', fmtKm(state.totalKm2) + 'km', chgTxt, odoLast].filter(Boolean).join(' · ');
+    syncTm2Fade();
     $('rt2').textContent = ''; $('rt2').hidden = true;
     $('st2').textContent = ''; $('st2').hidden = true;
     renderTpms(sel); if (window.__syncSheetHeight) window.__syncSheetHeight();
@@ -7637,7 +7651,7 @@ function bindUI() {
     // 모바일 Chrome에서 touch-action:pan-y가 pointermove를 취소(pointercancel)하므로 touchstart/touchmove({passive:false})로 처리
     if (panelEl) {
       let bgActive = false, bgStartY = 0, bgStartX = 0, bgEngaged = false, bgTid = null;
-      const isInteractive = el => !!(el && el.closest && el.closest('input,a,select,textarea,#sheetHandle,.ytProgRow'));
+      const isInteractive = el => !!(el && el.closest && el.closest('input,a,select,textarea,#sheetHandle,.ytProgRow,#tm2'));
       const isScrolled = () => (d2 && d2.scrollTop > 2) || (clipEl && clipEl.scrollTop > 2);
       const getTouch = (list, id) => {
         for (let i = 0; i < list.length; i++) if (list[i].identifier === id) return list[i];
@@ -7965,8 +7979,10 @@ function bindUI() {
     if (state.mode === '2d') setTimeout(() => { try { gmResize2D(); } catch { /* noop */ } }, 80);
     if (state.frameReady) postTo3D({ type: 'days:resize' });
     clearTimeout(window.__sheetResizeT);
-    window.__sheetResizeT = setTimeout(() => { if (window.__syncSheetNow) window.__syncSheetNow(); }, 60);
+    window.__sheetResizeT = setTimeout(() => { if (window.__syncSheetNow) window.__syncSheetNow(); syncTm2Fade(); }, 60);
   });
+  const tm2El = $('tm2');
+  if (tm2El) tm2El.addEventListener('scroll', syncTm2Fade, { passive: true });
 }
 
 /* ================= 시작 ================= */
