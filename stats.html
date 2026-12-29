@@ -128,7 +128,7 @@
 <body>
 <header>
   <a class="iconBtn backBtn" id="backBtn" href="index.html">← 달력</a>
-  <div class="hdrTitle">Days 통계 <span class="ver">v.002</span></div>
+  <div class="hdrTitle">Days 통계 <span class="ver">v.003</span></div>
   <button class="iconBtn iconOnly" id="refreshBtn" type="button" aria-label="새로고침" title="새로고침"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 21H3v-5"/></svg></button>
 </header>
 
@@ -749,10 +749,10 @@
     const cards = [
       { label: '총 주행거리', val: nf(num(s.totalKm), 0) + ' km', sub: num(s.avgKm) > 0 ? `평균 ${nf(s.avgKm, 1)} km/건` : '' },
       { label: '주행 건수', val: ni(num(s.trips)) + '건', sub: num(s.days) > 0 ? `${ni(num(s.days))}일 주행` : '' },
-      { label: '총 소요시간', val: fmtDur(s.totalMin), sub: num(s.avgSpeed) > 0 ? `평균 ${nf(s.avgSpeed, 0)} km/h` : '' },
+      { label: '총 소요시간', val: fmtDayHourMin(s.totalMin), sub: num(s.avgSpeed) > 0 ? `평균 ${nf(s.avgSpeed, 0)} km/h` : '' },
       { label: '평균 전비', val: num(s.avgEff) > 0 ? nf(s.avgEff, 2) + ' km/kWh' : '—', sub: num(s.totalKwh) > 0 ? `${nf(s.totalKwh, 0)} kWh 사용` : '' },
       { label: '충전 총액', val: fmtWon(s.totalFee), sub: num(s.chgCount) > 0 ? `${ni(num(s.chgCount))}회 충전` : '' },
-      { label: '충전 횟수', val: ni(num(s.chgCount)) + '회', sub: num(s.chgPctSum) > 0 ? `배터리 +${nf(s.chgPctSum, 0)}%` : '' },
+      { label: '100km당 충전비', val: num(s.totalFee) > 0 && num(s.totalKm) > 0 ? '₩' + ni(num(s.totalFee) / num(s.totalKm) * 100) : '—', sub: num(s.chgPctSum) > 0 ? `배터리 +${nf(s.chgPctSum, 0)}% 충전` : '' },
       { label: 'FSD 비율', val: fsdPct !== null ? nf(fsdPct, 1) + '%' : '—', sub: num(s.fsdKmTotal) > 0 ? `${nf(s.fsdKmTotal, 0)} km 자율주행` : '' },
       { label: '총 에너지', val: num(s.totalKwh) > 0 ? nf(s.totalKwh, 0) + ' kWh' : '—', sub: num(s.maxSpeed) > 0 ? `최고 ${ni(num(s.maxSpeed))} km/h` : '' }
     ];
@@ -945,8 +945,10 @@
     // 충전소 Top 랭킹 표
     const st = arr(c.stations).map((r) => {
       const o = obj(r);
-      const name = String(o.name ?? '').trim() || '기타/미기재';
-      return { name, count: num(o.count), fee: num(o.fee), isTesla: !!o.isTesla || String(o.name ?? '').trim() === 'TeslaMotors' };
+      const rawName = String(o.name ?? '').trim();
+      const isTesla = !!o.isTesla || rawName === 'TeslaMotors';
+      const name = isTesla ? '슈퍼차저' : (rawName || '기타/미기재');
+      return { name, count: num(o.count), fee: num(o.fee), isTesla };
     }).filter((s) => s.name);
     const stRows = st.slice(0, 15);
     const stationTbl = $('stationTbl'), eStation = $('e_station');
@@ -1394,13 +1396,14 @@
     const tpKeys = ['fl', 'fr', 'rl', 'rr'];
     const tpColors = [BLUE, RED, AMBER, GREEN];
     const tpLabels = ['FL 앞왼쪽', 'FR 앞오른쪽', 'RL 뒤왼쪽', 'RR 뒤오른쪽'];
-    const hasTpms = tp.some((r) => tpKeys.some((k) => r[k] !== null));
+    const tpCapped = tp.length > MAX_MONTHS ? tp.slice(tp.length - MAX_MONTHS) : tp;
+    const hasTpms = tpCapped.some((r) => tpKeys.some((k) => r[k] !== null));
     renderChart('tpms', hasTpms, {
       type: 'line',
       data: {
-        labels: tp.map((r) => fmtYmShort(r.ym)),
+        labels: tpCapped.map((r) => fmtYmShort(r.ym)),
         datasets: tpKeys.map((k, i) => ({
-          label: tpLabels[i], data: tp.map((r) => r[k]),
+          label: tpLabels[i], data: tpCapped.map((r) => r[k]),
           borderColor: tpColors[i], backgroundColor: tpColors[i], borderWidth: 2, tension: 0.3,
           pointRadius: 2.5, pointHoverRadius: 5, pointBackgroundColor: '#fff', pointBorderColor: tpColors[i], pointBorderWidth: 2, spanGaps: true, fill: false
         }))
@@ -1410,7 +1413,7 @@
           legend: LEGEND_BOTTOM,
           tooltip: {
             callbacks: {
-              title: (items) => (tp[items[0].dataIndex] ? fmtYmLong(tp[items[0].dataIndex].ym) : ''),
+              title: (items) => (tpCapped[items[0].dataIndex] ? fmtYmLong(tpCapped[items[0].dataIndex].ym) : ''),
               label: (ctx) => ` ${ctx.dataset.label}: ${ctx.parsed.y === null ? '—' : nf(ctx.parsed.y, 1)}`
             }
           }
@@ -1425,12 +1428,13 @@
       const v = numN(o.estFullRange);
       return { ym: String(o.ym ?? ''), v: (v !== null && v > 0) ? v : null, count: num(o.count) };
     }).filter((r) => r.ym).sort((a, b) => a.ym.localeCompare(b.ym));
-    renderChart('range', rm.some((r) => r.v !== null), {
+    const rmCapped = rm.length > MAX_MONTHS ? rm.slice(rm.length - MAX_MONTHS) : rm;
+    renderChart('range', rmCapped.some((r) => r.v !== null), {
       type: 'line',
       data: {
-        labels: rm.map((r) => fmtYmShort(r.ym)),
+        labels: rmCapped.map((r) => fmtYmShort(r.ym)),
         datasets: [{
-          label: '추정 주행가능거리(km)', data: rm.map((r) => r.v),
+          label: '추정 주행가능거리(km)', data: rmCapped.map((r) => r.v),
           borderColor: BLUE, backgroundColor: 'rgba(62,106,225,.10)', borderWidth: 2.2, tension: 0.3,
           pointRadius: 2.5, pointHoverRadius: 5, pointBackgroundColor: '#fff', pointBorderColor: BLUE, pointBorderWidth: 2, spanGaps: true, fill: true
         }]
@@ -1440,7 +1444,7 @@
           legend: { display: false },
           tooltip: {
             callbacks: {
-              title: (items) => (rm[items[0].dataIndex] ? fmtYmLong(rm[items[0].dataIndex].ym) : ''),
+              title: (items) => (rmCapped[items[0].dataIndex] ? fmtYmLong(rmCapped[items[0].dataIndex].ym) : ''),
               label: (ctx) => ` 100% 환산 ${nf(ctx.parsed.y, 0)} km`
             }
           }
