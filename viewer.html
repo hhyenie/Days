@@ -90,10 +90,12 @@
   .gmCard button:active{filter:brightness(.95)}
 
   /* ---------- 안내 배너 ---------- */
-  #banner{position:absolute;left:8px;right:8px;top:58px;z-index:1000;background:#fff;
+  #banner{position:absolute;left:8px;right:8px;top:calc(64px + env(safe-area-inset-top));z-index:1000;background:#fff;
     color:#0f172a;border:0;box-shadow:0 4px 18px rgba(0,0,0,.12),0 0 1px rgba(0,0,0,.06);border-radius:16px;padding:11px 13px;
     font-size:12.5px;line-height:1.55}
   #bannerMsg{word-break:keep-all}
+  /* 날짜 필이 보이면 배너는 그 아래로 내려 겹치지 않게 */
+  body:has(#datePill:not([hidden])) #banner{top:calc(108px + env(safe-area-inset-top))}
   .brow{display:flex;gap:6px;align-items:center;margin-top:8px}
   .brow input{flex:1;min-width:0;padding:8px 9px;border-radius:9px;border:1px solid var(--line);
     background:#f1f5f9;color:#0f172a;border:1px solid var(--line);font:inherit;font-size:12px}
@@ -134,13 +136,13 @@
   #sheetFooter::before{content:'';position:absolute;left:0;right:0;top:-4px;height:5px;background:#fff;pointer-events:none}
   #summary2{touch-action:none}
   #panel:not(.docked) .ytCh{touch-action:none}
-  #datePill{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:960;
-    height:46px;padding:0 16px 0 13px;display:inline-flex;align-items:center;justify-content:center;gap:7px;
-    background:#fff;color:#0f172a;border-radius:12px;font-size:14.5px;font-weight:800;
+  #datePill{position:absolute;top:calc(64px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:960;
+    height:36px;padding:0 13px 0 11px;display:inline-flex;align-items:center;justify-content:center;gap:5px;
+    background:#fff;color:#0f172a;border-radius:999px;font-size:13px;font-weight:800;
     box-shadow:0 2px 10px rgba(0,0,0,.09),0 0 1px rgba(0,0,0,.06);
     white-space:nowrap;pointer-events:auto;text-decoration:none;cursor:pointer;
     font-variant-numeric:tabular-nums;letter-spacing:-.2px;-webkit-tap-highlight-color:transparent}
-  #datePill .dpCalIc{width:22px;height:22px;flex:0 0 auto;display:block}
+  #datePill .dpCalIc{width:17px;height:17px;flex:0 0 auto;display:block}
   #datePill:active{transform:translateX(-50%) scale(.96)}
   @keyframes dpFlip{0%{transform:translateX(-50%) scale(.88) translateY(-4px);opacity:.4}55%{transform:translateX(-50%) scale(1.07) translateY(0);opacity:1}100%{transform:translateX(-50%) scale(1) translateY(0);opacity:1}}
   #datePill.dpFlip{animation:dpFlip .45s cubic-bezier(.22,1,.36,1)}
@@ -383,7 +385,7 @@
     background:rgba(15,23,42,.12);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);
     opacity:0;pointer-events:none;transition:opacity .4s ease}
   #loadOverlay.on{opacity:1;pointer-events:auto}
-  body:has(#loadOverlay.on) #panel,body:has(#loadOverlay.on) #panel *,body:has(#loadOverlay.on) .topRight,body:has(#loadOverlay.on) .topLeft,
+  body:has(#loadOverlay.on) #panel,body:has(#loadOverlay.on) #panel *,body:has(#loadOverlay.on) #topSheet,
   body:has(#loadOverlay.on) #banner{pointer-events:none!important}
   #loadOverlay.fast{transition-duration:.25s}
   #loadOverlay.skel{background:#f1f5f9;-webkit-backdrop-filter:none;backdrop-filter:none}
@@ -397,12 +399,18 @@
     animation:ldSkelShimmer 1.6s ease-in-out infinite}
   @keyframes ldSkelShimmer{to{transform:translateX(100%)}}
   .ldSkelBar,.ldSkelCir,.ldSkelPill{background:#e2e8f0;border-radius:999px}
-  .ldSkelTop{position:absolute;z-index:3;top:10px;left:8px;right:8px;display:flex;align-items:center;justify-content:space-between}
-  .ldSkelTopL{display:flex;align-items:center}
-  .ldSkelTopR{display:flex;align-items:center;gap:6px}
+  /* v674: 탑시트(48px 카드) + 그 아래 날짜 필 스켈레톤 */
+  .ldSkelTop{position:absolute;z-index:3;top:calc(8px + env(safe-area-inset-top));left:8px;right:8px;height:48px;
+    display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:center;padding:0 6px;box-sizing:border-box;
+    background:#fff;border-radius:16px;box-shadow:0 4px 14px rgba(0,0,0,.08),0 0 1px rgba(0,0,0,.05)}
+  .ldSkelTopL{display:flex;align-items:center;justify-self:start}
+  .ldSkelTopR{display:flex;align-items:center;gap:6px;justify-self:end}
   .ldSkelCir{width:46px;height:46px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.08),0 0 1px rgba(0,0,0,.05)}
-  .ldSkelDate{position:absolute;left:50%;transform:translateX(-50%);width:136px;height:46px;border-radius:12px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.08),0 0 1px rgba(0,0,0,.05);display:flex;align-items:center;justify-content:center;gap:7px}
-  .ldSkelDateIc{width:20px;height:20px;border-radius:5px;background:#e2e8f0}
+  .ldSkelTop .ldSkelCir{width:46px;height:28px;border-radius:999px;background:#e2e8f0;box-shadow:none}
+  .ldSkelTopR .ldSkelCir{width:28px;height:28px}
+  .ldSkelTopTitle{width:74px;height:14px;border-radius:5px;background:#e2e8f0}
+  .ldSkelDate{position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);width:136px;height:36px;border-radius:999px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.09),0 0 1px rgba(0,0,0,.06);display:flex;align-items:center;justify-content:center;gap:6px}
+  .ldSkelDateIc{width:16px;height:16px;border-radius:5px;background:#e2e8f0}
   .ldSkelDateTxt{width:76px;height:13px;border-radius:5px;background:#e2e8f0}
   .ldSkelSheet{position:absolute;z-index:3;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));
     max-width:560px;margin:0 auto;box-sizing:border-box;background:#fff;
@@ -498,35 +506,47 @@
   #loadOverlay.paused .ldCar,#loadOverlay.paused .ldWheel,#loadOverlay.paused .ldRoadDash,#loadOverlay.paused .ldWind i,#loadOverlay.paused .ldShadow,#loadOverlay.paused .ldDot{animation-play-state:paused!important}
   #loadOverlay[data-tl="red"] .ldCar,#loadOverlay[data-tl="red"] .ldWheel,#loadOverlay[data-tl="red"] .ldRoadDash,#loadOverlay[data-tl="red"] .ldWind i,#loadOverlay[data-tl="red"] .ldShadow{animation-play-state:paused!important}
   @media (prefers-reduced-motion: reduce){.ldDot,.ldCar,.ldWheel,.ldRoadDash,.ldWind i,.ldShadow{animation-duration:3s}}
-  .topLeft{position:absolute;top:10px;left:8px;z-index:960}
-  .topRight{position:absolute;top:10px;right:8px;z-index:960;display:flex;gap:6px}
+  /* ---------- v674: 상단 플로팅 탑시트 (바텀시트와 같은 카드 스타일) ---------- */
+  #topSheet{position:absolute;top:calc(8px + env(safe-area-inset-top));left:8px;right:8px;z-index:965;
+    max-width:560px;margin:0 auto;height:48px;box-sizing:border-box;
+    display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;padding:0 6px;
+    border-radius:16px;background:#fff;color:#0f172a;
+    box-shadow:0 4px 14px rgba(0,0,0,.09),0 0 1px rgba(0,0,0,.06);
+    pointer-events:auto;
+    transition:opacity .35s ease,transform .35s ease,visibility 0s linear 0s}
+  #topBackCal{justify-self:start;display:inline-flex;align-items:center;height:32px;padding:0 11px;
+    border:1px solid #eceef1;border-radius:999px;background:#fff;color:#0f172a;
+    font-size:12.5px;font-weight:700;line-height:1;text-decoration:none;white-space:nowrap;
+    box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  #topBackCal:active{transform:scale(.96);background:#f8fafc}
+  #topSheetTitle{justify-self:center;font-size:15px;font-weight:800;letter-spacing:-.2px;
+    color:#0f172a;white-space:nowrap;pointer-events:none;user-select:none;-webkit-user-select:none}
+  .topRight{position:static;justify-self:end;display:flex;align-items:center;justify-content:flex-end;gap:6px}
+  #topSheet #menuTop{width:36px;height:36px;background:transparent;box-shadow:none;color:#0f172a}
+  #topSheet #menuTop:active{transform:none;background:#f1f5f9}
   .topBtn{border:0;
     background:#fff;color:#111;border-radius:50%;
     width:46px;height:46px;padding:0;display:inline-flex;align-items:center;justify-content:center;
     box-shadow:0 2px 10px rgba(0,0,0,.09),0 0 1px rgba(0,0,0,.06);cursor:pointer}
   .topBtn:active{transform:scale(.94)}
-  #refreshTop{position:relative;overflow:visible}
-  /* ---------- 버전 업데이트 미니 토스트 (상단 중앙, 스켈레톤이 걷힌 뒤 2초) ---------- */
-  #verToast{position:fixed;top:64px;left:50%;z-index:1100;
+  /* ---------- v674: 접힌(0단계) 바텀시트 당겨서 새로고침 안내 필 ---------- */
+  #ptrHint{position:fixed;left:50%;top:0;z-index:1100;
     display:inline-flex;align-items:center;justify-content:center;gap:5px;
-    max-width:calc(100vw - 128px);padding:8px 14px;border-radius:999px;box-sizing:border-box;
+    padding:8px 14px;border-radius:999px;box-sizing:border-box;
     background:rgba(15,23,42,.76);color:#fff;
     -webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);
     box-shadow:0 6px 20px rgba(15,23,42,.22),inset 0 0 0 1px rgba(255,255,255,.12);
     font-size:12.5px;font-weight:700;letter-spacing:-.01em;line-height:1;white-space:nowrap;
     pointer-events:none;user-select:none;-webkit-user-select:none;
-    opacity:0;transform:translate(-50%,-10px) scale(.96);visibility:hidden;
-    transition:opacity .24s ease,transform .3s cubic-bezier(.22,1,.36,1),visibility 0s linear .3s;
+    opacity:0;transform:translate(-50%,-100%) scale(.94);visibility:hidden;
+    transition:opacity .18s ease,transform .24s cubic-bezier(.22,1,.36,1),background .16s ease,box-shadow .16s ease,visibility 0s linear .24s;
     will-change:opacity,transform}
-  #verToast.show{opacity:1;transform:translate(-50%,0) scale(1);visibility:visible;
-    transition:opacity .24s ease,transform .3s cubic-bezier(.22,1,.36,1),visibility 0s linear 0s}
-  #verToast[hidden]{display:none!important}
-  /* 안내 배너(상단 58px)가 떠 있으면 배너를 가리지 않게 그 아래로 */
-  body:has(#banner:not([hidden])) #verToast{top:166px}
-  #refreshTop svg{width:22px;height:22px;display:block}
-  #refreshVer{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-    font-size:9px;font-weight:800;line-height:1;padding-top:1px;color:#111;
-    pointer-events:none;font-variant-numeric:tabular-nums}
+  #ptrHint.show{opacity:1;visibility:visible;transform:translate(-50%,-100%) scale(1);
+    transition:opacity .12s ease,transform .24s cubic-bezier(.22,1,.36,1),background .16s ease,box-shadow .16s ease,visibility 0s linear 0s}
+  #ptrHint.armed{background:#2563eb;box-shadow:0 6px 22px rgba(37,99,235,.4),inset 0 0 0 1px rgba(255,255,255,.22)}
+  #ptrHint .ptrIc{display:inline-block;font-size:13px;line-height:1}
+  #ptrHint.busy .ptrIc{animation:ptrSpin .7s linear infinite}
+  @keyframes ptrSpin{to{transform:rotate(360deg)}}
   #menuTop svg{width:21px;height:21px;display:block}
   #menuTop svg[hidden]{display:none!important}
   #menuTop .menuDots,#menuTop .menuX{transform-origin:12px 12px;transition:opacity .22s ease,transform .3s cubic-bezier(.34,1.4,.64,1)}
@@ -538,7 +558,7 @@
     background:#fff;border:0;border-radius:12px;
     filter:drop-shadow(0 6px 18px rgba(15,23,42,.16)) drop-shadow(0 0 1px rgba(0,0,0,.09))}
   #topMenu[hidden]{display:none!important}
-  #topMenu::before{content:"";position:absolute;top:-5px;right:18px;width:10px;height:10px;
+  #topMenu::before{content:"";position:absolute;top:-5px;right:19px;width:10px;height:10px;
     transform:rotate(45deg);background:#fff;border-radius:2px 0 0 0}
   .topMenuItem{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;
     padding:11px 12px;border:0;border-radius:11px;background:transparent;color:#0f172a;
@@ -639,8 +659,8 @@
   #tr2.navFloat.on .trOn{display:block}
   #tr2.navFloat.on .trOff{display:none}
   .navFloat[hidden]{display:none}
-  /* 고속도로 녹색 거리 이정표 (좌상단 새로고침 아래 · 왼쪽에서 슬라이드 인/아웃) */
-  #hwySign{position:absolute;top:64px;left:8px;z-index:890;pointer-events:none;
+  /* 고속도로 녹색 거리 이정표 (날짜 필 아래 · 왼쪽에서 슬라이드 인/아웃) */
+  #hwySign{position:absolute;top:calc(108px + env(safe-area-inset-top));left:8px;z-index:890;pointer-events:none;
     padding:2.5px;border-radius:8px;background:#006b3f;
     box-shadow:0 4px 12px rgba(0,0,0,.26),0 1px 2px rgba(0,0,0,.2);
     opacity:0;transform:translateX(-115%);visibility:hidden;
@@ -659,12 +679,12 @@
   .hwyName{flex:0 0 auto}
   .hwyDist{font-variant-numeric:tabular-nums;text-align:right;flex:none}
   /* 지도 터치 시 UI 숨김/표시 */
-  #datePill,.topLeft,.topRight{transition:opacity .35s ease,transform .35s ease,visibility 0s linear 0s}
+  #datePill{transition:opacity .35s ease,transform .35s ease,visibility 0s linear 0s}
   body.uiHidden #hwySign,body.uiHidden #hwySign.on{opacity:0;transform:translateX(-115%);pointer-events:none!important;visibility:hidden;
     transition:transform .35s ease,opacity .28s ease,visibility 0s linear .35s}
   body.uiHidden #datePill{opacity:0;transform:translate(-50%,-10px);pointer-events:none!important;visibility:hidden;
     transition:opacity .35s ease,transform .35s ease,visibility 0s linear .35s}
-  body.uiHidden .topLeft,body.uiHidden .topRight{
+  body.uiHidden #topSheet{
     opacity:0;transform:translateY(-10px);pointer-events:none!important;visibility:hidden;
     transition:opacity .35s ease,transform .35s ease,visibility 0s linear .35s}
   body.uiHidden #panel{opacity:0;transform:translateY(14px);pointer-events:none!important;visibility:hidden;
@@ -682,14 +702,12 @@
 </head>
 <body data-mode="2d">
 <div id="app">
-  <div id="verToast" role="status" aria-live="polite" hidden></div>
+  <div id="ptrHint" aria-hidden="true"><span class="ptrIc" id="ptrIc">↓</span><span id="ptrTxt">당겨서 새로고침</span></div>
   <div id="mapArea">
-    <a id="datePill" href="index.html" aria-label="Days 열기" title="Days 열기" aria-live="polite" hidden></a>
-    <div class="topLeft">
-      <button id="refreshTop" class="topBtn" type="button" aria-label="새로고침" title="새로고침"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rotate-cw" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg><span id="refreshVer" aria-hidden="true">3</span></button>
-    </div>
-    <div id="hwySign" aria-hidden="true"><div class="hwyInner" id="hwySignInner"></div></div>
-    <div class="topRight">
+    <div id="topSheet">
+      <a id="topBackCal" href="index.html" aria-label="달력으로" title="달력으로">← 달력</a>
+      <div id="topSheetTitle">Days 지도</div>
+      <div class="topRight">
       <button id="menuTop" class="topBtn" type="button" aria-label="메뉴" title="메뉴" aria-haspopup="true" aria-expanded="false" aria-controls="topMenu"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="menuDots"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></g><g class="menuX"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></g></svg></button>
       <div id="topMenu" hidden>
         <div id="tabsRow" class="menuModeRow">
@@ -717,9 +735,12 @@
           <button type="button" data-mt="hybrid" style="flex:1;padding:5px 0;border:0;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;background:#f1f5f9;color:#334155">위성</button>
           <button type="button" data-mt="terrain" style="flex:1;padding:5px 0;border:0;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;background:#f1f5f9;color:#334155">지형</button>
         </div>
-        <div class="topMenuVer">Version 673</div>
+        <div class="topMenuVer">Version 674</div>
       </div>
     </div>
+    </div>
+    <a id="datePill" href="index.html" aria-label="Days 열기" title="Days 열기" aria-live="polite" hidden></a>
+    <div id="hwySign" aria-hidden="true"><div class="hwyInner" id="hwySignInner"></div></div>
     <div id="gmapLightBg" aria-hidden="true" style="position:absolute;inset:0;z-index:0;background:#e8ebe4;pointer-events:none"></div>
     <div id="leafletMap" aria-label="2D 지도"></div>
 
@@ -839,8 +860,9 @@
         </svg>
         <div class="ldSkelTop">
           <div class="ldSkelTopL"><div class="ldSkelCir"></div></div>
+          <div class="ldSkelTopTitle"></div>
+          <div class="ldSkelTopR"><div class="ldSkelCir"></div></div>
           <div class="ldSkelDate"><div class="ldSkelDateIc"></div><div class="ldSkelDateTxt"></div></div>
-          <div class="ldSkelTopR"><div class="ldSkelCir"></div><div class="ldSkelCir"></div></div>
         </div>
         <div class="ldSkelSheet">
           <div class="ldSkelHandle"></div>
@@ -1090,8 +1112,7 @@
       days_daynight: 'tepilot_daynight',
       days_badge_mode: 'tepilot_badge_mode',
       days_map_type: 'tepilot_map_type',
-      days_preload: 'tepilot_preload',
-      days_last_ver: 'tepilot_last_ver'
+      days_preload: 'tepilot_preload'
     };
     for (const nk in COPY) {
       const ov = localStorage.getItem(COPY[nk]);
@@ -1139,7 +1160,6 @@ const state = {
   dur3: null, exporting: false, exporting2d: false, loading: false, pendingZoom3: null, pendingScrub3: null,
   returning: false, zoomAdj: 0, fitAdj: 0, carSize: 100, carAng: null, hSm: null, labels2d: [],
   loadOverlayTimer: 0, loadOverlayHideT: 0, loadOverlayShowT: 0,
-  bootOverlayPending: true, pendingVerToast: '', verToastT: 0, verToastOutT: 0,
   preloadStartTs: 0, tlColorTs: 0, tlColor: 'off', tlTargetF: 0, tlFlipT: 0, tlFinishP: null
 };
 
@@ -2008,9 +2028,9 @@ async function loadData() {
   const rawTo = String(q.get('to') || '').trim();
   const isLatest = rawDay.toLowerCase() === 'latest' || q.get('latest') === '1';
   const isYmd = (v) => /^\d{4}-\d{2}-\d{2}$/.test(v || '');
-  const calTopEl = $('datePill');
+  const calTopEl = $('datePill'), topBackEl = $('topBackCal');
   const setCalHref = (dayVal, fromVal, toVal) => {
-    if (!calTopEl) return;
+    if (!calTopEl && !topBackEl) return;
     const cu = new URL('index.html', location.href);
     if (api) cu.searchParams.set('api', api);
     if (state.k) cu.searchParams.set('k', state.k);
@@ -2024,7 +2044,8 @@ async function loadData() {
     } else if (isYmd(fromVal)) {
       cu.searchParams.set('day', fromVal);
     }
-    calTopEl.href = cu.toString();
+    if (calTopEl) calTopEl.href = cu.toString();
+    if (topBackEl) topBackEl.href = cu.toString();
   };
   const syncCalHrefFromTrips = (list) => {
     const dts = (Array.isArray(list) ? list : []).map(t => String((t && t.dt) || '').trim()).filter(isYmd).sort();
@@ -6668,44 +6689,6 @@ function showLoadOverlay(text, fast) {
   el.classList.add('on');
   el.setAttribute('aria-hidden', 'false');
 }
-/* ================= 버전 업데이트 미니 토스트 ================= */
-const VER_TOAST_MS = 2000;          // 토스트 표시 시간(2초)
-const VER_TOAST_OUT_MS = 320;       // 페이드아웃 후 hidden 처리까지 여유
-const VER_TOAST_AFTER_BOOT_MS = 200; // 스켈레톤 페이드아웃이 시작된 뒤 토스트 등장
-function showVerToast(text) {
-  const t = $('verToast');
-  if (!t || !text) return false;
-  clearTimeout(state.verToastT);
-  clearTimeout(state.verToastOutT);
-  t.textContent = text;
-  t.hidden = false;
-  t.classList.remove('show');
-  void t.offsetWidth; // opacity/transform 전환이 처음부터 시작되도록 강제 리플로우
-  t.classList.add('show');
-  state.verToastT = setTimeout(() => {
-    t.classList.remove('show');
-    state.verToastOutT = setTimeout(() => { t.hidden = true; }, VER_TOAST_OUT_MS);
-  }, VER_TOAST_MS);
-  return true;
-}
-function flushPendingVerToast() {
-  const msg = state.pendingVerToast;
-  if (!msg) return false;
-  state.pendingVerToast = '';
-  return showVerToast(msg);
-}
-function queueVerToastFromStorage(storage, curVer) {
-  // 첫 방문(이전 버전 없음)은 토스트 없이 조용히 저장만, 버전이 바뀐 재방문만 대기시킨다
-  let prevVer = null;
-  try { prevVer = storage.getItem('days_last_ver'); } catch { /* noop */ }
-  const changed = !!(prevVer && String(prevVer) !== String(curVer));
-  if (prevVer !== String(curVer)) {
-    try { storage.setItem('days_last_ver', String(curVer)); } catch { /* noop */ }
-  }
-  if (changed) state.pendingVerToast = '✨ v' + curVer + ' 업데이트됨';
-  else state.pendingVerToast = '';
-  return changed;
-}
 function hideLoadOverlay(fast) {
   const el = $('loadOverlay');
   if (!el) return;
@@ -6717,15 +6700,6 @@ function hideLoadOverlay(fast) {
   el.classList.toggle('fast', !!fast);
   el.classList.remove('on');
   el.setAttribute('aria-hidden', 'true');
-  // 첫 스켈레톤 오버레이가 걷힌 뒤에야 버전 업데이트 토스트를 띄운다(오버레이 아래에서 묻히지 않게)
-  if (state.bootOverlayPending) {
-    state.bootOverlayPending = false;
-    if (state.pendingVerToast) {
-      clearTimeout(state.verToastT);
-      clearTimeout(state.verToastOutT);
-      state.verToastT = setTimeout(flushPendingVerToast, VER_TOAST_AFTER_BOOT_MS);
-    }
-  }
 }
 function hideInitialOverlayWhen2DReady() {
   // 초기 평면모드: 경로·라벨이 그려지고 첫 화면 타일이 올라온 뒤(늦어도 1.5초 뒤) 페이드아웃
@@ -6864,7 +6838,7 @@ function initUiToggle() {
   // 드래그/핀치 및 버튼·패널 주변 18px 안전 여백(오터치 방지)과 구분합니다.
   const PAD = 18;
   const inDeadzone = (x, y) => {
-    const sels = ['#datePill', '.topLeft', '.topRight', '#topMenu', '#tr2', '#sheetUpper', '#sheetFooter'];
+    const sels = ['#topSheet', '#datePill', '#topMenu', '#tr2', '#sheetUpper', '#sheetFooter'];
     for (const s of sels) {
       const el = document.querySelector(s);
       if (!el || el.hidden) continue;
@@ -7416,8 +7390,8 @@ function bindUI() {
       midH = Math.min(fullH, Math.max(midH, prev));
       window.__midCache = { key, h: midH };
     }
-    const topL = document.querySelector('.topLeft');
-    const topLeftBottom = topL ? Math.round(topL.getBoundingClientRect().bottom) : (safeT + 56);
+    // v674: 좌상단 새로고침 버튼 제거 — 기존 버튼 자리(top 10 + 46px)를 그대로 상단 한계로 유지
+    const topLeftBottom = 56;
     const lcEl0 = $('leftFloatCol');
     const lcH = lcEl0 ? (lcEl0.offsetHeight || 232) : 232;
     sheetM = { vh, sheetTop, maxPanelH, safeB, topChromeD, topChromeF, footerD, footerF, fullH, baseF, statH, midH, midNatural, statNatural, topLeftBottom, lcH };
@@ -7533,17 +7507,44 @@ function bindUI() {
   if (sh && d2) {
     let startY = 0, tracking = false, pid = null, lastDy = 0, lastY = 0, lastTs = 0, velY = 0, rafId = 0;
     let dragM = null, startT = 0, dragDocked = false, dragFromBg = false;
+    // v674: 0단계(접힘)에서 시작한 아래 당김 = 당겨서 새로고침
+    const PTR_DY = 80; // 발동 손가락 이동 임계(px)
+    let dragStartStage = 0, dragFromCtrl = false, bgFromCtrl = false, ptrArmed = false;
+    const ptrHintEl = $('ptrHint');
+    const hidePtr = () => { if (ptrHintEl) ptrHintEl.classList.remove('show', 'armed', 'busy'); };
+    const updatePtr = dy => {
+      if (!ptrHintEl) return;
+      if (dy <= 20) { ptrArmed = false; hidePtr(); return; }
+      const r = upperEl.getBoundingClientRect();
+      ptrHintEl.style.top = Math.max(64, Math.round(r.top - 12)) + 'px';
+      const armed = dy >= PTR_DY;
+      if (armed && !ptrArmed) {
+        ptrArmed = true;
+        try { if (navigator.vibrate) navigator.vibrate(10); } catch { /* noop */ }
+      } else if (!armed) ptrArmed = false;
+      const ic = $('ptrIc'), tx = $('ptrTxt');
+      const icTxt = armed ? '↻' : '↓', txTxt = armed ? '놓으면 새로고침' : '당겨서 새로고침';
+      if (ic && ic.textContent !== icTxt) ic.textContent = icTxt;
+      if (tx && tx.textContent !== txTxt) tx.textContent = txTxt;
+      ptrHintEl.classList.toggle('armed', armed);
+      ptrHintEl.classList.add('show');
+    };
     const renderDragFrame = () => {
       rafId = 0;
       if (!tracking || !dragM) return;
       // 접힌 상태(0단계) 아래로는 약한 탄성 저항만, 위로 끌었다 되돌리면 접힘으로 복귀
       if (sheetStage === 0 && lastDy > -8) {
         applySheetTarget(dragM, 0, false);
-        const pull = lastDy > 0 ? Math.min(26, lastDy * 0.3) : 0;
+        const pull = lastDy > 0 ? Math.min(36, lastDy * 0.34) : 0;
         panelEl.style.transform = pull ? `translateY(${pull.toFixed(1)}px)` : '';
         panelEl.style.opacity = '';
+        // 0단계에서 시작한 당김(버튼·슬라이더 등 컨트롤 위 제외)만 새로고침 안내 표시
+        if (dragStartStage === 0 && !dragFromCtrl) updatePtr(lastDy);
+        else hidePtr();
         return;
       }
+      ptrArmed = false;
+      hidePtr();
       panelEl.style.transform = '';
       panelEl.style.opacity = '';
       const rawT = startT - lastDy;
@@ -7556,6 +7557,9 @@ function bindUI() {
     const beginDrag = (y, fromBg) => {
       tracking = true;
       dragFromBg = !!fromBg;
+      dragStartStage = sheetStage;
+      dragFromCtrl = fromBg ? bgFromCtrl : false;
+      ptrArmed = false;
       dragM = getSheetMetrics();
       dragDocked = panelEl.classList.contains('docked');
       startT = [0, dragM.statH, dragM.fullH][sheetStage];
@@ -7598,8 +7602,30 @@ function bindUI() {
       pid = null; dragFromBg = false;
       panelEl.classList.remove('dragging');
       d2.classList.remove('dragging');
+      // v674: 0단계에서 시작해 80px 이상 당겼다 놓으면 하드 새로고침 (1→0 내림 드래그 등은 제외)
+      if (dragStartStage === 0 && !dragFromCtrl && dy >= PTR_DY) {
+        panelEl.style.transition = 'transform .22s cubic-bezier(.22,1,.36,1)';
+        panelEl.style.transform = 'translateY(0px)';
+        panelEl.style.opacity = '';
+        if (ptrHintEl) {
+          const ic = $('ptrIc'), tx = $('ptrTxt');
+          if (ic) ic.textContent = '↻';
+          if (tx) tx.textContent = '새로고침 중…';
+          ptrHintEl.classList.add('show', 'armed', 'busy');
+        }
+        ptrArmed = false;
+        setTimeout(() => {
+          panelEl.style.transition = '';
+          panelEl.style.transform = '';
+          doHardRefresh();
+        }, 180);
+        setTimeout(hidePtr, 2400);
+        return;
+      }
       panelEl.style.transform = '';
       panelEl.style.opacity = '';
+      ptrArmed = false;
+      hidePtr();
       // 핸들 탭(|dy| < 8)만 다음 단계로 순환. 배경 스와이프(fromBg)는 절대 탭으로 오인하지 않는다
       if (!fromBg && Math.abs(dy) < 8) {
         setSheetStage((sheetStage + 1) % 3);
@@ -7629,6 +7655,7 @@ function bindUI() {
       sh.classList.remove('active');
       panelEl.classList.remove('dragging'); d2.classList.remove('dragging');
       panelEl.style.transform = ''; panelEl.style.opacity = '';
+      ptrArmed = false; hidePtr();
       setSheetStage(sheetStage);
     });
     sh.addEventListener('keydown', e => {
@@ -7648,6 +7675,8 @@ function bindUI() {
         if (tracking) return false;
         if (isInteractive(target)) return false;
         bgActive = true; bgStartX = x; bgStartY = y; bgEngaged = false;
+        // v674: 버튼·슬라이더 등 조작 컨트롤 위에서 시작한 당김은 새로고침 대상에서 제외
+        bgFromCtrl = !!(target && target.closest && target.closest('button,a,input,select,textarea,[role="button"],.ytProgRow'));
         return true;
       };
       const moveBg = (x, y, cancelableEvent) => {
@@ -7688,6 +7717,7 @@ function bindUI() {
             sh.classList.remove('active');
             panelEl.classList.remove('dragging'); d2.classList.remove('dragging');
             panelEl.style.transform = ''; panelEl.style.opacity = '';
+            ptrArmed = false; hidePtr();
             setSheetStage(sheetStage);
           } else finishDrag({ pointerId: null, clientY: y });
         }
@@ -7765,7 +7795,6 @@ function bindUI() {
   };
   if (menuTopEl) menuTopEl.addEventListener('click', () => setTopMenu(topMenuEl.hidden));
   // 툴팁은 X 버튼으로만 닫힌다 (밖을 눌러도 닫히지 않음)
-  // 좌상단 새로고침: start.html과 같이 캐시를 피해 최신 버전을 다시 받는다 (api/id/k 등 파라미터는 유지)
   if ($('mapTypeRow')) {
     const allowedMt = new Set(['roadmap', 'hybrid', 'terrain']);
     let savedMt = 'roadmap';
@@ -7849,7 +7878,8 @@ function bindUI() {
       navigator.clipboard.writeText(urlStr).then(done, fallback);
     } else fallback();
   });
-  if ($('refreshTop')) $('refreshTop').addEventListener('click', () => {
+  // v674: 하드 새로고침(캐시 키 삭제 + ?v=Date.now() 재로드) — 0단계 바텀시트 당겨서 새로고침에서 호출
+  const doHardRefresh = () => {
     try {
       const qsR = new URLSearchParams(location.search);
       const rp = apiParamsFromQuery(qsR);
@@ -7862,17 +7892,7 @@ function bindUI() {
     const u = new URL(location.href);
     u.searchParams.set('v', String(Date.now()));
     location.replace(u.toString());
-  });
-  if ($('refreshVer')) {
-    const vFull = String((document.querySelector('.topMenuVer') || {}).textContent || '').trim();
-    const vm = vFull.match(/(\d+)\s*$/);
-    if (vm) {
-      const curVer = vm[1];
-      $('refreshVer').textContent = curVer.slice(-1);
-      // 버전이 바뀐 재방문이면 스켈레톤 오버레이가 걷힌 뒤 상단 미니 토스트로 알린다
-      try { queueVerToastFromStorage(localStorage, curVer); } catch (e) {}
-    }
-  }
+  };
   $('exTop').addEventListener('click', () => {
     setTopMenu(false);
     if (state.mode === '2d' && state.exporting2d) { ex2.cancel = true; return; }
