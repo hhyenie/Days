@@ -9,6 +9,59 @@
 <link rel="icon" type="image/png" sizes="180x180" href="viewer_icon_180.png?v=5">
 <link rel="icon" type="image/png" sizes="512x512" href="viewer_icon_512.png?v=5">
 <link rel="apple-touch-icon" sizes="180x180" href="viewer_icon_180.png?v=5">
+<style id="days-vt">
+@view-transition{navigation:auto}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.32s;animation-timing-function:cubic-bezier(.22,1,.36,1);animation-fill-mode:both}
+html[data-nav="forward"]::view-transition-old(root){animation-name:days-out-left;z-index:1}
+html[data-nav="forward"]::view-transition-new(root){animation-name:days-in-right;z-index:2;box-shadow:-12px 0 32px rgba(15,23,42,.18)}
+html[data-nav="back"]::view-transition-old(root){animation-name:days-out-right;z-index:2;box-shadow:-12px 0 32px rgba(15,23,42,.18)}
+html[data-nav="back"]::view-transition-new(root){animation-name:days-in-left;z-index:1}
+@keyframes days-in-right{from{transform:translateX(100%)}to{transform:translateX(0)}}
+@keyframes days-out-left{from{transform:translateX(0);filter:brightness(1)}to{transform:translateX(-28%);filter:brightness(.92)}}
+@keyframes days-in-left{from{transform:translateX(-28%);filter:brightness(.92)}to{transform:translateX(0);filter:brightness(1)}}
+@keyframes days-out-right{from{transform:translateX(0)}to{transform:translateX(100%)}}
+html.vt-fb[data-nav="forward"]{animation:days-in-right .3s cubic-bezier(.22,1,.36,1) both}
+html.vt-fb[data-nav="back"]{animation:days-in-left-full .3s cubic-bezier(.22,1,.36,1) both}
+@keyframes days-in-left-full{from{transform:translateX(-100%)}to{transform:translateX(0)}}
+@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}html.vt-fb{animation:none!important}}
+</style>
+<script>
+(function(){
+  var R=document.documentElement;
+  function clearNav(){try{delete R.dataset.nav}catch(e){R.removeAttribute('data-nav')}R.classList.remove('vt-fb')}
+  function dirFor(u){if(!u)return'';var p=String(u).split('?')[0].split('#')[0];if(/\/(viewer|stats)\.html$/i.test(p))return'forward';if(/\/index\.html$/i.test(p)||/\/Days\/?$/i.test(p))return'back';return''}
+  try{
+    var d=sessionStorage.getItem('days_nav_dir')||'';
+    if(d){sessionStorage.removeItem('days_nav_dir');R.dataset.nav=d;
+      if(!('onpagereveal' in window)){R.classList.add('vt-fb');setTimeout(clearNav,360)}
+      else{setTimeout(clearNav,480)}
+    }
+  }catch(e){}
+  addEventListener('pageswap',function(e){
+    try{
+      var to=e&&e.activation&&e.activation.entry&&e.activation.entry.url;
+      var d=dirFor(to);
+      if(d){R.dataset.nav=d;sessionStorage.setItem('days_nav_dir',d)}
+    }catch(err){}
+  });
+  addEventListener('pagereveal',function(e){
+    try{
+      if(e&&e.viewTransition&&R.dataset.nav){e.viewTransition.finished.finally(clearNav)}
+      else if(R.dataset.nav){R.classList.add('vt-fb');setTimeout(clearNav,360)}
+    }catch(err){}
+  });
+  document.addEventListener('click',function(e){
+    var a=e.target&&e.target.closest&&e.target.closest('a[href]');
+    if(!a||a.target==='_blank')return;
+    try{
+      var u=new URL(a.href,location.href);
+      if(u.origin!==location.origin)return;
+      var d=dirFor(u.pathname);
+      if(d){sessionStorage.setItem('days_nav_dir',d);R.dataset.nav=d}
+    }catch(err){}
+  },true);
+})();
+</script>
 <style>
   :root{
     --bg:#f7f8fa;--card:#fff;--panel:#f1f5f9;--line:#e8edf3;
@@ -268,7 +321,7 @@
   <div class="hLeft">
     <button class="iconBtn iconOnly" id="searchBtn" type="button" aria-label="장소 검색" aria-expanded="false" title="장소 검색"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button>
   </div>
-  <div class="hTitle">Days 달력<span class="ver">v.049</span></div>
+  <div class="hTitle">Days 달력<span class="ver">v.050</span></div>
   <div class="hBtns">
     <a class="iconBtn iconOnly" id="statsBtn" href="stats.html" aria-label="통계" title="통계 대시보드"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></a>
     <div class="cfgWrap">
