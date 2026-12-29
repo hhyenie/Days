@@ -242,7 +242,7 @@
   #setupCard.open{opacity:1;transform:translateY(0) scale(1);visibility:visible;pointer-events:auto;
     transition:opacity .16s ease,transform .22s cubic-bezier(.22,1,.36,1),visibility 0s linear 0s}
   #setupCard::before{content:"";position:absolute;top:-5px;right:12px;width:10px;height:10px;
-    transform:rotate(45deg);background:#fff;border-radius:2px 0 0 0}
+    transform:rotate(45deg);background:inherit;border-radius:2px 0 0 0}
   #setupCard[hidden]{display:none!important}
   .setupBox{display:flex;flex-direction:column;gap:10px}
   .setupBox label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:5px}
@@ -285,7 +285,7 @@
   <div class="hLeft">
     <a class="iconBtn iconOnly" id="statsBtn" href="stats.html" aria-label="통계" title="통계 대시보드"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></a>
   </div>
-  <div class="hTitle">Days 달력<span class="ver">v.056</span></div>
+  <div class="hTitle">Days 달력<span class="ver">v.057</span></div>
   <div class="hBtns">
     <button class="iconBtn iconOnly" id="searchBtn" type="button" aria-label="장소 검색" aria-expanded="false" title="장소 검색"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button>
     <div class="cfgWrap">
