@@ -110,7 +110,7 @@
   .ymBtn.active{background:var(--blue);color:#fff;border-color:var(--blue)}
   .ymMonths{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
   .ymMonths .ymBtn{padding:7px 0;text-align:center}
-  .carBadge{display:inline-block;padding:1px 6px;border-radius:6px;font-size:10.5px;font-weight:800;background:#f1f5f9;color:#475569}
+  .carBadge{display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:6px;font-size:10.5px;font-weight:800;line-height:1;background:#f1f5f9;color:#475569}
   .carBadge.tesla{background:var(--blue-soft);color:var(--blue)}
   .calNav{display:flex;align-items:center;gap:4px}
   .navBtn{width:32px;height:32px;border:0;border-radius:999px;background:transparent;color:#475569;cursor:pointer;display:grid;place-items:center;transition:background .15s ease,transform .1s ease}
@@ -196,7 +196,9 @@
   .tTop{display:flex;align-items:center;justify-content:space-between;gap:6px}
   .tRoute{font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .tTime{flex:0 0 auto;font-size:11.5px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
-  .tMeta{display:flex;flex-wrap:wrap;gap:4px 8px;font-size:11.5px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;padding-left:14px}
+  .tMeta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:2px;font-size:11.5px;font-weight:600;line-height:1;color:var(--muted);font-variant-numeric:tabular-nums;padding-left:14px}
+  .tMeta>span{display:inline-flex;align-items:center;height:18px;line-height:1}
+  .tMeta .fsdTag{color:#475569;font-weight:700}
   .tripRow.srchRow .tMeta{padding-left:0}
   .tMeta b{color:var(--ink);font-weight:700}
   .tBadge{display:inline-flex;align-items:center;gap:2px;font-size:10.5px;font-weight:800;padding:1px 6px;border-radius:999px;background:#fee2e2;color:var(--red)}
@@ -262,7 +264,7 @@
   <div class="hLeft">
     <button class="iconBtn iconOnly" id="searchBtn" type="button" aria-label="장소 검색" aria-expanded="false" title="장소 검색"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button>
   </div>
-  <div class="hTitle">Days 달력<span class="ver">v.047</span></div>
+  <div class="hTitle">Days 달력<span class="ver">v.048</span></div>
   <div class="hBtns">
     <a class="iconBtn iconOnly" id="statsBtn" href="stats.html" aria-label="통계" title="통계 대시보드"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></a>
     <div class="cfgWrap">
@@ -1661,7 +1663,7 @@
       const metaBits = [
         carStr ? `<span class="${carCls}">${esc(carStr)}</span>` : '',
         battStr ? `<span>🔋 ${battStr}</span>` : '',
-        fsdVal != null && isFinite(fsdVal) ? `<span>FSD ${fsdVal}%</span>` : '',
+        fsdVal != null && isFinite(fsdVal) ? `<span class="fsdTag">FSD ${fsdVal}%</span>` : '',
       ].filter(Boolean).join('');
 
       a.innerHTML = `
