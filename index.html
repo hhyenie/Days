@@ -285,7 +285,7 @@
   <div class="hLeft">
     <a class="iconBtn iconOnly" id="statsBtn" href="stats.html" aria-label="통계" title="통계 대시보드"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></a>
   </div>
-  <div class="hTitle">Days 달력<span class="ver">v.057</span></div>
+  <div class="hTitle">Days 달력<span class="ver">v.058</span></div>
   <div class="hBtns">
     <button class="iconBtn iconOnly" id="searchBtn" type="button" aria-label="장소 검색" aria-expanded="false" title="장소 검색"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button>
     <div class="cfgWrap">
@@ -526,7 +526,9 @@
         const dt = k.slice(CACHE_PREFIX.length);
         const raw = JSON.parse(localStorage.getItem(k) || 'null');
         if (raw && Array.isArray(raw.trips)) {
-          dayStats[dt] = summarizeStats(raw.trips);
+          const st = summarizeStats(raw.trips);
+          if (dayStats[dt] && dayStats[dt].hasChg) st.hasChg = true;
+          dayStats[dt] = st;
           if (raw.trips.some(t => t && (t.enc || t.raw))) {
             try { localStorage.setItem(k, JSON.stringify({ ts: raw.ts || Date.now(), trips: slimTrips(raw.trips) })); } catch (e) {}
           }
@@ -572,6 +574,7 @@
       if (isFinite(f) && f > 0) fee += f;
       if (i < trips.length - 1 && chargeDelta(trips[i], trips[i + 1]) > 0) hasChg = true;
     }
+    if (fee > 0) hasChg = true;
     return { count: trips.length, km: Math.round(km * 10) / 10, hasChg, fee };
   }
 
@@ -1644,7 +1647,11 @@
     checkedIds = new Set([...checkedIds].filter(id => presentIds.has(id)));
     updateActionBar();
     $('dayTitle').textContent = label;
-    if (singleDt) dayStats[singleDt] = summarizeStats(curTrips);
+    if (singleDt) {
+      const st = summarizeStats(curTrips);
+      if (dayStats[singleDt] && dayStats[singleDt].hasChg) st.hasChg = true;
+      dayStats[singleDt] = st;
+    }
     renderCal();
 
     if (!curTrips.length) {
@@ -1909,7 +1916,9 @@
           try {
             const res = await fetchTrips(`day=${encodeURIComponent(todayStr)}`);
             writeCache(todayStr, res.trips || []);
-            dayStats[todayStr] = summarizeStats(res.trips || []);
+            const st = summarizeStats(res.trips || []);
+            if (dayStats[todayStr] && dayStats[todayStr].hasChg) st.hasChg = true;
+            dayStats[todayStr] = st;
             renderCal();
           } catch (e) {}
         }
