@@ -241,7 +241,7 @@
 <header>
   <div class="brand">
     <span>Days</span>
-    <span class="ver">v.040</span>
+    <span class="ver">v.041</span>
   </div>
   <div class="hBtns">
     <button class="iconBtn iconOnly" id="searchBtn" type="button" aria-label="장소 검색" aria-expanded="false" title="장소 검색"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button>
@@ -379,9 +379,9 @@
   const $ = (id) => document.getElementById(id);
   const CACHE_TTL_MS = 60 * 60 * 1000; // 캐시 1시간 지나면 백그라운드 재조회
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const CACHE_PREFIX = 'days_cal_v1_';
-  const MON_CACHE_PREFIX = 'days_mon_v1_';
-  const RNG_CACHE_PREFIX = 'days_rng_v1_';
+  const CACHE_PREFIX = 'days_cal_v2_'; // v.041: chgFee·chgStation 포함 캐시로 교체
+  const MON_CACHE_PREFIX = 'days_mon_v2_';
+  const RNG_CACHE_PREFIX = 'days_rng_v2_';
   const FRESH_MS = 45 * 1000; // 오늘·이번 달도 이 안에서는 재조회 생략 (즉시 표시 유지)
   const qs = new URLSearchParams(location.search);
 
