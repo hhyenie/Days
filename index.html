@@ -273,7 +273,7 @@
   <div class="hLeft">
     <a class="iconBtn iconOnly" id="statsBtn" href="stats.html" aria-label="통계" title="통계 대시보드"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></a>
   </div>
-  <div class="hTitle">Days 달력<span class="ver">v.054</span></div>
+  <div class="hTitle">Days 달력<span class="ver">v.055</span></div>
   <div class="hBtns">
     <button class="iconBtn iconOnly" id="searchBtn" type="button" aria-label="장소 검색" aria-expanded="false" title="장소 검색"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button>
     <div class="cfgWrap">
@@ -753,11 +753,40 @@
     selectRange(rangeStart, rangeEnd);
   }
 
+  /* v.055: 선택한 날짜/기간을 URL(?day= 또는 ?from=&to=)에 replaceState로만 반영한다.
+     - pushState는 쓰지 않는다(히스토리 스택 유지). viewer.html 을 열었다가 Android Chrome 뒤로가기로
+       index.html 이 새로 열려도 같은 날짜/기간으로 복원되도록 현재 항목의 URL만 맞춘다.
+     - 검색 화면이 열려 있으면 ?q=·필터 파라미터를 건드리지 않도록 건너뛴다.
+     - api·k·v 등 다른 파라미터와 history.state(fromSearch·daysView 등)는 그대로 보존한다. */
+  function syncUrlRange(s, e) {
+    if (searchOpen) return;
+    try {
+      const a = isDay(s) ? s : '';
+      const b = isDay(e) ? e : a;
+      if (!a) return;
+      const u = new URL(location.href);
+      if (a === b) {
+        u.searchParams.set('day', a);
+        u.searchParams.delete('from');
+        u.searchParams.delete('to');
+      } else {
+        u.searchParams.set('from', a);
+        u.searchParams.set('to', b);
+        u.searchParams.delete('day');
+      }
+      const next = u.pathname + u.search + u.hash;
+      if (next === location.pathname + location.search + location.hash) return;
+      const st = (history.state && typeof history.state === 'object') ? { ...history.state } : null;
+      history.replaceState(st, '', next);
+    } catch (err) {}
+  }
+
   async function selectRange(fromDt, toDt) {
     const single = fromDt === toDt;
     const label = single ? fmtDayHeading(fromDt) : `${fromDt} ~ ${toDt}`;
     const stillCurrent = () => rangeStart === fromDt && rangeEnd === toDt;
     renderCal();
+    syncUrlRange(fromDt, toDt);
     if (!api || !key) {
       if (!searchOpen) setSetupOpen(true);
       $('dayTitle').textContent = label;
@@ -1205,6 +1234,7 @@
     setSearchMode(false);
     bootCalendar(); // v.034: 검색으로 열린 경우 달력 조회를 이때 처음 시작
     syncUrlQuery(''); // ?q=·필터 파라미터 제거
+    syncUrlRange(rangeStart, rangeEnd); // v.055: 검색 중 지워졌을 수 있는 달력 날짜/기간 파라미터 복원
     clearSearchSavedState();
   }
   /* v.034: 달력(선택 날짜 목록·월 요약) 초기 조회. 검색 스냅샷으로 화면을 복원할 때는 부르지 않아
