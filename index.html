@@ -262,7 +262,7 @@
   <div class="hLeft">
     <button class="iconBtn iconOnly" id="searchBtn" type="button" aria-label="장소 검색" aria-expanded="false" title="장소 검색"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button>
   </div>
-  <div class="hTitle">Days 달력<span class="ver">v.046</span></div>
+  <div class="hTitle">Days 달력<span class="ver">v.047</span></div>
   <div class="hBtns">
     <a class="iconBtn iconOnly" id="statsBtn" href="stats.html" aria-label="통계" title="통계 대시보드"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></a>
     <div class="cfgWrap">
@@ -1644,8 +1644,8 @@
 
       const a = document.createElement('div');
       a.className = 'tripMain';
-      const from = shortPlace(t.aa || t.a, 8) || '출발';
-      const to = shortPlace(t.ba || t.b, 8) || '도착';
+      const from = shortPlace(t.aa || t.a, 40) || '출발';
+      const to = shortPlace(t.ba || t.b, 40) || '도착';
       const timeStr = (t.st && t.et) ? `${t.st}~${t.et}` : (t.st || t.et || '');
       const battStr = (hasBattVal(t.sb) && hasBattVal(t.eb)) ? `${Math.round(Number(t.sb))}→${Math.round(Number(t.eb))}%` : '';
       // 누적 사용률(fr/fp/FSD사용률)은 구간 값이 아니므로 쓰지 않는다.
