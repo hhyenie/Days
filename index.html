@@ -53,6 +53,8 @@
   .mBadge.mEnd{background:#f1f5f9;color:#475569;border-color:#e2e8f0}
   .mBadge.mVia{background:#fef3c7;color:#b45309;border-color:#fde68a}
   a.tripRow{text-decoration:none;color:inherit}
+  /* v.034: 검색 결과 경로 행은 버튼(달력 이동) — 기존 행 스타일 그대로 */
+  button.tripRow{width:100%;font:inherit;color:inherit;text-align:left;cursor:pointer}
   /* v.033: 검색 결과 — 별칭 아래 풀 주소 + 검색어 강조 */
   .srchAddrs{display:flex;flex-direction:column;gap:2px;min-width:0}
   .srchAddr{display:flex;align-items:baseline;gap:5px;min-width:0;font-size:11px;line-height:1.35;color:#64748b;font-weight:600;letter-spacing:-.1px}
@@ -144,10 +146,16 @@
   .dayDiv{display:flex;align-items:center;gap:6px;margin:6px 2px 0;font-size:12.5px;font-weight:800;color:#475569;letter-spacing:-.1px}
   .dayDiv:first-child{margin-top:0}
   .dayDiv::after{content:"";width:5px;height:5px;border-radius:999px;background:var(--blue);opacity:.75}
-  .srchDayHdr{align-self:flex-start;display:inline-flex;align-items:center;gap:4px;margin:4px 0 0 0;padding:5px 9px 5px 11px;border:1px solid var(--blue-line);border-radius:999px;background:var(--blue-soft);color:var(--blue);font:inherit;font-size:12.5px;font-weight:800;letter-spacing:-.1px;line-height:1.3;cursor:pointer;text-align:left}
-  .srchDayHdr:first-child{margin-top:0}
-  .srchDayHdr svg{flex:0 0 auto;opacity:.7}
-  .srchDayHdr:active{transform:scale(.97);background:#dbeafe}
+  /* v.034: 검색 날짜 머리글 — 왼쪽 순수 날짜 라벨 + 오른쪽 달력/경로 타원 버튼 */
+  .srchDayRow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 0 0;min-width:0}
+  .srchDayRow:first-child{margin-top:0}
+  .srchDayLbl{font-size:12.5px;font-weight:800;color:#475569;letter-spacing:-.1px;line-height:1.3;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .srchDayBtns{display:flex;align-items:center;gap:5px;flex:0 0 auto}
+  .srchDayBtn{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;height:26px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;background:#fff;color:#475569;font:inherit;font-size:11px;font-weight:800;letter-spacing:-.1px;line-height:1.2;white-space:nowrap;cursor:pointer}
+  .srchDayBtn:active{transform:scale(.96)}
+  .srchDayBtn.cal:active{background:var(--panel)}
+  .srchDayBtn.route{border-color:var(--blue-line);background:var(--blue-soft);color:var(--blue)}
+  .srchDayBtn.route:active{background:#dbeafe}
   .chgDiv{display:flex;align-items:center;gap:8px;margin:1px 4px;font-size:11.5px;font-weight:800;color:var(--red)}
   .chgDiv::before,.chgDiv::after{content:"";flex:1;height:1px;background:#fecaca}
   .chgDiv span{display:inline-flex;align-items:center;gap:3px;padding:3px 10px;border-radius:999px;background:#fef2f2;border:1px solid #fee2e2;white-space:nowrap}
@@ -223,7 +231,7 @@
 <header>
   <div class="brand">
     <span>Days</span>
-    <span class="ver">v.033</span>
+    <span class="ver">v.034</span>
   </div>
   <div class="hBtns">
     <button class="iconBtn iconOnly" id="searchBtn" type="button" aria-label="장소 검색" aria-expanded="false" title="장소 검색"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button>
@@ -411,6 +419,7 @@
   let rangeEnd = isDay(qs.get('to')) ? qs.get('to') : rangeStart;
   if (rangeEnd < rangeStart) { const t = rangeStart; rangeStart = rangeEnd; rangeEnd = t; }
   let awaitingEnd = false; // 하루를 막 골라 다음 탭으로 기간을 넓힐 수 있는 상태
+  let calBooted = false; // v.034: 달력 초기 조회를 시작했는지 (검색 스냅샷 복원 시 불필요한 API 요청 방지)
   let viewY = Number(rangeStart.slice(0, 4));
   let viewM = Number(rangeStart.slice(5, 7)); // 1-12
   let curTrips = [];
@@ -1057,8 +1066,17 @@
     lastSearchRes = null;
     $('searchBody').innerHTML = '';
     setSearchMode(false);
+    bootCalendar(); // v.034: 검색으로 열린 경우 달력 조회를 이때 처음 시작
     syncUrlQuery(''); // ?q=·필터 파라미터 제거
     clearSearchSavedState();
+  }
+  /* v.034: 달력(선택 날짜 목록·월 요약) 초기 조회. 검색 스냅샷으로 화면을 복원할 때는 부르지 않아
+     viewer 에서 Back 했을 때 API 요청 0건으로 검색 화면만 되살리고, 검색을 닫을 때 처음 부른다. */
+  function bootCalendar() {
+    if (calBooted) return;
+    calBooted = true;
+    selectRange(rangeStart, rangeEnd);
+    loadMonth(viewY, viewM);
   }
   /* v.033: 검색 화면만 닫는다 — 저장된 검색 상태와 URL·히스토리는 건드리지 않는다 (날짜 이동·Back 복원용). */
   function closeSearchVisual() {
@@ -1078,8 +1096,8 @@
     $('searchBody').innerHTML = '';
     setSearchMode(false);
   }
-  /* 검색 결과의 날짜 머리글을 탭하면 그 날짜로 달력에서 이동.
-     v.033: 검색 히스토리 항목(?q=·필터 URL 유지, daysView:'search')을 남겨 두고
+  /* v.033/v.034: 검색 날짜 행 '달력' 버튼·검색 결과 경로 행 — 그 날짜로 달력에서 이동.
+     검색 히스토리 항목(?q=·필터 URL 유지, daysView:'search')을 남겨 두고
      달력 항목(daysView:'calendar', fromSearch:true)을 새로 push — Back 하면 검색 결과로 돌아온다. */
   function jumpToDateFromSearch(dt) {
     if (!isDay(dt)) return;
@@ -1099,24 +1117,35 @@
     rangeStart = dt;
     rangeEnd = dt;
     awaitingEnd = true;
+    calBooted = true;
     selectRange(dt, dt);
     loadMonth(viewY, viewM);
     try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { try { window.scrollTo(0, 0); } catch (e2) {} }
   }
-  /* v.033: 히스토리 이동(Back/Forward) 처리 —
+  /* v.034: 검색 결과의 날짜 머리글 '경로' 버튼 — 그 날 전체 경로 지도(viewer.html)를 연다.
+     현재 검색 히스토리 항목(?q=·필터 URL 유지, daysView:'search')과 스냅샷을 남겨 두고
+     하루 전체(day=YYYY-MM-DD) viewer 로 이동 — viewer 에서 Back 하면 검색 화면이 그대로 복원된다. */
+  function openDayViewerFromSearch(dt) {
+    if (!isDay(dt)) return;
+    saveSearchState(); // days_srch_state_v1(+ days_srch_back_v1) 에 스냅샷 보존
+    try { syncUrlQuery(searchShownQ); } catch (e) {} // ?q=·필터 + history.state daysView:'search' 유지
+    location.href = viewerUrl({ src: 'days', day: dt });
+  }
+  /* v.033/v.034: 히스토리 이동(Back/Forward) 처리 —
      검색 항목으로 돌아오면 저장 스냅샷으로 검색 결과를 API 요청 없이 그대로 복원(강조·풀주소·스크롤 포함).
-     달력 항목(fromSearch)으로 Forward 하면 검색을 닫고 그 날짜 달력으로 간다. */
+     검색이 아닌 항목(달력)으로 가면 검색을 닫고 달력으로 간다. */
   function applyCalendarFromState(st) {
     closeSearchVisual();
     const day = isDay(st && st.day) ? st.day : '';
-    if (!day) return;
-    viewY = Number(day.slice(0, 4));
-    viewM = Number(day.slice(5, 7));
-    rangeStart = day;
-    rangeEnd = day;
-    awaitingEnd = true;
-    selectRange(day, day);
-    loadMonth(viewY, viewM);
+    if (day) {
+      viewY = Number(day.slice(0, 4));
+      viewM = Number(day.slice(5, 7));
+      rangeStart = day;
+      rangeEnd = day;
+      awaitingEnd = true;
+      calBooted = false;
+    }
+    bootCalendar();
     try { window.scrollTo(0, 0); } catch (e) {}
   }
   function onPopState() {
@@ -1198,19 +1227,37 @@
     trips.forEach(t => {
       if (t.dt && t.dt !== lastDay) {
         lastDay = t.dt;
-        const dd = document.createElement('button');
-        dd.type = 'button';
-        dd.className = 'srchDayHdr';
         const dayTxt = fmtDayDiv(t.dt);
-        dd.innerHTML = `<span>${esc(dayTxt)}</span><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>`;
-        dd.setAttribute('aria-label', `${dayTxt} 달력에서 보기`);
-        dd.addEventListener('click', () => jumpToDateFromSearch(t.dt));
-        wrap.appendChild(dd);
+        const dr = document.createElement('div');
+        dr.className = 'srchDayRow';
+        const lbl = document.createElement('span');
+        lbl.className = 'srchDayLbl';
+        lbl.textContent = dayTxt;
+        const btns = document.createElement('div');
+        btns.className = 'srchDayBtns';
+        const calBtn = document.createElement('button');
+        calBtn.type = 'button';
+        calBtn.className = 'srchDayBtn cal';
+        calBtn.textContent = '달력';
+        calBtn.setAttribute('aria-label', `${dayTxt} 달력에서 보기`);
+        calBtn.addEventListener('click', () => jumpToDateFromSearch(t.dt));
+        const routeBtn = document.createElement('button');
+        routeBtn.type = 'button';
+        routeBtn.className = 'srchDayBtn route';
+        routeBtn.textContent = '경로';
+        routeBtn.setAttribute('aria-label', `${dayTxt} 전체 경로 지도 보기`);
+        routeBtn.addEventListener('click', () => openDayViewerFromSearch(t.dt));
+        btns.appendChild(calBtn);
+        btns.appendChild(routeBtn);
+        dr.appendChild(lbl);
+        dr.appendChild(btns);
+        wrap.appendChild(dr);
       }
-      const row = document.createElement('a');
+      const row = document.createElement('button');
+      row.type = 'button';
       row.className = 'tripRow srchRow';
-      row.href = viewerUrl({ id: t.id });
-      row.addEventListener('click', saveSearchState);
+      /* v.034: 검색 결과의 단일 경로 행을 탭하면 viewer 대신 그 날짜 달력으로 이동 (Back 이면 검색 복원) */
+      row.addEventListener('click', () => jumpToDateFromSearch(t.dt));
       const a = document.createElement('div');
       a.className = 'tripMain';
       /* v.033: 별칭 아래 풀 주소 표시 + 검색어(q) 강조. 별칭 없는 쪽은 주소 자체를 한 번만 보여준다. */
@@ -1790,9 +1837,8 @@
   });
 
   renderCal();
-  initSearchFromUrl();
-  selectRange(rangeStart, rangeEnd);
-  loadMonth(viewY, viewM);
+  /* v.034: 검색 URL(?q=·필터)로 열렸으면 달력 조회는 검색을 닫을 때까지 미룬다 (복원 시 API 요청 0). */
+  if (!initSearchFromUrl()) bootCalendar();
 })();
 </script>
 </body>
