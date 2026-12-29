@@ -171,8 +171,7 @@
     display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(15,23,42,.3);z-index:2}
   .rgTick.day{width:2px;height:14px;border-radius:999px;background:#334155;border:0;
     box-shadow:0 0 0 1px rgba(255,255,255,.9);z-index:3}
-  .rgTick.day.chg{width:13px;height:13px;border-radius:50%;background:#fde047;border:1.5px solid #fff;
-    display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(15,23,42,.32);z-index:4}
+  .rgTick.day.chg{background:transparent;box-shadow:none}
   .rgTick.day::after{content:attr(data-day);position:absolute;bottom:100%;left:50%;transform:translateX(-50%);
     margin-bottom:3px;font:800 9px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:#334155;
     white-space:nowrap;text-shadow:0 1px 2px rgba(255,255,255,.95)}
@@ -687,7 +686,7 @@
   <div id="mapArea">
     <a id="datePill" href="index.html" aria-label="Days 열기" title="Days 열기" aria-live="polite" hidden></a>
     <div class="topLeft">
-      <button id="refreshTop" class="topBtn" type="button" aria-label="새로고침" title="새로고침"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rotate-cw" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg><span id="refreshVer" aria-hidden="true">1</span></button>
+      <button id="refreshTop" class="topBtn" type="button" aria-label="새로고침" title="새로고침"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rotate-cw" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg><span id="refreshVer" aria-hidden="true">2</span></button>
     </div>
     <div id="hwySign" aria-hidden="true"><div class="hwyInner" id="hwySignInner"></div></div>
     <div class="topRight">
@@ -718,7 +717,7 @@
           <button type="button" data-mt="hybrid" style="flex:1;padding:5px 0;border:0;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;background:#f1f5f9;color:#334155">위성</button>
           <button type="button" data-mt="terrain" style="flex:1;padding:5px 0;border:0;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;background:#f1f5f9;color:#334155">지형</button>
         </div>
-        <div class="topMenuVer">Version 671</div>
+        <div class="topMenuVer">Version 672</div>
       </div>
     </div>
     <div id="gmapLightBg" aria-hidden="true" style="position:absolute;inset:0;z-index:0;background:#e8ebe4;pointer-events:none"></div>
@@ -3263,7 +3262,7 @@ function build2DTimeline() {
       if (hasChg) {
         tick.innerHTML = '<svg width="7.5" height="7.5" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>';
       }
-      if (!hasDay) tickBox.appendChild(tick);
+      if (!hasDay || hasChg) tickBox.appendChild(tick);
       if (hasDay) {
         const dtStr = String(nextSeg.trip.dt || '').trim();
         const dm = dtStr.match(/^\d{4}-(\d{2})-(\d{2})/);
@@ -3273,9 +3272,6 @@ function build2DTimeline() {
         if (dayLbl) dTick.setAttribute('data-day', dayLbl);
         const dayPos = hasChg ? chgPos : seg.to;
         dTick.style.left = (dayPos * 100).toFixed(2) + '%';
-        if (hasChg) {
-          dTick.innerHTML = '<svg width="8" height="8" viewBox="0 0 24 24" fill="#1e293b" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>';
-        }
         tickBox.appendChild(dTick);
       }
     });
