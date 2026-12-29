@@ -48,10 +48,6 @@
   .searchHead .sub{font-weight:600;color:var(--muted);font-size:11.5px;margin-left:4px}
   .searchStatus{padding:22px 6px;text-align:center;color:var(--muted);font-size:13px;font-weight:600}
   .searchStatus.hint{padding:20px 6px;color:var(--subtle);font-size:12.5px;line-height:1.5}
-  .mBadge{display:inline-flex;align-items:center;font-size:10px;font-weight:800;padding:1px 6px;border-radius:999px;line-height:1.35;border:1px solid transparent}
-  .mBadge.mStart{background:var(--blue-soft);color:var(--blue);border-color:var(--blue-line)}
-  .mBadge.mEnd{background:#f1f5f9;color:#475569;border-color:#e2e8f0}
-  .mBadge.mVia{background:#fef3c7;color:#b45309;border-color:#fde68a}
   a.tripRow{text-decoration:none;color:inherit}
   /* v.034: 검색 결과 경로 행은 버튼(달력 이동) — 기존 행 스타일 그대로 */
   button.tripRow{width:100%;font:inherit;color:inherit;text-align:left;cursor:pointer}
@@ -231,7 +227,7 @@
 <header>
   <div class="brand">
     <span>Days</span>
-    <span class="ver">v.034</span>
+    <span class="ver">v.035</span>
   </div>
   <div class="hBtns">
     <button class="iconBtn iconOnly" id="searchBtn" type="button" aria-label="장소 검색" aria-expanded="false" title="장소 검색"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button>
@@ -1278,10 +1274,6 @@
         : null;
       const carStr = String(t.car || '').trim();
       const carCls = carStr.includes('테슬라') ? 'carBadge tesla' : 'carBadge';
-      const mBadges = (Array.isArray(t.match) ? t.match : []).map(m => {
-        const cls = m === '출발' ? 'mStart' : m === '도착' ? 'mEnd' : m === '기점' ? 'mVia' : '';
-        return cls ? `<span class="mBadge ${cls}">${esc(m)}</span>` : '';
-      }).join('');
       a.innerHTML = `
         <div class="tTop">
           <div class="tRoute">${hlText(fromTxt, qTxt)} → ${hlText(toTxt, qTxt)}</div>
@@ -1289,7 +1281,6 @@
         </div>
         ${addrHtml}
         <div class="tMeta">
-          ${mBadges}
           ${carStr ? `<span class="${carCls}">${esc(carStr)}</span>` : ''}
           <span><b>${Number(t.k ?? t.km ?? 0).toFixed(1)}km</b></span>
           <span>${fmtDurHm(t.d)}</span>
