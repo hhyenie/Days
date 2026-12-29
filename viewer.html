@@ -519,11 +519,12 @@
     font-size:12.5px;font-weight:700;line-height:1;text-decoration:none;white-space:nowrap;
     box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent}
   #topBackCal:active{transform:scale(.96);opacity:.55}
-  #topSheetTitle{justify-self:center;display:inline-flex;align-items:center;gap:6px;
+  #topSheetTitle{position:relative;justify-self:center;
     font-size:15px;font-weight:800;letter-spacing:-.2px;
     color:#0f172a;white-space:nowrap;pointer-events:none;user-select:none;-webkit-user-select:none}
-  #topSheetTitle .ver{font-size:11px;font-weight:700;color:#64748b;background:#f1f5f9;
-    border-radius:999px;padding:2px 7px;line-height:1.2;font-variant-numeric:tabular-nums}
+  #topSheetTitle .ver{position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:6px;
+    font-size:11px;font-weight:700;color:#64748b;background:#f1f5f9;
+    border-radius:999px;padding:2px 7px;line-height:1.25;font-variant-numeric:tabular-nums;white-space:nowrap}
   .topRight{position:static;justify-self:end;display:flex;align-items:center;justify-content:flex-end;gap:6px}
   #topSheet #menuTop{width:36px;height:36px;background:transparent;box-shadow:none;color:#0f172a}
   #topSheet #menuTop:active{transform:none;background:#f1f5f9}
@@ -709,7 +710,7 @@
   <div id="mapArea">
     <div id="topSheet">
       <a id="topBackCal" href="index.html" aria-label="달력으로" title="달력으로">← 달력</a>
-      <div id="topSheetTitle"><span>Days 지도</span><span class="ver">v.678</span></div>
+      <div id="topSheetTitle"><span>Days 지도</span><span class="ver">v.679</span></div>
       <div class="topRight">
       <button id="menuTop" class="topBtn" type="button" aria-label="설정" title="설정" aria-haspopup="true" aria-expanded="false" aria-controls="topMenu"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="menuDots"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></g></svg></button>
       <div id="topMenu" hidden>
@@ -892,7 +893,7 @@
         </div>
       </div>
       <div class="ldPill">
-        <div class="ldVer">v678</div>
+        <div class="ldVer">v679</div>
         <div class="ldTL" id="ldTL" data-tl="off" aria-hidden="true" hidden><i class="ldTLLight red"></i><i class="ldTLLight yellow"></i><i class="ldTLLight green"></i></div>
         <div class="ldStage" aria-hidden="true">
           <div class="ldWind"><i></i><i></i><i></i></div>
