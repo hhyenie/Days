@@ -241,7 +241,7 @@
 <header>
   <div class="brand">
     <span>Days</span>
-    <span class="ver">v.041</span>
+    <span class="ver">v.042</span>
   </div>
   <div class="hBtns">
     <button class="iconBtn iconOnly" id="searchBtn" type="button" aria-label="장소 검색" aria-expanded="false" title="장소 검색"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button>
@@ -663,8 +663,7 @@
         sumEl.classList.remove('loading');
         const kmTxt = mKm > 0 ? `<b>${Math.round(mKm).toLocaleString('ko-KR')}km</b><span class="sumSep">·</span>` : '';
         sumEl.innerHTML = `${kmTxt}주행 <b>${mDays}일</b><span class="sumSep">·</span><b>${mCnt}건</b>` + (mChg ? `<span class="sumSep">·</span><span class="sumChg"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>충전 ${mChg}일</span>` : '')
-          + (mFee > 0 ? `<span class="sumSep">·</span><b>${Math.round(mFee).toLocaleString('ko-KR')}원</b>` : '')
-          + (yearFeeByYear[viewY] > 0 ? `<div style="margin-top:3px">${viewY}년 충전요금 <b>${Math.round(yearFeeByYear[viewY]).toLocaleString('ko-KR')}원</b></div>` : '');
+          + (mFee > 0 ? `<span class="sumSep">·</span><b>${Math.round(mFee).toLocaleString('ko-KR')}원</b>` : '');
       } else if (monthInflight.has(`${viewY}-${String(viewM).padStart(2, '0')}`)) {
         sumEl.hidden = false;
         sumEl.classList.add('loading');
