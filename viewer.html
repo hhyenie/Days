@@ -567,8 +567,6 @@
     padding:11px 12px;border:0;border-radius:11px;background:transparent;color:#0f172a;
     font-size:14px;font-weight:700;text-align:left;text-decoration:none;cursor:pointer}
   .topMenuItem:active{background:#f1f5f9}
-  .topMenuVer{margin-top:4px;padding:8px 12px 4px;border-top:1px solid rgba(15,23,42,.08);
-    font:600 11.5px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;color:#94a3b8}
   .topMenuItem svg{width:18px;height:18px;display:block;flex:none}
   #set3dOnly[hidden]{display:none!important}
   .stepRow{display:flex;align-items:center;gap:3px;padding:4px 2px 4px 10px;min-height:42px;box-sizing:border-box}
@@ -711,7 +709,7 @@
   <div id="mapArea">
     <div id="topSheet">
       <a id="topBackCal" href="index.html" aria-label="달력으로" title="달력으로">← 달력</a>
-      <div id="topSheetTitle"><span>Days 지도</span><span class="ver">v.677</span></div>
+      <div id="topSheetTitle"><span>Days 지도</span><span class="ver">v.678</span></div>
       <div class="topRight">
       <button id="menuTop" class="topBtn" type="button" aria-label="설정" title="설정" aria-haspopup="true" aria-expanded="false" aria-controls="topMenu"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="menuDots"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></g></svg></button>
       <div id="topMenu" hidden>
@@ -741,7 +739,6 @@
         <a id="startTop" class="topMenuItem" href="start.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m10 8.5 5 3.5-5 3.5z"/></svg><span>운전 시작</span></a>
         <a class="topMenuItem" href="https://github.com/hhyenie/Days/blob/main/INSTALL.md" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span>설치 안내</span></a>
         <a class="topMenuItem" href="https://github.com/hhyenie/Days/blob/main/MANUAL.md" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>사용설명서</span></a>
-        <div class="topMenuVer">Version 677</div>
         </div>
       </div>
     </div>
@@ -895,7 +892,7 @@
         </div>
       </div>
       <div class="ldPill">
-        <div class="ldVer">v248</div>
+        <div class="ldVer">v678</div>
         <div class="ldTL" id="ldTL" data-tl="off" aria-hidden="true" hidden><i class="ldTLLight red"></i><i class="ldTLLight yellow"></i><i class="ldTLLight green"></i></div>
         <div class="ldStage" aria-hidden="true">
           <div class="ldWind"><i></i><i></i><i></i></div>
@@ -923,10 +920,14 @@
     <script>
       /* 자동차 모달 버전은 메뉴 버전 표시와 항상 맞춘다 */
       (function () {
-        var mv = document.querySelector('.topMenuVer'), lv = document.querySelector('.ldVer');
-        if (mv && lv) { var m = mv.textContent.match(/\d+/); if (m) lv.textContent = 'v' + m[0]; }
-        var tv = document.querySelector('#topSheetTitle .ver');
-        if (mv && tv) { var m2 = mv.textContent.match(/\d+/); if (m2) tv.textContent = 'v.' + m2[0]; }
+        var tv = document.querySelector('#topSheetTitle .ver'), lv = document.querySelector('.ldVer');
+        if (tv) {
+          var m = (tv.textContent || '').match(/\d+/);
+          if (m) {
+            tv.textContent = 'v.' + m[0];
+            if (lv) lv.textContent = 'v' + m[0];
+          }
+        }
       })();
       /* 초기 로딩 오버레이 안전장치: 메인 스크립트가 뜨지 못해도 15초 뒤에는 반드시 걷힌다 */
       window.__daysBootGuard = setTimeout(function () {
