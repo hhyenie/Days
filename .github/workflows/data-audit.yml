@@ -1,0 +1,40 @@
+name: Data Audit
+
+# #4 주간 Days 데이터 이상치 점검
+# 매주 일요일 04:00 KST (= 토요일 19:00 UTC) + 수동 실행
+on:
+  schedule:
+    - cron: "0 19 * * 6"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: data-audit
+  cancel-in-progress: false
+
+jobs:
+  data-audit:
+    name: "Days 데이터 이상치 점검"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: 체크아웃
+        uses: actions/checkout@v4
+
+      - name: Python 3.12 설치
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 이상치 점검 (DAYS_API·DAYS_KEY Secret 필요)
+        env:
+          DAYS_API: ${{ secrets.DAYS_API }}
+          DAYS_KEY: ${{ secrets.DAYS_KEY }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_SERVER_URL: ${{ github.server_url }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+        run: python3 .github/scripts/data_audit.py
