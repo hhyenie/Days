@@ -1,0 +1,50 @@
+name: CI
+
+# #1 JS 구문·회귀 가드 + #2 캐시 쿼리·버전 배지 검사
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  syntax-regression:
+    name: "#1 JS 구문·회귀 가드"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: 체크아웃
+        uses: actions/checkout@v4
+
+      - name: Node.js 20 설치
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: JS 구문 검사
+        run: python3 .github/scripts/check_js_syntax.py
+
+      - name: 회귀 가드
+        run: python3 .github/scripts/check_regression.py
+
+  cache-version:
+    name: "#2 캐시 쿼리·버전 배지 검사"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: 체크아웃 (전체 이력)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 직전 커밋과 버전·캐시 쿼리 비교
+        env:
+          BASE_SHA: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+        run: python3 .github/scripts/check_version_cache.py
