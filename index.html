@@ -86,7 +86,9 @@
   mark.srchHl{background:#fef08a;color:#1e293b;border-radius:3px;padding:0 2px;font-weight:600}
   .tripRow.srchRow .tRoute{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;word-break:keep-all;line-height:1.35;min-width:0}
 
-  .card{background:var(--card);border-radius:20px;margin:0 12px 12px;padding:16px 15px;box-shadow:0 2px 12px rgba(15,23,42,.04)}
+  .card{background:var(--card);border-radius:20px;margin:0 12px 12px;padding:16px 15px;box-shadow:2px 4px 12px rgba(0,0,0,.08);transition:box-shadow 180ms ease-out}
+  .card:active{box-shadow:2px 4px 16px rgba(0,0,0,.16)}
+  @media (hover:hover){.card:hover{box-shadow:2px 4px 16px rgba(0,0,0,.16)}}
   .calHead{position:relative;display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
   .calTitle{font-size:19px;font-weight:800;letter-spacing:-.35px}
   .calSummary{display:grid;grid-template-columns:repeat(3,1fr);align-items:center;margin:0 0 14px;padding:10px 4px;border-top:1px solid #f1f5f9;border-bottom:1px solid #f1f5f9;font-variant-numeric:tabular-nums;text-align:center}
@@ -308,7 +310,7 @@
   <div class="hLeft">
     <a class="iconBtn iconOnly" id="statsBtn" href="stats.html" aria-label="통계" title="통계 대시보드"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></a>
   </div>
-  <div class="hTitle">Days 달력<span class="ver">v.065</span></div>
+  <div class="hTitle">Days 달력<span class="ver">v.066</span></div>
   <div class="hBtns">
     <button class="iconBtn iconOnly" id="searchBtn" type="button" aria-label="장소 검색" aria-expanded="false" title="장소 검색"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button>
     <div class="cfgWrap">
