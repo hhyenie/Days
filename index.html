@@ -144,6 +144,10 @@
   .wkRow span:first-child{color:#ef4444}
   .wkRow span:last-child{color:#2563eb}
   .grid{display:grid;grid-template-columns:repeat(7,1fr);row-gap:3px;column-gap:0}
+  /* v.060: 달력 좌우 스와이프 — 가로 슬라이드는 카드 안에서 깔끔히 자르고, 세로 스크롤·당겨서 새로고침은 브라우저에 맡긴다 */
+  .wkRow,#calClip,#calGrid{touch-action:pan-y}
+  .calClip{overflow:hidden;margin:-10px -15px -12px;padding:10px 15px 12px}
+  #calGrid{-webkit-user-select:none;user-select:none;will-change:transform}
   .cell{position:relative;aspect-ratio:1/1.05;border:0;border-radius:12px;background:transparent;color:var(--ink);font-size:14px;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0;transition:background .15s ease,transform .1s ease}
   .cell:active{transform:scale(.92)}
   .cell.out{color:#cbd5e1;font-weight:500}
@@ -290,7 +294,7 @@
   <div class="hLeft">
     <a class="iconBtn iconOnly" id="statsBtn" href="stats.html" aria-label="통계" title="통계 대시보드"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></a>
   </div>
-  <div class="hTitle">Days 달력<span class="ver">v.059</span></div>
+  <div class="hTitle">Days 달력<span class="ver">v.060</span></div>
   <div class="hBtns">
     <button class="iconBtn iconOnly" id="searchBtn" type="button" aria-label="장소 검색" aria-expanded="false" title="장소 검색"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button>
     <div class="cfgWrap">
@@ -409,7 +413,7 @@
   </div>
   <div class="calSummary" id="calSummary" hidden></div>
   <div class="wkRow"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
-  <div class="grid" id="calGrid"></div>
+  <div class="calClip" id="calClip"><div class="grid" id="calGrid"></div></div>
   <div class="selModeWrap"><div class="selModeHint" id="selModeHint" hidden></div></div>
 </section>
 
@@ -1950,6 +1954,7 @@
   let ymSuppressTick = false; // 여는 순간의 프로그래밍 스크롤에는 진동을 울리지 않는다
   let ymRaf = { y: 0, m: 0 };
   let ymSwallowClick = false;
+  let ymClosedAt = 0; // v.060: 바깥 탭으로 닫힌 그 제스처로 달력 스와이프가 이어지지 않게
   const ymClampIdx = (i, n) => Math.max(0, Math.min(n - 1, i));
   const ymTick = () => { try { if (navigator.vibrate) navigator.vibrate(6); } catch (e) {} };
 
@@ -2090,6 +2095,7 @@
     const t = e.target;
     if (t && t.closest && (t.closest('#ymPicker') || t.closest('#calTitleBtn'))) return;
     closeYmPicker();
+    ymClosedAt = Date.now();
     ymSwallowClick = true;
     setTimeout(() => { ymSwallowClick = false; }, 400);
   }, true);
@@ -2103,8 +2109,205 @@
     if (e.key === 'Escape' && !$('ymPicker').hidden) closeYmPicker();
   });
 
-  $('prevMon').addEventListener('click', () => { viewM--; if (viewM < 1) { viewM = 12; viewY--; } renderCal(); loadMonth(viewY, viewM).then(schedulePrefetch); });
-  $('nextMon').addEventListener('click', () => { viewM++; if (viewM > 12) { viewM = 1; viewY++; } renderCal(); loadMonth(viewY, viewM).then(schedulePrefetch); });
+  function stepMonth(delta) {
+    viewM += delta;
+    if (viewM < 1) { viewM = 12; viewY--; }
+    else if (viewM > 12) { viewM = 1; viewY++; }
+    renderCal();
+    loadMonth(viewY, viewM).then(schedulePrefetch);
+  }
+  $('prevMon').addEventListener('click', () => stepMonth(-1));
+  $('nextMon').addEventListener('click', () => stepMonth(1));
+
+  /* v.060: 달력(요일 줄 + 날짜 그리드) 좌우 스와이프로 이전·다음 달 이동 — 손가락을 그대로 따라오는 드래그 + 슬라이드 전환.
+     - 왼쪽으로 밀면 다음 달, 오른쪽으로 밀면 이전 달 — 버튼과 같은 stepMonth()를 그대로 쓴다.
+     - 실행 조건: |dx| > |dy| * 1.4 로 가로 의도가 먼저 잠기고, (|dx| >= max(56px, 그리드 폭 20%) 또는 |dx| >= 28px + 빠른 플릭 |vx| >= 0.35px/ms).
+       세로 의도는 즉시 포기해 스크롤·당겨서 새로고침을 방해하지 않는다.
+     - 연월 피커·설정 팝오버가 열려 있거나 입력·링크·가로 스크롤러 위에서 시작한 제스처는 무시.
+     - 달력 범위(2017-01 ~ 이번 달) 밖으로는 고무줄 저항(최대 36px) 뒤 제자리로 돌아온다.
+     - prefers-reduced-motion: reduce 에서는 이동 없이 즉시 교체. */
+  const calCardEl = $('calCard');
+  const calGridEl = $('calGrid');
+  const SWIPE_LOCK_PX = 8;
+  const SWIPE_MIN_PX = 56;
+  const SWIPE_MIN_RATIO = 0.2;
+  const SWIPE_FLICK_PX = 28;
+  const SWIPE_FLICK_V = 0.35; // px/ms
+  const SWIPE_DOMINANCE = 1.4;
+  const SWIPE_RUBBER_RATE = 0.25;
+  const SWIPE_RUBBER_MAX = 36;
+  const SWIPE_MIN_YM = 2017 * 12; // 2017-01 (연월 피커 minY)
+  const SWIPE_MAX_YM = Number(todayStr.slice(0, 4)) * 12 + (Number(todayStr.slice(5, 7)) - 1); // 이번 달
+  const swipeReduced = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  let swipe = null; // { kind:'touch'|'pointer', id, x0, y0, x, y, axis, drag, samples, lastT, w }
+  let swipeSuppressClickUntil = 0;
+  let swipeAnimTimers = null;
+
+  function resetGridMotion() {
+    if (swipeAnimTimers) { swipeAnimTimers.forEach(clearTimeout); swipeAnimTimers = null; }
+    calGridEl.style.transition = '';
+    calGridEl.style.transform = '';
+    calGridEl.style.opacity = '';
+  }
+  function canStartSwipe(target) {
+    if (!$('ymPicker').hidden) return false;
+    if (Date.now() - ymClosedAt < 400) return false;
+    if ($('setupCard').classList.contains('open')) return false;
+    if (Date.now() - setupClosedAt < 400) return false;
+    if (target && target.closest && target.closest('.calHead,#ymPicker,#setupCard,#recentChips,input,textarea,select,a,[contenteditable]')) return false;
+    return true;
+  }
+  function swipeOvershoot(dir) {
+    const cur = viewY * 12 + (viewM - 1);
+    return (dir > 0 && cur >= SWIPE_MAX_YM) || (dir < 0 && cur <= SWIPE_MIN_YM);
+  }
+  function swipeBegin(kind, x, y, target) {
+    if (swipe) return false;
+    if (!canStartSwipe(target)) return false;
+    if (swipeAnimTimers) resetGridMotion(); // 앞선 전환 애니메이션이 남긴 transform 정리
+    calGridEl.style.transition = 'none'; // 드래그 중에는 지연 0ms
+    const w = calGridEl.getBoundingClientRect().width || 320;
+    swipe = { kind, id: null, x0: x, y0: y, x, y, axis: null, drag: false, samples: [{ t: performance.now(), x }], lastT: performance.now(), w };
+    return true;
+  }
+  function swipeMove(x, y, ev) {
+    if (!swipe) return;
+    const s = swipe;
+    const now = performance.now();
+    s.lastT = now;
+    s.samples.push({ t: now, x });
+    if (s.samples.length > 16) s.samples.shift();
+    s.x = x; s.y = y;
+    const dx = x - s.x0, dy = y - s.y0;
+    if (s.axis === null) {
+      if (Math.abs(dx) < SWIPE_LOCK_PX && Math.abs(dy) < SWIPE_LOCK_PX) return;
+      if (Math.abs(dx) > Math.abs(dy)) s.axis = 'x';
+      else { swipe = null; resetGridMotion(); return; } // 세로 의도 → 양보 (네이티브 스크롤·당겨서 새로고침)
+    }
+    if (s.axis !== 'x') return;
+    if (ev && ev.cancelable) ev.preventDefault();
+    s.drag = true;
+    if (swipeReduced()) return; // 모션 최소화: 이동 없이 제스처만 인식
+    const dir = dx < 0 ? 1 : -1;
+    if (swipeOvershoot(dir)) { // 경계 밖 — 고무줄 저항 (끄는 방향으로 조금만)
+      const tx = (dx < 0 ? -1 : 1) * Math.min(SWIPE_RUBBER_MAX, Math.abs(dx) * SWIPE_RUBBER_RATE);
+      calGridEl.style.transform = `translate3d(${tx.toFixed(1)}px,0,0)`;
+      calGridEl.style.opacity = '';
+    } else { // 손가락을 1:1로 따라오며 아주 살짝 흐려짐
+      calGridEl.style.transform = `translate3d(${dx.toFixed(1)}px,0,0)`;
+      calGridEl.style.opacity = String(Math.max(0.8, 1 - Math.abs(dx) / (s.w * 2.2)).toFixed(3));
+    }
+  }
+  function swipeVelocity(s) { // 최근 100ms 창의 평균 속도(px/ms) — 한 프레임 안에 몰린 샘플은 최소 4ms로 보정
+    const n = s.samples.length;
+    if (n < 2) return 0;
+    const last = s.samples[n - 1];
+    let first = s.samples[0];
+    for (let i = 0; i < n - 1; i++) {
+      if (last.t - s.samples[i].t <= 100) { first = s.samples[i]; break; }
+    }
+    if (first === last) first = s.samples[n - 2];
+    const dt = Math.max(4, last.t - first.t);
+    return (last.x - first.x) / dt;
+  }
+  function swipeEnd(cancelled) {
+    if (!swipe) return;
+    const s = swipe; swipe = null;
+    const dx = s.x - s.x0, dy = s.y - s.y0;
+    const vx = performance.now() - s.lastT > 100 ? 0 : swipeVelocity(s);
+    const dir = dx < 0 ? 1 : -1;
+    const flick = Math.abs(dx) >= SWIPE_FLICK_PX && Math.abs(vx) >= SWIPE_FLICK_V && Math.sign(vx) === Math.sign(dx);
+    const distTh = Math.max(SWIPE_MIN_PX, s.w * SWIPE_MIN_RATIO);
+    const valid = !cancelled && s.axis === 'x' && Math.abs(dx) >= SWIPE_FLICK_PX && Math.abs(dx) > Math.abs(dy) * SWIPE_DOMINANCE
+      && (Math.abs(dx) >= distTh || flick) && !swipeOvershoot(dir)
+      && $('ymPicker').hidden && !$('setupCard').classList.contains('open');
+    if (swipeAnimTimers) swipeAnimTimers.forEach(clearTimeout);
+    swipeAnimTimers = null;
+    if (swipeReduced()) { // 모션 최소화: 즉시 교체, transform 없음
+      if (valid) { stepMonth(dir); swipeSuppressClickUntil = Date.now() + 450; }
+      resetGridMotion();
+      return;
+    }
+    if (!s.drag) { resetGridMotion(); return; }
+    const timers = [];
+    swipeAnimTimers = timers;
+    if (valid) {
+      swipeSuppressClickUntil = Date.now() + 500; // 스와이프 뒤 날짜 셀 클릭(선택) 방지
+      const slide = Math.max(s.w * 0.5, Math.abs(dx) + 24); // 나가는 거리 ≥ 그리드 폭 50%
+      const outX = dir === 1 ? -slide : slide;
+      // 1) 나가는 달: 미는 방향으로 빠져나가며 사라짐 (170ms)
+      calGridEl.style.transition = 'transform 170ms cubic-bezier(.32,.72,0,1), opacity 170ms cubic-bezier(.32,.72,0,1)';
+      calGridEl.style.transform = `translate3d(${outX.toFixed(1)}px,0,0)`;
+      calGridEl.style.opacity = '0.2';
+      timers.push(setTimeout(() => {
+        stepMonth(dir); // 버튼과 완전히 같은 월 이동 로직
+        // 2) 들어오는 달: 반대쪽 끝에서 0으로 안착 (240ms)
+        calGridEl.style.transition = 'none';
+        calGridEl.style.transform = `translate3d(${-outX.toFixed(1)}px,0,0)`;
+        calGridEl.style.opacity = '0';
+        void calGridEl.offsetWidth;
+        calGridEl.style.transition = 'transform 240ms cubic-bezier(.22,1,.36,1), opacity 220ms ease-out';
+        calGridEl.style.transform = 'translate3d(0,0,0)';
+        calGridEl.style.opacity = '1';
+        timers.push(setTimeout(() => { if (swipeAnimTimers === timers) resetGridMotion(); }, 270));
+      }, 170));
+    } else {
+      // 임계값 미달·경계 밖·취소 → 스프링처럼 제자리로 (220ms), transform 잔류 없음
+      calGridEl.style.transition = 'transform 220ms cubic-bezier(.22,1,.36,1), opacity 200ms ease-out';
+      calGridEl.style.transform = 'translate3d(0,0,0)';
+      calGridEl.style.opacity = '';
+      timers.push(setTimeout(() => { if (swipeAnimTimers === timers) resetGridMotion(); }, 240));
+    }
+  }
+  const findTouch = (list, id) => {
+    for (let i = 0; i < list.length; i++) if (list[i].identifier === id) return list[i];
+    return null;
+  };
+  calCardEl.addEventListener('touchstart', (e) => {
+    if (e.touches.length !== 1) { if (swipe) { swipe = null; resetGridMotion(); } return; } // 멀티터치 무시
+    const t = e.touches[0];
+    if (swipeBegin('touch', t.clientX, t.clientY, e.target)) swipe.id = t.identifier;
+  }, { passive: true });
+  calCardEl.addEventListener('touchmove', (e) => {
+    if (!swipe || swipe.kind !== 'touch') return;
+    const t = findTouch(e.touches, swipe.id);
+    if (!t) return;
+    swipeMove(t.clientX, t.clientY, e);
+  }, { passive: false });
+  window.addEventListener('touchend', (e) => {
+    if (!swipe || swipe.kind !== 'touch') return;
+    const t = findTouch(e.changedTouches, swipe.id);
+    if (!t) return;
+    swipe.x = t.clientX; swipe.y = t.clientY;
+    swipeEnd(false);
+  }, { passive: true });
+  window.addEventListener('touchcancel', (e) => {
+    if (!swipe || swipe.kind !== 'touch') return;
+    const t = findTouch(e.changedTouches, swipe.id);
+    if (!t) return;
+    swipe.x = t.clientX; swipe.y = t.clientY;
+    swipeEnd(true);
+  }, { passive: true });
+  calCardEl.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'touch') return; // 터치는 위 touch 핸들러가 처리
+    if (swipeBegin('pointer', e.clientX, e.clientY, e.target)) swipe.id = e.pointerId;
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (!swipe || swipe.kind !== 'pointer' || swipe.id !== e.pointerId) return;
+    swipeMove(e.clientX, e.clientY, e);
+  });
+  const endSwipePointer = (e, cancelled) => {
+    if (!swipe || swipe.kind !== 'pointer' || swipe.id !== e.pointerId) return;
+    swipe.x = e.clientX; swipe.y = e.clientY;
+    swipeEnd(cancelled);
+  };
+  window.addEventListener('pointerup', (e) => endSwipePointer(e, false));
+  window.addEventListener('pointercancel', (e) => endSwipePointer(e, true));
+  calCardEl.addEventListener('click', (e) => {
+    if (Date.now() > swipeSuppressClickUntil) return;
+    if (e.target.closest && e.target.closest('.calHead')) return;
+    e.preventDefault(); e.stopPropagation();
+  }, true);
   $('todayBtn').addEventListener('click', () => {
     rangeStart = todayStr;
     rangeEnd = todayStr;
@@ -2139,6 +2342,7 @@
     if (ids.length === 1) location.href = viewerUrl({ id: ids[0] });
     else location.href = viewerUrl({ from: rangeStart, to: rangeEnd, ids: ids.join(',') });
   });
+  let setupClosedAt = 0; // v.060: 바깥 탭으로 설정 팝오버가 닫힌 그 제스처로 스와이프하지 않는다
   function setSetupOpen(open) {
     if (open) {
       $('inApi').value = api;
@@ -2154,6 +2358,7 @@
   document.addEventListener('pointerdown', (e) => {
     if (!$('setupCard').classList.contains('open')) return;
     if ($('setupCard').contains(e.target) || $('cfgBtn').contains(e.target)) return;
+    setupClosedAt = Date.now();
     setSetupOpen(false);
   });
   document.addEventListener('keydown', (e) => {
