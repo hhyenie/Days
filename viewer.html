@@ -511,7 +511,7 @@
   .ldBtns #ld2dBtn{background:var(--accent);color:#fff}
   .ldBtns[hidden]{display:none}
   #loadOverlay.paused .ldFar,#loadOverlay.paused .ldMid,#loadOverlay.paused .ldRoad,#loadOverlay.paused .ldCar,#loadOverlay.paused .ldWheel,#loadOverlay.paused .ldShadow,#loadOverlay.paused .ldDot{animation-play-state:paused!important}
-  #loadOverlay[data-tl="red"] .ldFar,#loadOverlay[data-tl="red"] .ldMid,#loadOverlay[data-tl="red"] .ldRoad,#loadOverlay[data-tl="red"] .ldCar,#loadOverlay[data-tl="red"] .ldWheel,#loadOverlay[data-tl="red"] .ldShadow{animation-play-state:paused!important}
+  #loadOverlay[data-tl]:not([data-tl="green"]) .ldFar,#loadOverlay[data-tl]:not([data-tl="green"]) .ldMid,#loadOverlay[data-tl]:not([data-tl="green"]) .ldRoad,#loadOverlay[data-tl]:not([data-tl="green"]) .ldCar,#loadOverlay[data-tl]:not([data-tl="green"]) .ldWheel,#loadOverlay[data-tl]:not([data-tl="green"]) .ldShadow{animation-play-state:paused!important}
   @media (prefers-reduced-motion: reduce){.ldDot,.ldCar,.ldWheel,.ldShadow{animation-duration:3s}.ldFar{animation-duration:24s}.ldMid{animation-duration:7s}.ldRoad{animation-duration:4s}}
   /* ---------- v674: 상단 플로팅 탑시트 (바텀시트와 같은 카드 스타일) ---------- */
   #topSheet{position:absolute;top:calc(8px + env(safe-area-inset-top));left:8px;right:8px;z-index:965;
@@ -719,7 +719,7 @@
   <div id="mapArea">
     <div id="topSheet">
       <a id="topBackCal" href="index.html" aria-label="달력으로" title="달력으로"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-range" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M16 2v3"/><path d="M3 9h18"/><path d="M8 2v3"/><path d="M17 13h-6"/><path d="M13 17H7"/><path d="M7 13h.01"/><path d="M17 17h.01"/></svg></a>
-      <div id="topSheetTitle"><span>Days 지도</span><span class="ver">v.695</span></div>
+      <div id="topSheetTitle"><span>Days 지도</span><span class="ver">v.696</span></div>
       <div class="topRight">
       <button id="menuTop" class="topBtn" type="button" aria-label="설정" title="설정" aria-haspopup="true" aria-expanded="false" aria-controls="topMenu"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="menuDots"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></g><g class="menuX"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></g></svg></button>
       <div id="topMenu" hidden>
@@ -900,7 +900,7 @@
         </div>
       </div>
       <div class="ldPill">
-        <div class="ldVer">v695</div>
+        <div class="ldVer">v696</div>
         <div class="ldTL" id="ldTL" data-tl="off" aria-hidden="true" hidden><i class="ldTLLight red"></i><i class="ldTLLight yellow"></i><i class="ldTLLight green"></i></div>
         <div class="ldStage" aria-hidden="true">
           <div class="ldFar"></div>
@@ -3033,7 +3033,7 @@ async function preload2DAndPlay() {
         state.map.setZoom(prevZoom);
       }
       await waitMapIdle2D(600);
-      // 실제 타일 프리로드가 끝난 뒤에만 초록: 빨강(≥320ms) → 노랑(≥320ms) → 초록 380ms
+      // v696: 50%에서 이미 초록(주행 시작) — 실제 타일 프리로드가 끝나면 '출발 준비 완료!' 380ms 뒤 닫힘
       if (await tlFinishToGreen_('출발 준비 완료!')) await tlSleep_(TL_GREEN_MS);
     } catch { /* noop */ }
   } finally {
@@ -4379,15 +4379,20 @@ const ex2Clamp01 = x => Math.max(0, Math.min(1, x));
 const ex2Ease = u => 0.5 - 0.5 * Math.cos(Math.PI * ex2Clamp01(u));
 
 /* ---- 프리로드 하이브리드 신호등 (2D·3D 공용) ----
-   v665의 '%대로 즉시 전환'을 대체:
-   - 빨강(0~49%) → 노랑(50~99%): 실제 진행률 f>=0.5 이고 빨강이 TL_MIN_RED_MS 이상 보였을 때만 전환
-     (f>=0.5가 320ms보다 먼저 오면 빨강을 유지하다 남은 시간 뒤에 노랑으로 뒤집는다)
-   - 초록(100%)은 실제 타일 프리로드가 끝났을 때만 tlFinishToGreen_()으로 켠다 — 타이머로 가짜 100% 없음
-   - 빠른 캐시라도 빨강(≥320ms) → 노랑(≥320ms) → 초록(380ms "출발 준비 완료!")은 보장,
-     느린 프리로드(2~7초)는 이미 시간이 지나 있어 초록 380ms만 추가된다 */
+   v696: 빨강 0~<25% · 노랑 25~<50% · 초록 50~100% — 신호등이 떠 있는 동안에는 초록(≥50%)이 될 때까지
+   차와 패럴랙스 3층이 모두 멈춰 있고, 초록에서 함께 출발한다(CSS: #loadOverlay[data-tl]:not([data-tl="green"])).
+   - 빨강(0~<25%) → 노랑(25~<50%): 실제 진행률이 TL_YELLOW_AT(0.25) 이상이고 빨강이 TL_MIN_RED_MS 이상 보였을 때만 전환
+     (0.25를 320ms보다 먼저 넘으면 빨강을 유지하다 남은 시간 뒤에 노랑으로 뒤집는다)
+   - 노랑(25~<50%) → 초록(≥50%): 실제 진행률이 TL_GREEN_AT(0.50) 이상이고 노랑이 TL_MIN_YELLOW_MS 이상 보였을 때만 전환
+     (0→60%처럼 건너뛰어도 빨강 ≥320ms → 노랑 ≥320ms를 거쳐 초록으로 간다)
+   - 초록 이후 남은 50%를 불러오고, 실제 타일 프리로드가 끝나면 tlFinishToGreen_()이 문구를 '출발 준비 완료!'로
+     바꾸며 호출자가 TL_GREEN_MS(380ms) 보여 준 뒤 닫는다 — 타이머로 가짜 100% 없음
+   - 빠른 캐시라도 빨강(≥320ms) → 노랑(≥320ms) → 초록 380ms "출발 준비 완료!"는 보장 */
 const TL_MIN_RED_MS = 320;
 const TL_MIN_YELLOW_MS = 320;
 const TL_GREEN_MS = 380;
+const TL_YELLOW_AT = 0.25;
+const TL_GREEN_AT = 0.50;
 
 function tlSleep_(ms) {
   return ms > 0 ? new Promise(r => setTimeout(r, ms)) : Promise.resolve();
@@ -4413,23 +4418,49 @@ function tlBegin_() {
   state.tlTargetF = 0;
   tlPaint_('red', now); // tlColorTs = now
 }
-/* 진행률 반영(하이브리드): 빨강 → 노랑은 f>=0.5 && 빨강 최소 320ms 둘 다 만족해야. 초록은 여기서 켜지 않는다 */
+/* 한 단계(빨강→노랑→초록) 진행: 진행률이 문턱을 넘었고 최소 표시 시간도 채웠을 때만 색을 바꾼다.
+   시간이 모자라면 state.tlFlipT 타이머로 남은 시간 뒤 다시 시도한다(건너뛰기 없음). */
+function tlAdvance_() {
+  if (!state.ldPreloadTL || state.tlFinishP) return;
+  if (state.tlColor === 'red') {
+    if (state.tlTargetF < TL_YELLOW_AT) return;
+    const wait = TL_MIN_RED_MS - (performance.now() - state.tlColorTs);
+    if (wait <= 0) {
+      clearTimeout(state.tlFlipT);
+      state.tlFlipT = 0;
+      tlPaint_('yellow');
+    } else if (!state.tlFlipT) {
+      state.tlFlipT = setTimeout(() => { state.tlFlipT = 0; tlAdvance_(); }, wait);
+    }
+    if (state.tlColor !== 'yellow') return;
+  }
+  if (state.tlColor === 'yellow') {
+    if (state.tlTargetF < TL_GREEN_AT) {
+      clearTimeout(state.tlFlipT);
+      state.tlFlipT = 0;
+      return;
+    }
+    const wait = TL_MIN_YELLOW_MS - (performance.now() - state.tlColorTs);
+    if (wait <= 0) {
+      clearTimeout(state.tlFlipT);
+      state.tlFlipT = 0;
+      tlPaint_('green');
+    } else if (!state.tlFlipT) {
+      state.tlFlipT = setTimeout(() => { state.tlFlipT = 0; tlAdvance_(); }, wait);
+    }
+  }
+}
+/* 진행률 반영(하이브리드 v696): 빨강 <25% → 노랑 25~<50% → 초록 ≥50%.
+   각 전환은 진행률 문턱과 최소 표시 시간(빨강 320ms·노랑 320ms)을 모두 만족해야 하고,
+   0→80%처럼 건너뛰어도 순서대로 거친다. 초록(≥50%)이 켜지는 순간 차·패럴랙스가 출발한다 */
 function tlProgress_(frac) {
   const f = Math.max(0, Math.min(1, typeof frac === 'number' && isFinite(frac) ? frac : 0));
   if (!state.ldPreloadTL) tlBegin_();
   if (f > state.tlTargetF) state.tlTargetF = f;
-  if (state.tlColor !== 'red' || state.tlTargetF < 0.5) return;
-  const elapsed = performance.now() - state.tlColorTs;
-  if (elapsed >= TL_MIN_RED_MS) {
-    tlPaint_('yellow');
-  } else if (!state.tlFlipT) {
-    state.tlFlipT = setTimeout(() => {
-      state.tlFlipT = 0;
-      if (state.ldPreloadTL && state.tlColor === 'red' && state.tlTargetF >= 0.5) tlPaint_('yellow');
-    }, Math.max(0, TL_MIN_RED_MS - elapsed));
-  }
+  tlAdvance_();
 }
-/* 실제 프리로드가 끝난 뒤에만 호출: 빨강 ≥320ms · 노랑 ≥320ms를 채운 다음에만 초록을 켠다.
+/* 실제 프리로드가 끝났을 때 호출: 빨강 ≥320ms · 노랑 ≥320ms를 거쳐 초록(≥50%)까지 보장한다.
+   이미 진행률 50%로 초록이 켜져 있으면 문구만 '출발 준비 완료!'로 마무리하고 즉시 true.
    세션이 도중에 닫히면 false, 초록까지 갔으면 true. (초록 380ms 표시 후 숨김은 호출자 몫) */
 function tlFinishToGreen_(txt) {
   if (!state.ldPreloadTL) return Promise.resolve(false);
@@ -4452,8 +4483,11 @@ function tlFinishToGreen_(txt) {
         // 문구·진행바만 100%로 (이 호출은 노랑까지만 — 초록은 바로 아래 tlPaint_에서만)
         showExportOverlay(txt || '출발 준비 완료!', 1, false, true);
         tlPaint_('green');
+      } else if (state.tlColor === 'green' && state.ldPreloadTL && state.preloadStartTs === sess) {
+        // v696: 진행률 50%에서 이미 초록(주행 중) — 문구·진행바만 완료로 마무리
+        showExportOverlay(txt || '출발 준비 완료!', 1, false, true);
       }
-      return !!state.ldPreloadTL && state.tlColor === 'green';
+      return !!state.ldPreloadTL && state.tlColor === 'green' && state.preloadStartTs === sess;
     } finally {
       if (state.tlFinishP === p) state.tlFinishP = null;
     }
@@ -7982,7 +8016,7 @@ function bindUI() {
     } else if (d.type === 'days:preloadProgress') {
       if (d.done) {
         if (state.ldPreloadTL) {
-          // 실제 프리로드 완료 뒤에만 초록: 빨강(≥320ms) → 노랑(≥320ms) → 초록 380ms → 숨김
+          // v696: 50%에서 이미 초록 — 실제 프리로드 완료 뒤 '출발 준비 완료!' 380ms → 숨김
           tlFinishToGreen_('출발 준비 완료!').then(ok => { if (ok) hideExportOverlay(TL_GREEN_MS); });
         } else {
           hideExportOverlay(0);
