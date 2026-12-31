@@ -432,22 +432,21 @@
   #loadOverlay .ldPill{z-index:2}
   .ldPill{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);
     width:288px;max-width:calc(100vw - 36px);box-sizing:border-box;
-    display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 20px 14px;border-radius:28px;
+    display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 18px 16px;border-radius:28px;
     background:#fff;border:0;
     box-shadow:0 8px 28px rgba(0,0,0,.14),0 0 1px rgba(0,0,0,.06)}
-  .ldVer{position:absolute;top:10px;right:14px;font:700 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:#94a3b8;letter-spacing:.2px}
-  .ldTL{display:inline-flex;align-items:center;justify-content:center;gap:9px;flex:0 0 auto;
-    margin:0 auto 2px;padding:6px 13px;border-radius:999px;
-    background:linear-gradient(180deg,#1e293b,#0f172a);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 3px 10px rgba(15,23,42,.28)}
+  /* v697: 신호등을 풍경 창문(.ldStage) 안 오른쪽 위 하늘 영역으로 이동 — 어두운 알약 하우징 + 9px 렌즈 */
+  .ldTL{position:absolute;top:8px;right:9px;z-index:6;display:inline-flex;align-items:center;justify-content:center;gap:5px;
+    margin:0;padding:4px 8px;border-radius:999px;
+    background:linear-gradient(180deg,rgba(15,23,42,.92),rgba(15,23,42,.86));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 2px 6px rgba(15,23,42,.26)}
   .ldTL[hidden]{display:none}
-  .ldTL[hidden] + .ldStage{margin-top:6px}
-  .ldTLLight{display:block;width:13px;height:13px;border-radius:50%;
+  .ldTLLight{display:block;width:9px;height:9px;border-radius:50%;
     background:#334155;opacity:.38;box-shadow:inset 0 1px 2px rgba(0,0,0,.55);
     transition:background .18s ease,box-shadow .18s ease,opacity .18s ease}
-  .ldTL[data-tl="red"] .ldTLLight.red{opacity:1;background:#ef4444;box-shadow:inset 0 1px 1px rgba(255,255,255,.35),0 0 10px 2px rgba(239,68,68,.8)}
-  .ldTL[data-tl="yellow"] .ldTLLight.yellow{opacity:1;background:#f59e0b;box-shadow:inset 0 1px 1px rgba(255,255,255,.35),0 0 10px 2px rgba(245,158,11,.8)}
-  .ldTL[data-tl="green"] .ldTLLight.green{opacity:1;background:#22c55e;box-shadow:inset 0 1px 1px rgba(255,255,255,.35),0 0 14px 3px rgba(34,197,94,.9)}
+  .ldTL[data-tl="red"] .ldTLLight.red{opacity:1;background:#ef4444;box-shadow:inset 0 1px 1px rgba(255,255,255,.35),0 0 8px 1.5px rgba(239,68,68,.85)}
+  .ldTL[data-tl="yellow"] .ldTLLight.yellow{opacity:1;background:#f59e0b;box-shadow:inset 0 1px 1px rgba(255,255,255,.35),0 0 8px 1.5px rgba(245,158,11,.85)}
+  .ldTL[data-tl="green"] .ldTLLight.green{opacity:1;background:#22c55e;box-shadow:inset 0 1px 1px rgba(255,255,255,.35),0 0 8px 1.5px rgba(34,197,94,.9)}
   /* v694: 2안 — 국도 풍경 3층 패럴랙스 창문 (원경 하늘·산 / 중경 가드레일·커브 / 근경 아스팔트·차선) */
   .ldStage{position:relative;width:100%;height:122px;overflow:hidden;--ld-speed:.48s;isolation:isolate;
     border-radius:16px;background:#b9d3e6;clip-path:inset(0 round 16px);
@@ -719,7 +718,7 @@
   <div id="mapArea">
     <div id="topSheet">
       <a id="topBackCal" href="index.html" aria-label="달력으로" title="달력으로"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-range" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M16 2v3"/><path d="M3 9h18"/><path d="M8 2v3"/><path d="M17 13h-6"/><path d="M13 17H7"/><path d="M7 13h.01"/><path d="M17 17h.01"/></svg></a>
-      <div id="topSheetTitle"><span>Days 지도</span><span class="ver">v.696</span></div>
+      <div id="topSheetTitle"><span>Days 지도</span><span class="ver">v.697</span></div>
       <div class="topRight">
       <button id="menuTop" class="topBtn" type="button" aria-label="설정" title="설정" aria-haspopup="true" aria-expanded="false" aria-controls="topMenu"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="menuDots"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></g><g class="menuX"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></g></svg></button>
       <div id="topMenu" hidden>
@@ -900,8 +899,6 @@
         </div>
       </div>
       <div class="ldPill">
-        <div class="ldVer">v696</div>
-        <div class="ldTL" id="ldTL" data-tl="off" aria-hidden="true" hidden><i class="ldTLLight red"></i><i class="ldTLLight yellow"></i><i class="ldTLLight green"></i></div>
         <div class="ldStage" aria-hidden="true">
           <div class="ldFar"></div>
           <div class="ldMid"></div>
@@ -914,6 +911,7 @@
               <img class="ldWheel front" src="car_wheel.webp?v=1" alt="">
             </div>
           </div>
+          <div class="ldTL" id="ldTL" data-tl="off" aria-hidden="true" hidden><i class="ldTLLight red"></i><i class="ldTLLight yellow"></i><i class="ldTLLight green"></i></div>
         </div>
         <div class="ldTxtRow"><span class="ldDot"></span><span class="ldTxt" id="loadTxt">주행 기록 불러오는 중…</span></div>
         <div class="ldProgWrap" id="ldProgWrap" hidden><div class="ldProgBar" id="ldProgBar"></div></div>
@@ -926,17 +924,6 @@
       </div>
     </div>
     <script>
-      /* 자동차 모달 버전은 메뉴 버전 표시와 항상 맞춘다 */
-      (function () {
-        var tv = document.querySelector('#topSheetTitle .ver'), lv = document.querySelector('.ldVer');
-        if (tv) {
-          var m = (tv.textContent || '').match(/\d+/);
-          if (m) {
-            tv.textContent = 'v.' + m[0];
-            if (lv) lv.textContent = 'v' + m[0];
-          }
-        }
-      })();
       /* 초기 로딩 오버레이 안전장치: 메인 스크립트가 뜨지 못해도 15초 뒤에는 반드시 걷힌다 */
       window.__daysBootGuard = setTimeout(function () {
         var o = document.getElementById('loadOverlay');
