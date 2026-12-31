@@ -103,8 +103,10 @@
   .grid.loading{opacity:.52;transition:opacity .15s ease}
   .cell.sel.awaitingEnd{box-shadow:0 0 0 3px rgba(62,106,225,.28),0 3px 10px rgba(62,106,225,.28);animation:selPulse 1.8s ease-in-out infinite}
   @keyframes selPulse{0%,100%{box-shadow:0 0 0 3px rgba(62,106,225,.26),0 3px 10px rgba(62,106,225,.28)}50%{box-shadow:0 0 0 6px rgba(62,106,225,.12),0 3px 10px rgba(62,106,225,.28)}}
-  .selModeHint{margin:8px auto 0;display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:700;transition:background .15s ease,color .15s ease}
+  /* v.064: 안내 배지는 항상 표시(기본 idle) + 고정 높이 24px — 상태가 바뀌어도 아래 목록 카드가 흔들리지 않는다 */
+  .selModeHint{margin:8px auto 0;display:inline-flex;align-items:center;justify-content:center;gap:5px;height:24px;padding:0 10px;box-sizing:border-box;border:1px solid transparent;border-radius:999px;font-size:11.5px;font-weight:700;line-height:1;white-space:nowrap;transition:background .15s ease,color .15s ease}
   .selModeHint[hidden]{display:none}
+  .selModeHint.idle{background:#f1f5f9;color:#64748b}
   .selModeHint.wait{background:var(--blue-soft);color:var(--blue);border:1px solid var(--blue-line)}
   .selModeHint.done{background:var(--panel);color:var(--muted);border:1px solid var(--line)}
   .selModeWrap{text-align:center}
@@ -245,6 +247,9 @@
   .actionBtn{flex:1;height:44px;border:0;border-radius:999px;font-size:14px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
   .actionBtn.primary{background:var(--blue);color:#fff;box-shadow:0 4px 14px rgba(62,106,225,.30)}
   .actionBtn.primary:active{background:#3058c9}
+  /* v.064: 선택한 N건 보기 알약은 빨간색 */
+  #openSelBtn{background:#dc2626;color:#fff;box-shadow:0 4px 14px rgba(220,38,38,.30)}
+  #openSelBtn:active{background:#b91c1c}
   .actionBtn.secondary{flex:0 0 auto;padding:0 18px;background:var(--panel);color:#475569;border:0}
 
   /* 설정 팝오버 — viewer.html #topMenu와 같은 흰 카드·그림자·삼각 화살표 */
@@ -300,7 +305,7 @@
   <div class="hLeft">
     <a class="iconBtn iconOnly" id="statsBtn" href="stats.html" aria-label="통계" title="통계 대시보드"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></a>
   </div>
-  <div class="hTitle">Days 달력<span class="ver">v.063</span></div>
+  <div class="hTitle">Days 달력<span class="ver">v.064</span></div>
   <div class="hBtns">
     <button class="iconBtn iconOnly" id="searchBtn" type="button" aria-label="장소 검색" aria-expanded="false" title="장소 검색"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button>
     <div class="cfgWrap">
@@ -420,7 +425,7 @@
   <div class="calSummary" id="calSummary" hidden></div>
   <div class="wkRow"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
   <div class="calClip" id="calClip"><div class="grid" id="calGrid"></div></div>
-  <div class="selModeWrap"><div class="selModeHint" id="selModeHint" hidden></div></div>
+  <div class="selModeWrap"><div class="selModeHint idle" id="selModeHint">날짜를 탭하면 하루 · 이어서 탭하면 기간 선택</div></div>
 </section>
 
 <section class="card" id="listCard" style="flex:1">
@@ -792,15 +797,14 @@
     const hintEl = $('selModeHint');
     if (hintEl) {
       if (awaitingEnd && rangeStart === rangeEnd) {
-        hintEl.hidden = false;
         hintEl.className = 'selModeHint wait';
         hintEl.textContent = '다른 날을 탭하면 기간 선택';
       } else if (rangeStart !== rangeEnd) {
-        hintEl.hidden = false;
         hintEl.className = 'selModeHint done';
         hintEl.textContent = '날짜를 탭하면 하루 새로 선택';
       } else {
-        hintEl.hidden = true;
+        hintEl.className = 'selModeHint idle';
+        hintEl.textContent = '날짜를 탭하면 하루 · 이어서 탭하면 기간 선택';
       }
     }
   }
