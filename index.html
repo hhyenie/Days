@@ -158,12 +158,15 @@
   .cell.rangeStart{border-radius:12px 0 0 12px!important}
   .cell.rangeEnd{border-radius:0 12px 12px 0!important}
   .cell.rangeStart.rangeEnd{border-radius:12px!important}
-  .cell .dots{display:flex;gap:2.5px;height:12px;align-items:center;justify-content:center}
+  .cell .dots{display:flex;gap:2.5px;height:14px;align-items:center;justify-content:center}
   .dot{width:4.5px;height:4.5px;border-radius:999px;background:var(--blue)}
-  .dot.chg{width:11px;height:11px;border-radius:0;background:transparent;color:var(--red);display:inline-flex;align-items:center;justify-content:center;flex:0 0 11px}
-  .dot.chg svg{width:10.5px;height:10.5px;display:block}
+  /* v.059: viewer 재생바 원형 배지와 같은 스타일 — 슈퍼차저(빨강)·일반 충전(초록) */
+  .dot.chg{width:13px;height:13px;border-radius:50%;background:#dc2626;border:1.5px solid #fff;box-sizing:border-box;color:#fff;box-shadow:0 1px 3px rgba(15,23,42,.3);display:inline-flex;align-items:center;justify-content:center;flex:0 0 13px}
+  .dot.chg svg{width:8px;height:8px;display:block}
+  .dot.chg.other{background:#16a34a}
   .cell.sel .dot{background:#fff}
-  .cell.sel .dot.chg{background:transparent;color:#fde047}
+  .cell.sel .dot.chg{background:#dc2626;color:#fff}
+  .cell.sel .dot.chg.other{background:#16a34a;color:#fff}
   .cell .cnt{position:absolute;top:4px;right:5px;font-size:9px;font-weight:800;color:var(--muted);line-height:1}
   .cell.sel .cnt{color:rgba(255,255,255,.85)}
 
@@ -195,6 +198,8 @@
   .chgDiv{display:flex;align-items:center;gap:8px;margin:6px 2px;font-size:11.5px;font-weight:800;color:var(--red)}
   .chgDiv::before,.chgDiv::after{content:"";flex:1;height:1px;background:#f1f5f9}
   .chgDiv span{display:inline-flex;align-items:center;gap:3px;padding:3px 10px;border-radius:999px;background:#fef2f2;white-space:nowrap}
+  .chgDiv.other{color:#16a34a}
+  .chgDiv.other span{background:#f0fdf4}
   .tripRow{display:flex;align-items:center;gap:10px;padding:12px 6px;border-radius:12px;background:transparent;border:0;border-bottom:1px solid #f1f5f9;transition:background .15s ease}
   .tripRow:last-child{border-bottom:0}
   .tripRow.checked{background:var(--blue-soft);border-bottom-color:transparent;margin:2px 0}
@@ -285,7 +290,7 @@
   <div class="hLeft">
     <a class="iconBtn iconOnly" id="statsBtn" href="stats.html" aria-label="통계" title="통계 대시보드"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></a>
   </div>
-  <div class="hTitle">Days 달력<span class="ver">v.058</span></div>
+  <div class="hTitle">Days 달력<span class="ver">v.059</span></div>
   <div class="hBtns">
     <button class="iconBtn iconOnly" id="searchBtn" type="button" aria-label="장소 검색" aria-expanded="false" title="장소 검색"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button>
     <div class="cfgWrap">
@@ -528,6 +533,7 @@
         if (raw && Array.isArray(raw.trips)) {
           const st = summarizeStats(raw.trips);
           if (dayStats[dt] && dayStats[dt].hasChg) st.hasChg = true;
+          if (dayStats[dt] && dayStats[dt].feeTesla > 0 && !(st.feeTesla > 0)) st.feeTesla = dayStats[dt].feeTesla;
           dayStats[dt] = st;
           if (raw.trips.some(t => t && (t.enc || t.raw))) {
             try { localStorage.setItem(k, JSON.stringify({ ts: raw.ts || Date.now(), trips: slimTrips(raw.trips) })); } catch (e) {}
@@ -538,7 +544,7 @@
         if (mraw && mraw.days) {
           if (mraw.yearFee != null) yearFeeByYear[k.slice(MON_CACHE_PREFIX.length, MON_CACHE_PREFIX.length + 4)] = Number(mraw.yearFee) || 0;
           Object.entries(mraw.days).forEach(([dt, st]) => {
-            if (st && st.count > 0) dayStats[dt] = { count: st.count, km: Number(st.km) || 0, hasChg: !!st.hasChg, fee: Number(st.fee) || 0 };
+            if (st && st.count > 0) dayStats[dt] = { count: st.count, km: Number(st.km) || 0, hasChg: !!st.hasChg, fee: Number(st.fee) || 0, feeTesla: Number(st.feeTesla) || 0 };
           });
         }
       }
@@ -567,15 +573,15 @@
   }
 
   function summarizeStats(trips) {
-    let hasChg = false, km = 0, fee = 0;
+    let hasChg = false, km = 0, fee = 0, feeTesla = 0;
     for (let i = 0; i < trips.length; i++) {
       km += Number(trips[i] && (trips[i].k ?? trips[i].km)) || 0;
       const f = Number(trips[i] && trips[i].chgFee);
-      if (isFinite(f) && f > 0) fee += f;
+      if (isFinite(f) && f > 0) { fee += f; if (trips[i].chgStation === 'TeslaMotors') feeTesla += f; }
       if (i < trips.length - 1 && chargeDelta(trips[i], trips[i + 1]) > 0) hasChg = true;
     }
     if (fee > 0) hasChg = true;
-    return { count: trips.length, km: Math.round(km * 10) / 10, hasChg, fee };
+    return { count: trips.length, km: Math.round(km * 10) / 10, hasChg, fee, feeTesla };
   }
 
   const hasBattVal = v => v != null && String(v).trim() !== '' && isFinite(Number(v));
@@ -700,9 +706,10 @@
       const st = dayStats[dt];
       if (!st || !(st.count > 0)) cls += ' noTrip';
       btn.className = cls;
+      const isSc = !!(st && (Number(st.feeTesla) || 0) > 0);
       btn.innerHTML = `<span>${d}</span>`
         + (st && st.count > 0 ? `<span class="cnt">${Number(st.count) || 0}</span>` : '')
-        + `<span class="dots">${st && st.count > 0 ? `<span class="dot"></span>${st.hasChg ? '<span class="dot chg" aria-label="충전"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></span>' : ''}` : ''}</span>`;
+        + `<span class="dots">${st && st.count > 0 ? `<span class="dot"></span>${st.hasChg ? `<span class="dot chg${isSc ? '' : ' other'}" aria-label="${isSc ? '슈퍼차저 충전' : '충전'}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></span>` : ''}` : ''}</span>`;
       btn.addEventListener('click', () => onDateTap(dt));
       grid.appendChild(btn);
     }
@@ -1650,6 +1657,7 @@
     if (singleDt) {
       const st = summarizeStats(curTrips);
       if (dayStats[singleDt] && dayStats[singleDt].hasChg) st.hasChg = true;
+      if (dayStats[singleDt] && dayStats[singleDt].feeTesla > 0 && !(st.feeTesla > 0)) st.feeTesla = dayStats[singleDt].feeTesla;
       dayStats[singleDt] = st;
     }
     renderCal();
@@ -1758,8 +1766,9 @@
       const hasFee = isFinite(fee) && fee > 0;
       if (chg > 0 || hasFee) {
         const cd = document.createElement('div');
-        cd.className = 'chgDiv';
-        const stationTxt = t.chgStation === 'TeslaMotors' ? '슈퍼차저 ' : '';
+        const isSc = t.chgStation === 'TeslaMotors';
+        cd.className = isSc ? 'chgDiv' : 'chgDiv other';
+        const stationTxt = isSc ? '슈퍼차저 ' : '';
         const chgTxt = chg > 0 ? `+${chg}% ${stationTxt}충전` : `${stationTxt}충전`;
         const feeTxt = hasFee ? ` · ${Math.round(fee).toLocaleString('ko-KR')}원` : '';
         cd.innerHTML = `<span><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>${chgTxt}${feeTxt}</span>`;
@@ -1868,7 +1877,7 @@
     if (hasCached) {
       if (cached.yearFee != null) yearFeeByYear[y] = Number(cached.yearFee) || 0;
       Object.entries(cached.days).forEach(([dt, st]) => {
-        if (st && st.count > 0) dayStats[dt] = { count: st.count, km: Number(st.km) || 0, hasChg: !!st.hasChg, fee: Number(st.fee) || 0 };
+        if (st && st.count > 0) dayStats[dt] = { count: st.count, km: Number(st.km) || 0, hasChg: !!st.hasChg, fee: Number(st.fee) || 0, feeTesla: Number(st.feeTesla) || 0 };
       });
       renderCal();
       // 이번 달은 짧게, 그 외 달은 1시간 이내 캐시면 재조회를 생략한다.
@@ -1885,7 +1894,7 @@
         writeCacheEntry(MON_CACHE_PREFIX + ym, { ts: Date.now(), days: res.days, yearFee: res.yearFee });
         Object.keys(dayStats).forEach(dt => { if (dt.startsWith(ym + '-')) delete dayStats[dt]; });
         Object.entries(res.days).forEach(([dt, st]) => {
-          if (st && st.count > 0) dayStats[dt] = { count: st.count, km: Number(st.km) || 0, hasChg: !!st.hasChg, fee: Number(st.fee) || 0 };
+          if (st && st.count > 0) dayStats[dt] = { count: st.count, km: Number(st.km) || 0, hasChg: !!st.hasChg, fee: Number(st.fee) || 0, feeTesla: Number(st.feeTesla) || 0 };
         });
       } catch (e) {}
     })();
@@ -1918,6 +1927,7 @@
             writeCache(todayStr, res.trips || []);
             const st = summarizeStats(res.trips || []);
             if (dayStats[todayStr] && dayStats[todayStr].hasChg) st.hasChg = true;
+            if (dayStats[todayStr] && dayStats[todayStr].feeTesla > 0 && !(st.feeTesla > 0)) st.feeTesla = dayStats[todayStr].feeTesla;
             dayStats[todayStr] = st;
             renderCal();
           } catch (e) {}
