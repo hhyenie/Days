@@ -443,7 +443,7 @@
   .ldTL[hidden]{display:none}
   .ldTLLight{display:block;width:9px;height:9px;border-radius:50%;
     background:#334155;opacity:.38;box-shadow:inset 0 1px 2px rgba(0,0,0,.55);
-    transition:background .18s ease,box-shadow .18s ease,opacity .18s ease}
+    transition:background .04s linear,box-shadow .04s linear,opacity .04s linear}
   .ldTL[data-tl="red"] .ldTLLight.red{opacity:1;background:#ef4444;box-shadow:inset 0 1px 1px rgba(255,255,255,.35),0 0 8px 1.5px rgba(239,68,68,.85)}
   .ldTL[data-tl="yellow"] .ldTLLight.yellow{opacity:1;background:#f59e0b;box-shadow:inset 0 1px 1px rgba(255,255,255,.35),0 0 8px 1.5px rgba(245,158,11,.85)}
   .ldTL[data-tl="green"] .ldTLLight.green{opacity:1;background:#22c55e;box-shadow:inset 0 1px 1px rgba(255,255,255,.35),0 0 8px 1.5px rgba(34,197,94,.9)}
@@ -510,7 +510,9 @@
   .ldBtns #ld2dBtn{background:var(--accent);color:#fff}
   .ldBtns[hidden]{display:none}
   #loadOverlay.paused .ldFar,#loadOverlay.paused .ldMid,#loadOverlay.paused .ldRoad,#loadOverlay.paused .ldCar,#loadOverlay.paused .ldWheel,#loadOverlay.paused .ldShadow,#loadOverlay.paused .ldDot{animation-play-state:paused!important}
-  #loadOverlay[data-tl]:not([data-tl="green"]) .ldFar,#loadOverlay[data-tl]:not([data-tl="green"]) .ldMid,#loadOverlay[data-tl]:not([data-tl="green"]) .ldRoad,#loadOverlay[data-tl]:not([data-tl="green"]) .ldCar,#loadOverlay[data-tl]:not([data-tl="green"]) .ldWheel,#loadOverlay[data-tl]:not([data-tl="green"]) .ldShadow{animation-play-state:paused!important}
+  /* v698: 빨강·노랑 동안에는 애니메이션을 아예 붙이지 않는다(animation:none) — 일시정지 상태의 프레임 점프·지연 출발 제거.
+     초록이 되는 순간 새 애니메이션이 0프레임부터 시작한다. 바퀴·그림자는 기본 transform(translate)으로 중앙 유지 */
+  #loadOverlay[data-tl]:not([data-tl="green"]) .ldFar,#loadOverlay[data-tl]:not([data-tl="green"]) .ldMid,#loadOverlay[data-tl]:not([data-tl="green"]) .ldRoad,#loadOverlay[data-tl]:not([data-tl="green"]) .ldCar,#loadOverlay[data-tl]:not([data-tl="green"]) .ldWheel,#loadOverlay[data-tl]:not([data-tl="green"]) .ldShadow{animation:none!important}
   @media (prefers-reduced-motion: reduce){.ldDot,.ldCar,.ldWheel,.ldShadow{animation-duration:3s}.ldFar{animation-duration:24s}.ldMid{animation-duration:7s}.ldRoad{animation-duration:4s}}
   /* ---------- v674: 상단 플로팅 탑시트 (바텀시트와 같은 카드 스타일) ---------- */
   #topSheet{position:absolute;top:calc(8px + env(safe-area-inset-top));left:8px;right:8px;z-index:965;
@@ -718,7 +720,7 @@
   <div id="mapArea">
     <div id="topSheet">
       <a id="topBackCal" href="index.html" aria-label="달력으로" title="달력으로"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-range" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M16 2v3"/><path d="M3 9h18"/><path d="M8 2v3"/><path d="M17 13h-6"/><path d="M13 17H7"/><path d="M7 13h.01"/><path d="M17 17h.01"/></svg></a>
-      <div id="topSheetTitle"><span>Days 지도</span><span class="ver">v.697</span></div>
+      <div id="topSheetTitle"><span>Days 지도</span><span class="ver">v.698</span></div>
       <div class="topRight">
       <button id="menuTop" class="topBtn" type="button" aria-label="설정" title="설정" aria-haspopup="true" aria-expanded="false" aria-controls="topMenu"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="menuDots"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></g><g class="menuX"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></g></svg></button>
       <div id="topMenu" hidden>
@@ -1165,7 +1167,7 @@ const state = {
   dur3: null, exporting: false, exporting2d: false, loading: false, pendingZoom3: null, pendingScrub3: null,
   returning: false, zoomAdj: 0, fitAdj: 0, carSize: 100, carAng: null, hSm: null, labels2d: [],
   loadOverlayTimer: 0, loadOverlayHideT: 0, loadOverlayShowT: 0,
-  preloadStartTs: 0, tlColorTs: 0, tlColor: 'off', tlTargetF: 0, tlFlipT: 0, tlFinishP: null
+  preloadStartTs: 0, tlColorTs: 0, tlColor: 'off', tlTargetF: 0, tlFlipT: 0, tlFinishP: null, ldSpeed: ''
 };
 
 /* ================= 유틸: 폴리라인 / 거리 ================= */
@@ -4393,6 +4395,11 @@ function tlPaint_(color, now) {
   state.ldPreloadTL = true;
   state.tlColor = color;
   state.tlColorTs = typeof now === 'number' ? now : performance.now();
+  // v698: 초록으로 바뀌는 순간 저장해 둔 주행 속도를 적용(빨강·노랑 동안에는 --ld-speed 를 건드리지 않는다)
+  if (color === 'green' && state.ldSpeed) {
+    const stage = el.querySelector('.ldStage');
+    if (stage) stage.style.setProperty('--ld-speed', state.ldSpeed);
+  }
   try { window.__daysPreloadTL = true; } catch { /* noop */ }
 }
 /* 새 프리로드 세션: 오버레이가 열리는 순간(preloadStartTs) 빨강 0%부터 시작 */
@@ -4511,14 +4518,16 @@ function showExportOverlay(txt, frac, canCancel, preloadTL) {
     const f = Math.max(0, Math.min(1, frac));
     $('ldProgBar').style.width = (f * 100).toFixed(1) + '%';
     const stage = el.querySelector('.ldStage');
-    if (stage) {
-      let spd = 0.48;
-      if (f < 0.15) spd = 0.68 - (f / 0.15) * 0.26;
-      else if (f < 0.90) spd = 0.42 - ((f - 0.15) / 0.75) * 0.08;
-      else spd = 0.34 + ((f - 0.90) / 0.10) * 0.36;
-      stage.style.setProperty('--ld-speed', spd.toFixed(3) + 's');
-    }
-    el.classList.toggle('braking', f >= 0.90 && f < 1);
+    let spd = 0.48;
+    if (f < 0.15) spd = 0.68 - (f / 0.15) * 0.26;
+    else if (f < 0.90) spd = 0.42 - ((f - 0.15) / 0.75) * 0.08;
+    else spd = 0.34 + ((f - 0.90) / 0.10) * 0.36;
+    state.ldSpeed = spd.toFixed(3) + 's';
+    // v698: 프리로드 신호등이 빨강·노랑인 동안에는 --ld-speed·braking 을 건드리지 않는다(정지 프레임 점프 방지).
+    //       초록이 되는 순간 tlPaint_('green')에서 이 속도를 적용한다.
+    const tlHold = state.ldPreloadTL && state.tlColor !== 'green';
+    if (stage && !tlHold) stage.style.setProperty('--ld-speed', state.ldSpeed);
+    el.classList.toggle('braking', !tlHold && f >= 0.90 && f < 1);
   }
   if ($('ldCancelBtn')) $('ldCancelBtn').hidden = !canCancel;
   el.classList.add('on');
