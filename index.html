@@ -136,6 +136,7 @@
   .calNav{display:flex;align-items:center;gap:4px}
   .navBtn{width:32px;height:32px;border:0;border-radius:999px;background:transparent;color:#475569;cursor:pointer;display:grid;place-items:center;transition:background .15s ease,transform .1s ease}
   .navBtn:active{transform:scale(.92);background:var(--panel)}
+  .navBtn:disabled{opacity:.32;pointer-events:none;cursor:default}
   .navBtn svg{width:18px;height:18px;display:block}
   .todayBtn{height:30px;padding:0 11px;border:0;border-radius:999px;background:var(--blue-soft);color:var(--blue);font-size:12px;font-weight:800;cursor:pointer;transition:transform .1s ease}
   .todayBtn:active{transform:scale(.95)}
@@ -294,7 +295,7 @@
   <div class="hLeft">
     <a class="iconBtn iconOnly" id="statsBtn" href="stats.html" aria-label="통계" title="통계 대시보드"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></a>
   </div>
-  <div class="hTitle">Days 달력<span class="ver">v.060</span></div>
+  <div class="hTitle">Days 달력<span class="ver">v.061</span></div>
   <div class="hBtns">
     <button class="iconBtn iconOnly" id="searchBtn" type="button" aria-label="장소 검색" aria-expanded="false" title="장소 검색"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button>
     <div class="cfgWrap">
@@ -674,6 +675,10 @@
 
   function renderCal() {
     $('calTitle').textContent = `${viewY}년 ${viewM}월`;
+    const curYm = viewY * 12 + (viewM - 1);
+    const prevMonEl = $('prevMon'), nextMonEl = $('nextMon');
+    if (prevMonEl) prevMonEl.disabled = curYm <= MIN_YM; // v.061: 2017-04 에서 이전 달 없음
+    if (nextMonEl) nextMonEl.disabled = curYm >= MAX_YM; // v.061: 이번 달에서 다음 달 없음
     const grid = $('calGrid');
     grid.innerHTML = '';
     const firstDow = new Date(viewY, viewM - 1, 1).getDay();
@@ -1943,14 +1948,21 @@
   }
 
   /* v.056: 연·월 인라인 드럼 휠 피커 — 제목 아래 플로팅 팝오버, 두 개의 세로 스냅 휠 */
-  const maxY = Number(todayStr.slice(0, 4));
-  const minY = 2017;
+  /* v.061: 달력 범위 단일 기준 — 2017-04 ~ 이번 달. 이전·다음 버튼, 스와이프, 연월 피커가 모두 이 값을 쓴다 */
+  const MIN_Y = 2017, MIN_M = 4;
+  const MIN_YM = MIN_Y * 12 + (MIN_M - 1); // 2017-04
+  const MAX_Y = Number(todayStr.slice(0, 4));
+  const MAX_M = Number(todayStr.slice(5, 7));
+  const MAX_YM = MAX_Y * 12 + (MAX_M - 1); // 이번 달
+  const minY = MIN_Y;
+  const maxY = MAX_Y;
   const YM_ITEM_H = 36;
   let pickY = viewY;
   let pickM = viewM;
   let ymBuilt = false;
   let ymYearItems = [], ymMonthItems = [];
   let ymYearIdx = 0, ymMonthIdx = 0;
+  let ymMonthLo = MIN_M, ymMonthHi = 12; // v.061: 월 휠에 채워진 월 범위
   let ymSuppressTick = false; // 여는 순간의 프로그래밍 스크롤에는 진동을 울리지 않는다
   let ymRaf = { y: 0, m: 0 };
   let ymSwallowClick = false;
@@ -1958,9 +1970,15 @@
   const ymClampIdx = (i, n) => Math.max(0, Math.min(n - 1, i));
   const ymTick = () => { try { if (navigator.vibrate) navigator.vibrate(6); } catch (e) {} };
 
+  /* v.061: 연도별로 고를 수 있는 월 범위 — 2017년은 4~12월, 이번 달이 있는 해는 1~MAX_M월, 그 사이 해는 1~12월 */
+  function ymMonthRange(y) {
+    return [y === MIN_Y ? MIN_M : 1, y === MAX_Y ? MAX_M : 12];
+  }
+
   function buildYmPicker() {
     const yw = $('ymYearWheel'), mw = $('ymMonthWheel');
     yw.innerHTML = ''; mw.innerHTML = '';
+    ymYearItems = [];
     const top = document.createElement('div'); top.className = 'ymSpacer'; yw.appendChild(top);
     for (let y = minY; y <= maxY; y++) {
       const b = document.createElement('button');
@@ -1973,21 +1991,49 @@
       ymYearItems.push(b);
     }
     const bot = document.createElement('div'); bot.className = 'ymSpacer'; yw.appendChild(bot);
+    ymBuildMonthWheel(MIN_Y);
+    yw.addEventListener('scroll', () => ymOnScroll('y'), { passive: true });
+    mw.addEventListener('scroll', () => ymOnScroll('m'), { passive: true });
+    ymBuilt = true;
+  }
+
+  /* v.061: 선택한 해에 맞는 월만 월 휠에 채운다 (2017 → 4~12월, 이번 해 → 1~MAX_M월) */
+  function ymBuildMonthWheel(y) {
+    const [lo, hi] = ymMonthRange(y);
+    const mw = $('ymMonthWheel');
+    if (ymRaf.m) { cancelAnimationFrame(ymRaf.m); ymRaf.m = 0; }
+    ymMonthLo = lo; ymMonthHi = hi;
+    ymMonthItems = [];
+    mw.innerHTML = '';
     const mtop = document.createElement('div'); mtop.className = 'ymSpacer'; mw.appendChild(mtop);
-    for (let m = 1; m <= 12; m++) {
+    for (let m = lo; m <= hi; m++) {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'ymItem';
       b.dataset.v = String(m);
       b.textContent = `${m}월`;
-      b.addEventListener('click', () => ymSnapTo(mw, m - 1));
+      b.addEventListener('click', () => ymSnapTo(mw, m - ymMonthLo));
       mw.appendChild(b);
       ymMonthItems.push(b);
     }
     const mbot = document.createElement('div'); mbot.className = 'ymSpacer'; mw.appendChild(mbot);
-    yw.addEventListener('scroll', () => ymOnScroll('y'), { passive: true });
-    mw.addEventListener('scroll', () => ymOnScroll('m'), { passive: true });
-    ymBuilt = true;
+    mw.scrollTop = 0;
+  }
+
+  /* v.061: 해가 바뀌면 월 휠을 그 해의 범위로 다시 채우고, 고르던 월을 가장 가까운 유효 월로 맞춘다 */
+  function ymSyncMonthWheel(y, wantM) {
+    const [lo, hi] = ymMonthRange(y);
+    if (lo !== ymMonthLo || hi !== ymMonthHi) ymBuildMonthWheel(y);
+    const m = Math.max(lo, Math.min(hi, wantM));
+    const mi = m - lo;
+    const mw = $('ymMonthWheel');
+    pickM = m; ymMonthIdx = mi;
+    if (ymRaf.m) { cancelAnimationFrame(ymRaf.m); ymRaf.m = 0; }
+    ymSuppressTick = true;
+    mw.scrollTop = mi * YM_ITEM_H;
+    ymPaint(ymMonthItems, mw);
+    ymSetActive(ymMonthItems, mi);
+    requestAnimationFrame(() => requestAnimationFrame(() => { ymSuppressTick = false; }));
   }
 
   function ymPaint(items, wheel) {
@@ -2021,8 +2067,10 @@
         const idx = ymPaint(ymYearItems, yw);
         if (idx !== ymYearIdx) {
           ymYearIdx = idx;
+          const prevY = pickY;
           pickY = minY + idx;
           ymSetActive(ymYearItems, idx);
+          if (pickY !== prevY) ymSyncMonthWheel(pickY, pickM);
           if (!ymSuppressTick) ymTick();
         }
       });
@@ -2034,7 +2082,7 @@
         const idx = ymPaint(ymMonthItems, mw);
         if (idx !== ymMonthIdx) {
           ymMonthIdx = idx;
-          pickM = idx + 1;
+          pickM = ymMonthLo + idx;
           ymSetActive(ymMonthItems, idx);
           if (!ymSuppressTick) ymTick();
         }
@@ -2048,11 +2096,18 @@
 
   function ymPosition(y, m) {
     if (!ymBuilt) buildYmPicker();
-    const yw = $('ymYearWheel'), mw = $('ymMonthWheel');
+    const yw = $('ymYearWheel');
     const yi = ymClampIdx(y - minY, ymYearItems.length);
-    const mi = ymClampIdx(m - 1, ymMonthItems.length);
-    pickY = minY + yi; pickM = mi + 1;
+    y = minY + yi;
+    const [lo, hi] = ymMonthRange(y);
+    m = Math.max(lo, Math.min(hi, m));
+    const mi = m - lo;
+    if (lo !== ymMonthLo || hi !== ymMonthHi) ymBuildMonthWheel(y);
+    const mw = $('ymMonthWheel');
+    pickY = y; pickM = m;
     ymYearIdx = yi; ymMonthIdx = mi;
+    if (ymRaf.y) { cancelAnimationFrame(ymRaf.y); ymRaf.y = 0; }
+    if (ymRaf.m) { cancelAnimationFrame(ymRaf.m); ymRaf.m = 0; }
     ymSuppressTick = true;
     yw.scrollTop = yi * YM_ITEM_H;
     mw.scrollTop = mi * YM_ITEM_H;
@@ -2076,8 +2131,9 @@
   }
 
   function applyYmPicker() {
-    viewY = pickY;
-    viewM = pickM;
+    const ym = Math.max(MIN_YM, Math.min(MAX_YM, pickY * 12 + (pickM - 1))); // v.061: 마지막 안전장치
+    viewY = Math.floor(ym / 12);
+    viewM = (ym % 12) + 1;
     closeYmPicker();
     renderCal();
     loadMonth(viewY, viewM).then(schedulePrefetch);
@@ -2110,9 +2166,10 @@
   });
 
   function stepMonth(delta) {
-    viewM += delta;
-    if (viewM < 1) { viewM = 12; viewY--; }
-    else if (viewM > 12) { viewM = 1; viewY++; }
+    const next = viewY * 12 + (viewM - 1) + delta;
+    if (next < MIN_YM || next > MAX_YM) return; // v.061: 2017-04 ~ 이번 달 밖으로는 이동하지 않는다
+    viewY = Math.floor(next / 12);
+    viewM = (next % 12) + 1;
     renderCal();
     loadMonth(viewY, viewM).then(schedulePrefetch);
   }
@@ -2124,7 +2181,7 @@
      - 실행 조건: |dx| > |dy| * 1.4 로 가로 의도가 먼저 잠기고, (|dx| >= max(56px, 그리드 폭 20%) 또는 |dx| >= 28px + 빠른 플릭 |vx| >= 0.35px/ms).
        세로 의도는 즉시 포기해 스크롤·당겨서 새로고침을 방해하지 않는다.
      - 연월 피커·설정 팝오버가 열려 있거나 입력·링크·가로 스크롤러 위에서 시작한 제스처는 무시.
-     - 달력 범위(2017-01 ~ 이번 달) 밖으로는 고무줄 저항(최대 36px) 뒤 제자리로 돌아온다.
+     - 달력 범위(2017-04 ~ 이번 달) 밖으로는 고무줄 저항(최대 36px) 뒤 제자리로 돌아온다. (v.061: 경계를 MIN_YM·MAX_YM 단일 기준으로)
      - prefers-reduced-motion: reduce 에서는 이동 없이 즉시 교체. */
   const calCardEl = $('calCard');
   const calGridEl = $('calGrid');
@@ -2136,8 +2193,8 @@
   const SWIPE_DOMINANCE = 1.4;
   const SWIPE_RUBBER_RATE = 0.25;
   const SWIPE_RUBBER_MAX = 36;
-  const SWIPE_MIN_YM = 2017 * 12; // 2017-01 (연월 피커 minY)
-  const SWIPE_MAX_YM = Number(todayStr.slice(0, 4)) * 12 + (Number(todayStr.slice(5, 7)) - 1); // 이번 달
+  const SWIPE_MIN_YM = MIN_YM; // 2017-04
+  const SWIPE_MAX_YM = MAX_YM; // 이번 달
   const swipeReduced = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   let swipe = null; // { kind:'touch'|'pointer', id, x0, y0, x, y, axis, drag, samples, lastT, w }
   let swipeSuppressClickUntil = 0;
