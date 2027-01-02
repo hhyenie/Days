@@ -36,7 +36,10 @@
   /* ---------- 지도 영역 ---------- */
   #mapArea{position:absolute;inset:0;background:#e8ebe4;overflow:hidden}
   #leafletMap{position:absolute;inset:0;z-index:1;background:transparent;transition:opacity .45s ease,transform .45s ease}
-  #leafletMap .gm-style canvas{opacity:var(--night-a,0)}
+  /* v.721: 단일 LIGHT 벡터 지도 — 기본 지도 캔버스에만 야간 필터(경로선 캔버스·마커는 제외) */
+  #leafletMap .gm-style canvas:not([draggable]){filter:invert(calc(var(--night-inv,0) * .88)) hue-rotate(calc(var(--night-inv,0) * 180deg)) brightness(calc(1 - var(--night-a,0) * .10 - var(--night-inv,0) * .08)) contrast(calc(1 - var(--night-inv,0) * .04)) saturate(calc(1 + var(--night-a,0) * .10 - var(--night-inv,0) * .25))}
+  #leafletMap[data-mt="hybrid"] .gm-style canvas:not([draggable]){filter:none}
+  .gm-night-tint{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;will-change:opacity}
   #threeLayer{position:absolute;inset:0;background:#000;z-index:500;transition:opacity .45s ease,transform .45s ease}
   #threeLayer.fadeOut{opacity:0;transform:scale(.985);pointer-events:none}
   #leafletMap.fadeOut{opacity:0;transform:scale(1.02)}
@@ -761,7 +764,7 @@
   <div id="mapArea">
     <div id="topSheet">
       <a id="topBackCal" href="index.html" aria-label="달력으로" title="달력으로"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-range" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M16 2v3"/><path d="M3 9h18"/><path d="M8 2v3"/><path d="M17 13h-6"/><path d="M13 17H7"/><path d="M7 13h.01"/><path d="M17 17h.01"/></svg></a>
-      <div id="topSheetTitle"><span>Days 지도</span><span class="ver">v.720</span></div>
+      <div id="topSheetTitle"><span>Days 지도</span><span class="ver">v.721</span></div>
       <div class="topRight">
       <button id="menuTop" class="topBtn" type="button" aria-label="설정" title="설정" aria-haspopup="true" aria-expanded="false" aria-controls="topMenu"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="menuDots"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></g><g class="menuX"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></g></svg></button>
       <div id="topMenu" hidden>
@@ -796,7 +799,6 @@
     </div>
     </div>
     <div id="hwySign" aria-hidden="true"><div class="hwyInner" id="hwySignInner"></div></div>
-    <div id="gmapLightBg" aria-hidden="true" style="position:absolute;inset:0;z-index:0;background:#e8ebe4;pointer-events:none"></div>
     <div id="leafletMap" aria-label="2D 지도"></div>
 
     <div id="threeLayer" hidden>
@@ -2386,7 +2388,6 @@ function gmSetView(center, zoom) {
   state.__gmSetZoom = isFinite(z) ? z : gmGetZoom();
   const cam = { center: ll, zoom: state.__gmSetZoom, heading: Number(state.camHeading) || 0 };
   try { map.moveCamera(cam); } catch { /* noop */ }
-  if (state.bgLightMap) try { state.bgLightMap.moveCamera(cam); } catch { /* noop */ }
 }
 /* 부드러운 카메라 이동(Leaflet setView animate / flyTo 대응, 프레임 단위 보간) */
 function gmAnimateCamera(center, zoom, durMs, onDone, onCancel) {
@@ -2412,7 +2413,6 @@ function gmAnimateCamera(center, zoom, durMs, onDone, onCancel) {
     state.__gmSetZoom = z;
     const cam = { center: { lat, lng }, zoom: z, heading: Number(state.camHeading) || 0 };
     try { map.moveCamera(cam); } catch { /* noop */ }
-    if (state.bgLightMap) try { state.bgLightMap.moveCamera(cam); } catch { /* noop */ }
     if (f < 1) { anim.raf = requestAnimationFrame(step); return; }
     state.__gmAnim = null;
     anim.onCancel = null;
@@ -2665,38 +2665,21 @@ function gPoly(path, opts) {
     strokeColor: opts.color, strokeWeight: opts.weight, strokeOpacity: opts.opacity,
     clickable: false, zIndex: opts.zIndex != null ? opts.zIndex : 1
   });
-  // 이중 웹GL 벡터 크로스페이드용: 라이트 지도(state.bgLightMap)에도 동일 경로 미러링
-  // → 낮(--night-a: 0)에도 파란 경로선·회색 예정선이 100% 선명하게 표시!
-  const pBg = state.bgLightMap ? new google.maps.Polyline({
-    map: state.bgLightMap, path: gPath,
-    strokeColor: opts.color, strokeWeight: opts.weight, strokeOpacity: opts.opacity,
-    clickable: false, zIndex: opts.zIndex != null ? opts.zIndex : 1
-  }) : null;
+  // v.721: 단일 LIGHT 벡터 지도 — 모든 경로선이 이 지도 하나에만 그려집니다.
   return {
     _p: p,
-    _pBg: pBg,
     setStyle(st) {
       st = st || {}; const o = {};
       if (st.color != null) o.strokeColor = st.color;
       if (st.weight != null) o.strokeWeight = st.weight;
       if (st.opacity != null) o.strokeOpacity = st.opacity;
       try { p.setOptions(o); } catch { /* noop */ }
-      // 라이트 지도 경로선은 주간 대비에 맞는 진한 파랑(#3e6ae1)/회색(#94a3b8) 유지
-      if (pBg) {
-        const bgO = {};
-        if (st.weight != null) bgO.strokeWeight = Math.min(6, st.weight);
-        if (st.color != null) bgO.strokeColor = (st.color === '#4a8aff') ? '#3e6ae1' : (st.color === '#cbd5e1' ? '#94a3b8' : st.color);
-        if (st.opacity != null) bgO.strokeOpacity = (st.color === '#cbd5e1') ? 0.85 : st.opacity;
-        try { pBg.setOptions(bgO); } catch { /* noop */ }
-      }
     },
     setLatLngs(pts) {
       try { syncGPath(p, pts); } catch { /* noop */ }
-      if (pBg) try { syncGPath(pBg, pts); } catch { /* noop */ }
     },
     remove() {
       try { p.setMap(null); } catch { /* noop */ }
-      if (pBg) try { pBg.setMap(null); } catch { /* noop */ }
     }
   };
 }
@@ -2798,52 +2781,50 @@ const GMAP_NIGHT_STYLE = [
   { featureType: 'water', elementType: 'geometry', stylers: [{ color: '#0e1626' }] }
 ];
 const GMAP_VECTOR_MAP_ID = '71140bcf2dc26f89b6284291';
-function syncBgLight2D() {
-  const m = state.map, bg = state.bgLightMap;
-  if (!m || !bg) return;
-  try {
-    const c = m.getCenter(), z = m.getZoom();
-    if (c && isFinite(z)) bg.moveCamera({ center: c, zoom: z, heading: Number(state.camHeading) || 0 });
-    if (typeof bg.setHeading === 'function') bg.setHeading(Number(state.camHeading) || 0);
-  } catch { /* noop */ }
+/* v.721: 단일 LIGHT 벡터 지도 — 노을(주황)·야간(남보라) 틴트는 Google 기본 지도 캔버스 바로 위
+   (경로선·마커 레이어 아래)에 끼워 넣어 경로선 색은 그대로 유지합니다. */
+const GMAP_TINT_DUSK = '#f97316';
+const GMAP_TINT_NIGHT = '#6366f1';
+function ensureMapTint2D() {
+  const el = $('leafletMap'); if (!el) return null;
+  const base = el.querySelector('.gm-style canvas:not([draggable])');
+  const holder = base && base.parentElement;
+  if (!holder) return null;
+  let dusk = document.getElementById('gmapTintDusk');
+  if (!dusk) {
+    dusk = document.createElement('div'); dusk.id = 'gmapTintDusk'; dusk.className = 'gm-night-tint';
+    dusk.setAttribute('aria-hidden', 'true'); dusk.style.background = GMAP_TINT_DUSK;
+    dusk.style.opacity = String(state.__tintDuskOp || 0);
+  }
+  let night = document.getElementById('gmapTintNight');
+  if (!night) {
+    night = document.createElement('div'); night.id = 'gmapTintNight'; night.className = 'gm-night-tint';
+    night.setAttribute('aria-hidden', 'true'); night.style.background = GMAP_TINT_NIGHT;
+    night.style.opacity = String(state.__tintNightOp || 0);
+  }
+  if (dusk.parentElement !== holder) holder.appendChild(dusk);
+  if (night.parentElement !== holder) holder.appendChild(night);
+  return { dusk, night };
 }
 function createGmap2D() {
   const el = $('leafletMap');
-  const bgEl = $('gmapLightBg');
   let dnOn = true;
   try { if (localStorage.getItem('days_daynight') === '0') dnOn = false; } catch {}
   state.dayNight = dnOn;
-  if ($('mapArea')) $('mapArea').style.background = '#181c24';
+  state.__tintDuskOp = 0; state.__tintNightOp = 0;
+  if ($('mapArea')) $('mapArea').style.background = '#e8ebe4';
   if (el) {
     el.style.background = 'transparent';
-    el.style.setProperty('--night-a', dnOn ? '1' : '0');
-  }
-  if (bgEl) {
-    state.bgLightMap = new google.maps.Map(bgEl, {
-      center: { lat: 37.5, lng: 127.0 },
-      zoom: 12,
-      mapId: GMAP_VECTOR_MAP_ID,
-      colorScheme: 'LIGHT',
-      backgroundColor: '#e8ebe4',
-      mapTypeId: state.mapType || 'roadmap',
-      disableDefaultUI: true,
-      gestureHandling: 'none',
-      clickableIcons: false,
-      headingInteractionEnabled: true, // v.717: 벡터 지도 회전 허용(첫 탭 헤딩업 즉시 반영)
-      isFractionalZoomEnabled: true,
-      keyboardShortcuts: false,
-      mapTypeControl: false,
-      fullscreenControl: false,
-      streetViewControl: false,
-      zoomControl: false
-    });
+    el.style.setProperty('--night-a', '0');
+    el.style.setProperty('--night-inv', '0');
+    el.setAttribute('data-mt', state.mapType || 'roadmap');
   }
   const map = new google.maps.Map(el, {
     center: { lat: 37.5, lng: 127.0 },
     zoom: 12,
     mapId: GMAP_VECTOR_MAP_ID,
-    colorScheme: 'DARK',
-    backgroundColor: 'rgba(0,0,0,0)',
+    colorScheme: 'LIGHT',
+    backgroundColor: '#e8ebe4',
     mapTypeId: state.mapType || 'roadmap',
     disableDefaultUI: true,
     gestureHandling: 'greedy',
@@ -2859,10 +2840,10 @@ function createGmap2D() {
   state.map = map;
   window.__lastGmapTone = -1;
   window.__lastNightAlpha = -1;
-  map.addListener('center_changed', () => { if (!state.playing || state.__mapDragging) syncBgLight2D(); });
-  map.addListener('zoom_changed', () => { onGmapZoomChanged(); if (!state.playing || state.__mapDragging) syncBgLight2D(); });
-  map.addListener('idle', () => { syncBgLight2D(); try { layoutStopLabels2D(); } catch { /* noop */ } });
+  map.addListener('zoom_changed', () => { onGmapZoomChanged(); });
+  map.addListener('idle', () => { ensureMapTint2D(); try { layoutStopLabels2D(); } catch { /* noop */ } });
   setupGmapInputGuards(map);
+  ensureMapTint2D();
 }
 function initMap() {
   if (state.map) return Promise.resolve(true);
@@ -4184,13 +4165,29 @@ function updateDayNight2D(nowMs, pt, forceReset) {
       nightT = Math.max(0, Math.min(1, (6 - el) / 12)); // 0=낮, 0.5=일출/일몰, 1=밤
     }
   }
-  // 이중 웹GL 벡터 크로스페이드: 아래 Vector Light(#gmapLightBg) + 위 Vector Dark(#leafletMap base canvas)
-  // 일몰·일출 고도(nightT: 0→1)에 맞춰 다크 캔버스 투명도만 부드럽게 조절 → 격자 0개 · 타일 재요청 0번!
+  // v.721: 단일 LIGHT 벡터 지도 — 기본 지도 캔버스에만 야간 필터(--night-inv: 일몰 0.5→밤 1 구간에서 0→1)와
+  // 노을(주황 #f97316)·야간(남보라 #6366f1) 틴트를 부드럽게 적용합니다.
+  // 경로선은 별도 캔버스 레이어(드래그 가능한 타일 캔버스)라 필터·틴트를 받지 않아
+  // 밤에도 파란 주행선(#4a8aff)과 흰색 예정 경로가 그대로 선명합니다.
   const alpha = forceReset ? 0 : Math.max(0, Math.min(1, Math.round(nightT * 40) / 40));
   if (window.__lastNightAlpha !== alpha) {
     window.__lastNightAlpha = alpha;
+    const inv = Math.max(0, Math.min(1, (alpha - 0.5) * 2));
     const mapEl = $('leafletMap');
-    if (mapEl) mapEl.style.setProperty('--night-a', String(alpha));
+    if (mapEl) {
+      mapEl.style.setProperty('--night-a', String(alpha));
+      mapEl.style.setProperty('--night-inv', String(Math.round(inv * 40) / 40));
+    }
+    const u = Math.max(0, Math.min(1, (alpha - 0.5) * 2)); // 0=일몰, 1=한밤
+    const duskOp = (alpha <= 0.5 ? alpha / 0.5 : Math.max(0, 1 - u * 2)) * 0.16; // 노을 주황
+    const nightOp = Math.pow(u, 1.15) * 0.19; // 밤 남보라
+    state.__tintDuskOp = Math.round(duskOp * 1000) / 1000;
+    state.__tintNightOp = Math.round(nightOp * 1000) / 1000;
+    const tints = ensureMapTint2D();
+    if (tints) {
+      tints.dusk.style.opacity = String(state.__tintDuskOp);
+      tints.night.style.opacity = String(state.__tintNightOp);
+    }
   }
   const isDark = !forceReset && nightT >= 0.4;
   const toneKey = isDark ? 'vec-dark' : 'vec-light';
@@ -4585,7 +4582,6 @@ function applyCamHeading2D(deg) {
     if (typeof m.setHeading === 'function') { try { m.setHeading(h); } catch { /* noop */ } }
   };
   push(state.map);
-  push(state.bgLightMap);
 }
 function syncCarRotation2D() {
   if (!state.car) return;
@@ -8626,9 +8622,8 @@ function bindUI() {
         if (state.map && typeof state.map.setMapTypeId === 'function') {
           try { state.map.setMapTypeId(mt); } catch {}
         }
-        if (state.bgLightMap && typeof state.bgLightMap.setMapTypeId === 'function') {
-          try { state.bgLightMap.setMapTypeId(mt); } catch {}
-        }
+        if ($('leafletMap')) $('leafletMap').setAttribute('data-mt', mt);
+        ensureMapTint2D();
       });
     });
   }
@@ -8652,7 +8647,7 @@ function bindUI() {
       const on = !!e.target.checked;
       state.dayNight = on;
       try { localStorage.setItem('days_daynight', on ? '1' : '0'); } catch {}
-      // 이중 벡터 크로스페이드이므로 새로고침 없이 즉시 전환!
+      // v.721: 단일 지도 필터·틴트이므로 새로고침 없이 즉시 전환!
       window.__lastNightAlpha = -1;
       if (!on) updateDayNight2D(NaN, null, true);
       else if (state.mode === '2d') draw2D(state.p || 0);
