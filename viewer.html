@@ -761,7 +761,7 @@
   <div id="mapArea">
     <div id="topSheet">
       <a id="topBackCal" href="index.html" aria-label="달력으로" title="달력으로"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-range" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M16 2v3"/><path d="M3 9h18"/><path d="M8 2v3"/><path d="M17 13h-6"/><path d="M13 17H7"/><path d="M7 13h.01"/><path d="M17 17h.01"/></svg></a>
-      <div id="topSheetTitle"><span>Days 지도</span><span class="ver">v.717</span></div>
+      <div id="topSheetTitle"><span>Days 지도</span><span class="ver">v.718</span></div>
       <div class="topRight">
       <button id="menuTop" class="topBtn" type="button" aria-label="설정" title="설정" aria-haspopup="true" aria-expanded="false" aria-controls="topMenu"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="menuDots"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></g><g class="menuX"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></g></svg></button>
       <div id="topMenu" hidden>
@@ -3776,7 +3776,8 @@ function draw2D(u) {
     const carOp = u >= 1 ? 0 : u > 1 - fadeTail ? Math.max(0, (1 - u) / fadeTail) : 1;
     let movedCam = false;
     // 카메라를 먼저 이동시킨 뒤 차 위치를 찍어 1프레임 엇박자(덜덜거림)를 제거합니다.
-    if (state.track && !state.returning && (state.playing || (u > 0 && u < 1)) && !state.zooming && !state.__mapDragging) {
+    // v.718: 전체 경로 보기 고정(fitHold2) 중에는 재생 중이라도 카메라 추적을 하지 않습니다(구간이 넘어가도 전체 경로 유지)
+    if (state.track && !state.fitHold2 && !state.returning && (state.playing || (u > 0 && u < 1)) && !state.zooming && !state.__mapDragging) {
       if (state.routeMode && st && st.seg && st.seg.trip) {
         const curZ = Math.max(9.5, Math.min(17.5, segFollowZoom2D(st.seg.trip)));
         const segLen = Math.max(1e-9, st.seg.to - st.seg.from);
@@ -4373,20 +4374,25 @@ function renderYtChapters2() {
       }
       const wasPlaying = state.playing;
       state.p = seg.from;
-      state.returning = false;
-      draw2D(seg.from);
-      if (state.map && t.points && t.points.length) {
-        state.progZoom = true;
-        const z2 = followZoom2D();
-        try { gmAnimateCamera(centerForSheet2D(t.points[0], z2), z2, 260); }
-        finally { setTimeout(() => { state.progZoom = false; }, 350); }
+      if (!state.fitHold2) {
+        state.returning = false;
+        draw2D(seg.from);
+        if (state.map && t.points && t.points.length) {
+          state.progZoom = true;
+          const z2 = followZoom2D();
+          try { gmAnimateCamera(centerForSheet2D(t.points[0], z2), z2, 260); }
+          finally { setTimeout(() => { state.progZoom = false; }, 350); }
+        }
+      } else {
+        // v.718: 전체 경로 보기 고정 중 구간 이동 — 카메라는 전체 경로에 그대로 두고 진행만 옮깁니다
+        draw2D(seg.from);
       }
-      if (wasPlaying) play2D();
+      if (wasPlaying) play2D({ keepFit: true });
     });
     box.appendChild(btn);
   });
 }
-function play2D() {
+function play2D(opts) {
   if (!state.layers.length) return;
   state.fitTilesPreloaded = false;
   if (state.p >= 1) state.p = 0;
@@ -4394,15 +4400,19 @@ function play2D() {
     state.__wpHoldUntil = 0;
     state.__lastHoldSeg = -1;
   }
-  const wasFreeView = !state.track; // v.702: 재생 시작 시 자유 보기였는지
-  const apIntro = !!state.__autoplayIntro; // v.716: autoplay 인트로는 전체 기준에서도 실행
+  // v.718: 재생 중 구간 이동(챕터 버튼)은 play2D를 다시 부르지만, 전체 경로 보기 고정(fitHold2)은 그대로 이어갑니다
+  const keepFit = !!(opts && opts.keepFit && state.fitHold2);
+  const wasFreeView = !state.track && !keepFit; // v.702: 재생 시작 시 자유 보기였는지
+  const apIntro = !!state.__autoplayIntro && !keepFit; // v.716: autoplay 인트로는 전체 기준에서도 실행
   state.__autoplayIntro = false;
   if (!apIntro || state.routeMode) state.__apZoomSmooth = null;
   state.playing = true;
   state.returning = false;
   state.stopZoom2 = false;
-  state.fitHold2 = false;
-  state.track = true; // v.702: 재생(Play)을 시작하면 항상 차량 추적으로 복귀
+  if (!keepFit) {
+    state.fitHold2 = false;
+    state.track = true; // v.702: 재생(Play)을 시작하면 항상 차량 추적으로 복귀
+  }
   state.lastTs = performance.now();
   startSunWaveAnim_(); // 재생 시작과 동시에 파도 rAF 재개(이미 돌고 있으면 중복 예약 없음)
   setPb2Icon('pause');
@@ -4423,7 +4433,8 @@ function play2D() {
     if (!state.playing || state.__playRun !== runId) return;
     const dt = Math.min(0.1, Math.max(0, (ts - state.lastTs) / 1000));
     state.lastTs = ts;
-    if (state.routeMode && state.__wpHoldUntil && ts < state.__wpHoldUntil) {
+    // v.718: 전체 경로 보기 고정 중에는 기점 0.9초 카메라 홀드 없이 바로 이어서 재생합니다
+    if (state.routeMode && state.__wpHoldUntil && ts < state.__wpHoldUntil && !state.fitHold2) {
       draw2D(state.p);
       state.raf2 = requestAnimationFrame(step);
       return;
@@ -4437,7 +4448,7 @@ function play2D() {
         const segs = state.segs2;
         for (let si = 0; si < segs.length - 1; si++) {
           const b = segs[si].to;
-          if (prevP < b && np >= b && state.__lastHoldSeg !== si) {
+          if (prevP < b && np >= b && state.__lastHoldSeg !== si && !state.fitHold2) {
             state.__lastHoldSeg = si;
             state.__wpHoldUntil = ts + 900;
             np = b;
@@ -4462,7 +4473,8 @@ function play2D() {
     state.raf2 = requestAnimationFrame(step);
   };
   // 구간 기준 첫 출발: 주행은 멈춘 채 전체 경로 → 출발지 차량(16.0)으로 먼저 클로즈업 후 주행 시작
-  if ((state.routeMode || apIntro) && state.p === 0 && state.map && state.segs2 && state.segs2.length) {
+  // v.718: 전체 경로 보기 고정을 이어가는 재개(keepFit)에서는 출발지 클로즈업을 하지 않습니다
+  if (!keepFit && (state.routeMode || apIntro) && state.p === 0 && state.map && state.segs2 && state.segs2.length) {
     const st0 = posAt2(0);
     if (st0 && st0.pt && st0.seg && st0.seg.trip) {
       const curZ0 = Math.max(9.5, Math.min(17.5, state.routeMode ? segFollowZoom2D(st0.seg.trip) : followZoom2D(st0)));
@@ -7756,17 +7768,20 @@ function bindUI() {
     state.__wpHoldUntil = 0;
     state.__lastHoldSeg = -1;
     state.__dynZoomV = 0;
-    gmCancelAnim();
-    // ⏮/⏭ 이동 시 2중 카메라 점프(draw2D → 260ms 줌아웃 휩)를 없애고 목적지 줌으로 깔끔하게 한 번에 이동
-    if (state.map) {
-      const targetPos = posAt2(targetU);
-      if (targetPos && targetPos.pt) {
-        const z2 = (state.routeMode && targetPos.seg && targetPos.seg.trip)
-          ? Math.max(16.0, Math.min(17.5, segFollowZoom2D(targetPos.seg.trip)))
-          : followZoom2D(targetPos);
-        state.__dynZoom = z2;
-        state.__dynLastT = performance.now();
-        gmSetView(centerForSheet2D(targetPos.pt, z2), z2);
+    // v.718: 전체 경로 보기 고정(fitHold2) 중에는 ⏮/⏭ 구간 이동도 카메라를 차로 되돌리지 않고 전체 경로를 유지합니다
+    if (!state.fitHold2) {
+      gmCancelAnim();
+      // ⏮/⏭ 이동 시 2중 카메라 점프(draw2D → 260ms 줌아웃 휩)를 없애고 목적지 줌으로 깔끔하게 한 번에 이동
+      if (state.map) {
+        const targetPos = posAt2(targetU);
+        if (targetPos && targetPos.pt) {
+          const z2 = (state.routeMode && targetPos.seg && targetPos.seg.trip)
+            ? Math.max(16.0, Math.min(17.5, segFollowZoom2D(targetPos.seg.trip)))
+            : followZoom2D(targetPos);
+          state.__dynZoom = z2;
+          state.__dynLastT = performance.now();
+          gmSetView(centerForSheet2D(targetPos.pt, z2), z2);
+        }
       }
     }
     draw2D(state.p);
@@ -7868,11 +7883,11 @@ function bindUI() {
         try { if (state.__cancelPan3Inertia) state.__cancelPan3Inertia(); } catch { /* noop */ }
         state.pan3 = { x: 0, y: 0 }; state.pinchAdj3 = 0;
         state.headingUp3 = false;
-        state.track3 = true;
         state.fitHold3 = mid3;
+        state.track3 = !mid3; // v.718: 2D와 동일 — 재생 중 전체 경로 고정이면 추적을 꺼서 구간이 넘어가도 전체 경로 유지
         state.stopZoom3 = false;
         postTo3D({ type: 'days:setZoom', panX: 0, panY: 0, pinchAdj: 0 });
-        postTo3D({ type: 'days:setOpts', track: true, fitHold: mid3, stopZoom: false, headingUp: false });
+        postTo3D({ type: 'days:setOpts', track: !mid3, fitHold: mid3, stopZoom: false, headingUp: false });
         updateTrackBtn();
         return;
       }
@@ -7908,8 +7923,8 @@ function bindUI() {
     if (view === 'heading') {
       // heading → fit (전체 경로, 지도 헤딩은 0으로 부드럽게 복귀)
       state.headingUp = false;
-      state.track = true;
       state.fitHold2 = mid2;
+      state.track = !mid2; // v.718: 재생 중 전체 경로 고정이면 추적을 꺼서 구간이 넘어가도 전체 경로 뷰를 유지
       state.stopZoom2 = false;
       state.returning = false;
       updateTrackBtn();
