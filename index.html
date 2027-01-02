@@ -223,17 +223,10 @@
   .chgDiv span{display:inline-flex;align-items:center;gap:3px;padding:3px 10px;border-radius:999px;background:#fef2f2;white-space:nowrap}
   .chgDiv.other{color:#16a34a}
   .chgDiv.other span{background:#f0fdf4}
-  /* v.069: 경로 사이 [P] 주차시간 박스 카드 */
-  .parkRow{display:flex;align-items:center;gap:8px;margin:6px 2px;padding:9px 12px;border-radius:12px;background:#f8fafc;border:1px solid #eef2f7;font-size:12px;font-weight:700;color:#334155;font-variant-numeric:tabular-nums}
-  .parkIcon{width:20px;height:20px;border-radius:5px;background:var(--blue);color:#fff;font-size:11.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex:0 0 20px;line-height:1}
-  .parkTxt{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  /* 주차 카드 아래 충전 구분선은 위 여백을 줄여 한 덩어리로 붙인다 */
-  .parkRow + .chgDiv{margin-top:2px}
   .tripRow{display:flex;align-items:center;gap:10px;padding:12px 6px;border-radius:12px;background:transparent;border:0;border-bottom:1px solid #f1f5f9;transition:background .15s ease}
   .tripRow:last-child{border-bottom:0}
   /* v.063: 바로 아래에 충전/날짜 구분선이 오면 행 하단 둥근 줄을 숨겨 이중 줄 제거 */
-  /* v.069: 바로 아래에 주차 카드(.parkRow)가 와도 같다 */
-  .tripRow:has(+ .chgDiv),.tripRow:has(+ .dayDiv),.tripRow:has(+ .parkRow){border-bottom-color:transparent}
+  .tripRow:has(+ .chgDiv),.tripRow:has(+ .dayDiv){border-bottom-color:transparent}
   /* v.065: margin 제거(행 아래 4px 밀림의 원인) — 레이아웃 영향 없는 inset 링으로 행 경계만 유지 */
   .tripRow.checked{background:var(--blue-soft);border-bottom-color:transparent;box-shadow:inset 0 0 0 1px rgba(62,106,225,.16)}
   .tripRow.srchRow{padding:11px 10px;margin-bottom:6px;border-radius:14px;background:#f8fafc;border:0}
@@ -241,21 +234,27 @@
   .chk{width:19px;height:19px;border-radius:6px;border:1.6px solid #cbd5e1;background:#fff;display:grid;place-items:center;color:#fff;transition:all .15s ease}
   .tripRow.checked .chk{background:var(--blue);border-color:var(--blue)}
   .tripMain{flex:1;min-width:0;cursor:pointer;text-decoration:none;color:inherit;display:flex;flex-direction:column;gap:4px}
-  .tlRow{display:flex;align-items:stretch;justify-content:space-between;gap:10px}
-  .tlStops{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;position:relative;padding-left:14px}
+  /* v.071: 주차시간을 우측 거리/시간 아래 3번째 줄로 — 경로 상세 행의 .tripMain 을 2열 그리드로(좌: 타임라인+메타, 우: km/시간/주차). .tlRow 는 display:contents 로 풀어 3×3 정렬 */
+  .tripRow:not(.srchRow) .tripMain{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;row-gap:4px}
+  .tlRow{display:contents}
+  .tlStops{grid-column:1;grid-row:1;flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;position:relative;padding-left:14px}
   .tlStops::before{content:"";position:absolute;left:3.5px;top:7px;bottom:7px;width:1.5px;background:#cbd5e1;border-radius:1px}
   .tlStop{position:relative;display:flex;align-items:baseline;gap:6px;min-width:0;font-size:13.5px;line-height:1.25}
   .tlStop::before{content:"";position:absolute;left:-14px;top:5px;width:8px;height:8px;border-radius:999px;background:var(--blue);box-sizing:border-box}
   .tlStop.end::before{background:#fff;border:2px solid var(--blue)}
   .tlTime{flex:0 0 auto;font-size:12px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums;min-width:34px}
   .tlPlace{min-width:0;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .tlRight{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:2px;font-variant-numeric:tabular-nums;text-align:right}
-  .tlKm{font-size:15px;font-weight:800;color:var(--ink);letter-spacing:-.2px;line-height:1.15}
-  .tlDur{font-size:11.5px;font-weight:600;color:var(--muted);line-height:1.15}
+  .tlRight{grid-column:2;grid-row:1 / span 2;align-self:stretch;flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;justify-content:flex-start;gap:0;font-variant-numeric:tabular-nums;text-align:right}
+  .tlKm{font-size:15px;font-weight:800;color:var(--ink);letter-spacing:-.2px;line-height:16.875px}
+  .tlDur{font-size:11.5px;font-weight:600;color:var(--muted);line-height:16.875px;margin-top:6px}
+  /* v.071: 우측 3번째 줄 [P] 주차시간 — 좌측 3줄(출발/도착/메타)과 같은 리듬, 4안 시안 실측값 그대로 */
+  .tlPark{display:inline-flex;align-items:center;justify-content:flex-end;gap:3px;height:18px;margin-top:4px;white-space:nowrap}
+  .parkP{width:13px;height:13px;flex:0 0 13px;border-radius:3.5px;background:var(--blue);color:#fff;font-size:8.5px;font-weight:800;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+  .parkPd{font-size:10px;font-weight:700;line-height:1;color:#64748b;font-variant-numeric:tabular-nums}
   .tTop{display:flex;align-items:center;justify-content:space-between;gap:6px}
   .tRoute{font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .tTime{flex:0 0 auto;font-size:11.5px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
-  .tMeta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:2px;font-size:11.5px;font-weight:600;line-height:1;color:var(--muted);font-variant-numeric:tabular-nums;padding-left:14px}
+  .tMeta{grid-column:1;grid-row:2;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:2px;font-size:11.5px;font-weight:600;line-height:1;color:var(--muted);font-variant-numeric:tabular-nums;padding-left:14px}
   .tMeta>span{display:inline-flex;align-items:center;height:18px;line-height:1}
   .tMeta .fsdTag{color:#475569;font-weight:700}
   .tripRow.srchRow .tMeta{padding-left:0}
@@ -327,7 +326,7 @@
   <div class="hLeft">
     <a class="iconBtn iconOnly" id="statsBtn" href="stats.html" aria-label="통계" title="통계 대시보드"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></a>
   </div>
-  <div class="hTitle">Days 달력<span class="ver">v.070</span></div>
+  <div class="hTitle">Days 달력<span class="ver">v.071</span></div>
   <div class="hBtns">
     <button class="iconBtn iconOnly" id="searchBtn" type="button" aria-label="장소 검색" aria-expanded="false" title="장소 검색"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button>
     <div class="cfgWrap">
@@ -725,13 +724,14 @@
     const min = Math.round((nextStartMs - endMs) / 60000);
     return isFinite(min) && min >= 1 ? min : NaN;
   }
+  // v.071: 우측 3번째 줄 [P] 배지 옆 표기 — '주차' 꼬리 없이 시간만(55분 / 1시간 23분 / 2시간 / 3일 20시간 50분 / 2일 / 1일 30분)
   function fmtParkDur(min) {
     const t = Math.round(Number(min) || 0);
     if (!(t >= 1)) return '';
-    if (t < 60) return `${t}분 주차`;
+    if (t < 60) return `${t}분`;
     const d = Math.floor(t / 1440), h = Math.floor((t % 1440) / 60), r = t % 60;
-    if (d >= 1) return `${d}일${h ? ` ${h}시간` : ''}${r ? ` ${r}분` : ''} 주차`;
-    return `${h}시간${r ? ` ${r}분` : ''} 주차`;
+    if (d >= 1) return `${d}일${h ? ` ${h}시간` : ''}${r ? ` ${r}분` : ''}`;
+    return `${h}시간${r ? ` ${r}분` : ''}`;
   }
 
   function shortPlace(s, max = 10) {
@@ -1839,6 +1839,8 @@
 
     curTrips.forEach((t, i) => {
       const chg = i < curTrips.length - 1 ? Math.round(chargeDelta(t, curTrips[i + 1])) : 0;
+      // v.071: 다음 경로까지의 주차 시간(분) — 마지막 경로에는 없다
+      const parkMin = i < curTrips.length - 1 ? parkGapMin(t, curTrips[i + 1]) : NaN;
       if (isMultiDay && t.dt && t.dt !== lastDay) {
         lastDay = t.dt;
         const dd = document.createElement('div');
@@ -1888,6 +1890,10 @@
         fsdVal != null && isFinite(fsdVal) ? `<span class="fsdTag">FSD ${fsdVal}%</span>` : '',
       ].filter(Boolean).join('');
 
+      // v.071: 주차시간은 .tlRight 세 번째 줄(.tlPark) — 다음 경로가 있고 1분 이상일 때만
+      const parkHtml = isFinite(parkMin)
+        ? `\n            <div class="tlPark"><span class="parkP" aria-hidden="true">P</span><span class="parkPd">${fmtParkDur(parkMin)}</span></div>`
+        : '';
       a.innerHTML = `
         <div class="tlRow">
           <div class="tlStops">
@@ -1902,7 +1908,7 @@
           </div>
           <div class="tlRight">
             <div class="tlKm">${Number(t.k ?? t.km ?? 0).toFixed(1)} km</div>
-            <div class="tlDur">${fmtDurHm(t.d)}</div>
+            <div class="tlDur">${fmtDurHm(t.d)}</div>${parkHtml}
           </div>
         </div>
         ${metaBits ? `<div class="tMeta">${metaBits}</div>` : ''}
@@ -1911,16 +1917,6 @@
       row.appendChild(chkWrap);
       row.appendChild(a);
       wrap.appendChild(row);
-      // v.069: 다음 경로까지의 주차 시간 박스 카드 — .tripRow 가 아니라 체크박스 인덱스(curTrips[i])는 그대로다
-      if (i < curTrips.length - 1) {
-        const gapMin = parkGapMin(t, curTrips[i + 1]);
-        if (isFinite(gapMin)) {
-          const pr = document.createElement('div');
-          pr.className = 'parkRow';
-          pr.innerHTML = `<span class="parkIcon" aria-hidden="true">P</span><span class="parkTxt">${fmtParkDur(gapMin)}</span>`;
-          wrap.appendChild(pr);
-        }
-      }
       const fee = Number(t.chgFee);
       const hasFee = isFinite(fee) && fee > 0;
       if (chg > 0 || hasFee) {
