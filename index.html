@@ -223,10 +223,17 @@
   .chgDiv span{display:inline-flex;align-items:center;gap:3px;padding:3px 10px;border-radius:999px;background:#fef2f2;white-space:nowrap}
   .chgDiv.other{color:#16a34a}
   .chgDiv.other span{background:#f0fdf4}
+  /* v.069: 경로 사이 [P] 주차시간 박스 카드 */
+  .parkRow{display:flex;align-items:center;gap:8px;margin:6px 2px;padding:9px 12px;border-radius:12px;background:#f8fafc;border:1px solid #eef2f7;font-size:12px;font-weight:700;color:#334155;font-variant-numeric:tabular-nums}
+  .parkIcon{width:20px;height:20px;border-radius:5px;background:var(--blue);color:#fff;font-size:11.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex:0 0 20px;line-height:1}
+  .parkTxt{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* 주차 카드 아래 충전 구분선은 위 여백을 줄여 한 덩어리로 붙인다 */
+  .parkRow + .chgDiv{margin-top:2px}
   .tripRow{display:flex;align-items:center;gap:10px;padding:12px 6px;border-radius:12px;background:transparent;border:0;border-bottom:1px solid #f1f5f9;transition:background .15s ease}
   .tripRow:last-child{border-bottom:0}
   /* v.063: 바로 아래에 충전/날짜 구분선이 오면 행 하단 둥근 줄을 숨겨 이중 줄 제거 */
-  .tripRow:has(+ .chgDiv),.tripRow:has(+ .dayDiv){border-bottom-color:transparent}
+  /* v.069: 바로 아래에 주차 카드(.parkRow)가 와도 같다 */
+  .tripRow:has(+ .chgDiv),.tripRow:has(+ .dayDiv),.tripRow:has(+ .parkRow){border-bottom-color:transparent}
   /* v.065: margin 제거(행 아래 4px 밀림의 원인) — 레이아웃 영향 없는 inset 링으로 행 경계만 유지 */
   .tripRow.checked{background:var(--blue-soft);border-bottom-color:transparent;box-shadow:inset 0 0 0 1px rgba(62,106,225,.16)}
   .tripRow.srchRow{padding:11px 10px;margin-bottom:6px;border-radius:14px;background:#f8fafc;border:0}
@@ -320,7 +327,7 @@
   <div class="hLeft">
     <a class="iconBtn iconOnly" id="statsBtn" href="stats.html" aria-label="통계" title="통계 대시보드"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></a>
   </div>
-  <div class="hTitle">Days 달력<span class="ver">v.068</span></div>
+  <div class="hTitle">Days 달력<span class="ver">v.069</span></div>
   <div class="hBtns">
     <button class="iconBtn iconOnly" id="searchBtn" type="button" aria-label="장소 검색" aria-expanded="false" title="장소 검색"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button>
     <div class="cfgWrap">
@@ -659,6 +666,41 @@
       return r ? `${h}시간 ${r}분` : `${h}시간`;
     }
     return `${t}분`;
+  }
+
+  // v.069: 주차시간 카드 — dt(YYYY-MM-DD)+HH:MM을 KST(+09:00) 벽시계로 해석한 밀리초. 형식이 어긋나면 NaN
+  function kstMs(dt, hhmm) {
+    if (!dt || !/^\d{4}-\d{2}-\d{2}$/.test(String(dt))) return NaN;
+    const m = /^(\d{1,2}):(\d{2})$/.exec(String(hhmm || '').trim());
+    if (!m) return NaN;
+    const h = Number(m[1]), mi = Number(m[2]);
+    if (!(h >= 0 && h <= 23 && mi >= 0 && mi <= 59)) return NaN;
+    const ms = Date.parse(`${dt}T${String(h).padStart(2, '0')}:${String(mi).padStart(2, '0')}:00+09:00`);
+    return isFinite(ms) ? ms : NaN;
+  }
+  // 앞 경로 도착 → 다음 경로 출발 사이의 주차 시간(분). 쓸 수 있는 값이 없거나 1분 미만이면 NaN
+  function parkGapMin(prev, next) {
+    if (!prev || !next) return NaN;
+    const prevStartMs = kstMs(prev.dt, prev.st);
+    let endMs = kstMs(prev.dt, prev.et);
+    if (isFinite(endMs) && isFinite(prevStartMs) && endMs < prevStartMs) endMs += 86400000; // 자정을 넘겨 도착한 주행
+    if (!isFinite(endMs)) {
+      // 도착 시각이 없으면 출발 시각 + 주행시간(분)으로 대신한다
+      const d = Number(prev.d);
+      if (isFinite(prevStartMs) && isFinite(d) && d > 0) endMs = prevStartMs + Math.round(d) * 60000;
+    }
+    const nextStartMs = kstMs(next.dt, next.st);
+    if (!isFinite(endMs) || !isFinite(nextStartMs)) return NaN;
+    const min = Math.round((nextStartMs - endMs) / 60000);
+    return isFinite(min) && min >= 1 ? min : NaN;
+  }
+  function fmtParkDur(min) {
+    const t = Math.round(Number(min) || 0);
+    if (!(t >= 1)) return '';
+    if (t < 60) return `${t}분 주차`;
+    const d = Math.floor(t / 1440), h = Math.floor((t % 1440) / 60), r = t % 60;
+    if (d >= 1) return `${d}일${h ? ` ${h}시간` : ''}${r ? ` ${r}분` : ''} 주차`;
+    return `${h}시간${r ? ` ${r}분` : ''} 주차`;
   }
 
   function shortPlace(s, max = 10) {
@@ -1828,6 +1870,16 @@
       row.appendChild(chkWrap);
       row.appendChild(a);
       wrap.appendChild(row);
+      // v.069: 다음 경로까지의 주차 시간 박스 카드 — .tripRow 가 아니라 체크박스 인덱스(curTrips[i])는 그대로다
+      if (i < curTrips.length - 1) {
+        const gapMin = parkGapMin(t, curTrips[i + 1]);
+        if (isFinite(gapMin)) {
+          const pr = document.createElement('div');
+          pr.className = 'parkRow';
+          pr.innerHTML = `<span class="parkIcon" aria-hidden="true">P</span><span class="parkTxt">${fmtParkDur(gapMin)}</span>`;
+          wrap.appendChild(pr);
+        }
+      }
       const fee = Number(t.chgFee);
       const hasFee = isFinite(fee) && fee > 0;
       if (chg > 0 || hasFee) {
