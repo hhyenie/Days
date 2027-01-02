@@ -116,26 +116,31 @@
   .calTitleBtn{border:0;background:transparent;color:var(--ink);font:inherit;font-size:inherit;font-weight:800;padding:4px 8px;margin:-4px -8px;border-radius:10px;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
   .calTitleBtn:active{background:var(--panel)}
   .calTitleBtn svg{opacity:.55}
-  /* v.056: 연·월 선택 — 제목 아래에 뜨는 플로팅 팝오버(iOS 스타일 세로 드럼 휠) */
-  .ymPicker{position:absolute;top:calc(100% + 6px);left:0;z-index:40;width:min(260px,calc(100vw - 40px));padding:12px 12px 10px;border-radius:16px;background:#fff;border:1px solid var(--line);box-shadow:0 12px 32px rgba(15,23,42,.14);transform-origin:top left;animation:ymPop .15s ease-out}
+  /* v.067: 연·월 선택 — 제목 아래에 뜨는 iOS 달력식 팝오버: ‹ 2027년 › 연도 스텝퍼 + 3×4 월 그리드 */
+  .ymPicker{position:absolute;top:calc(100% + 6px);left:0;z-index:40;width:min(276px,calc(100vw - 32px));padding:12px;border-radius:16px;background:#fff;border:1px solid var(--line);box-shadow:0 12px 32px rgba(15,23,42,.14);transform-origin:top left;animation:ymPop .15s ease-out}
   .ymPicker[hidden]{display:none}
   @keyframes ymPop{from{opacity:0;transform:translateY(-4px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
   @media (prefers-reduced-motion:reduce){.ymPicker{animation:none}}
-  .ymWheels{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:6px;height:180px;margin-bottom:8px}
-  .ymBand{position:absolute;left:0;right:0;top:72px;height:36px;border-radius:10px;background:rgba(37,99,235,.08);border:1px solid rgba(37,99,235,.16);pointer-events:none;z-index:1}
-  .ymWheel{position:relative;z-index:2;height:180px;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;scroll-snap-type:y mandatory;scrollbar-width:none;-ms-overflow-style:none;-webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 32%,#000 68%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0%,#000 32%,#000 68%,transparent 100%)}
-  .ymWheel::-webkit-scrollbar{display:none}
-  .ymSpacer{height:72px;flex:0 0 auto;pointer-events:none}
-  .ymItem{display:flex;align-items:center;justify-content:center;width:100%;height:36px;padding:0;border:0;background:transparent;font:inherit;font-size:16px;font-weight:700;letter-spacing:-.2px;color:var(--muted);font-variant-numeric:tabular-nums;scroll-snap-align:center;cursor:pointer;user-select:none;-webkit-user-select:none;transform-origin:50% 50%;will-change:transform,opacity}
-  .ymItem.active{color:var(--blue);font-weight:800}
-  .ymItem:focus-visible{outline:2px solid var(--blue);outline-offset:-2px;border-radius:8px}
-  .ymFoot{display:flex;gap:6px;padding-top:8px;border-top:1px solid var(--line)}
-  .ymFootBtn{height:38px;border-radius:11px;font:inherit;font-size:13.5px;font-weight:800;cursor:pointer;border:0;transition:transform .1s ease}
-  .ymFootBtn:active{transform:scale(.97)}
-  .ymCancel{flex:0 0 auto;padding:0 18px;background:var(--panel);color:#475569}
-  .ymCancel:active{background:#e2e8f0}
-  .ymApply{flex:1;background:var(--blue);color:#fff;box-shadow:0 3px 10px rgba(62,106,225,.26)}
-  .ymApply:active{background:#3058c9}
+  .ymTop{display:grid;grid-template-columns:36px 1fr 36px;align-items:center;gap:4px;margin-bottom:10px}
+  .ymArrow{width:36px;height:36px;padding:0;border:0;border-radius:999px;background:var(--panel);color:#334155;display:grid;place-items:center;cursor:pointer}
+  .ymArrow:active{background:#e2e8f0}
+  .ymArrow:disabled{opacity:.28;pointer-events:none}
+  .ymArrow:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+  .ymYearLabel{justify-self:center;display:inline-flex;align-items:center;gap:3px;height:38px;padding:0 12px;border:0;border-radius:12px;background:transparent;font:inherit;font-size:17px;font-weight:800;letter-spacing:-.2px;color:var(--ink);font-variant-numeric:tabular-nums;cursor:pointer}
+  .ymYearLabel:active{background:var(--panel)}
+  .ymYearLabel svg{opacity:.5;transition:transform .15s ease}
+  .ymYearLabel[aria-expanded="true"] svg{transform:rotate(180deg)}
+  .ymGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .ymGrid[hidden]{display:none}
+  .ymBtn{height:42px;padding:0;border:0;border-radius:12px;background:var(--panel);color:var(--ink);font:inherit;font-size:15px;font-weight:700;letter-spacing:-.1px;font-variant-numeric:tabular-nums;cursor:pointer;user-select:none;-webkit-user-select:none;transition:transform .1s ease,background .15s ease}
+  .ymBtn:active{transform:scale(.96);background:#e2e8f0}
+  .ymBtn:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+  .ymBtn.active{background:var(--blue);color:#fff;font-weight:800;box-shadow:0 3px 10px rgba(62,106,225,.28)}
+  .ymBtn.active:active{background:#3058c9}
+  .ymBtn:disabled{opacity:.28;pointer-events:none}
+  .ymFoot{margin-top:10px;padding-top:8px;border-top:1px solid var(--line);display:flex}
+  .ymFootBtn{flex:1;height:38px;border:0;border-radius:11px;background:var(--panel);color:var(--blue);font:inherit;font-size:13.5px;font-weight:800;cursor:pointer;transition:transform .1s ease,background .15s ease}
+  .ymFootBtn:active{transform:scale(.97);background:#e2e8f0}
   .carBadge{display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:6px;font-size:10.5px;font-weight:800;line-height:1;background:#f1f5f9;color:#475569}
   .carBadge.tesla{background:var(--blue-soft);color:var(--blue)}
   .calNav{display:flex;align-items:center;gap:4px}
@@ -310,7 +315,7 @@
   <div class="hLeft">
     <a class="iconBtn iconOnly" id="statsBtn" href="stats.html" aria-label="통계" title="통계 대시보드"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></a>
   </div>
-  <div class="hTitle">Days 달력<span class="ver">v.066</span></div>
+  <div class="hTitle">Days 달력<span class="ver">v.067</span></div>
   <div class="hBtns">
     <button class="iconBtn iconOnly" id="searchBtn" type="button" aria-label="장소 검색" aria-expanded="false" title="장소 검색"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button>
     <div class="cfgWrap">
@@ -416,15 +421,14 @@
       <button class="todayBtn" id="todayBtn" type="button">오늘</button>
     </div>
     <div class="ymPicker" id="ymPicker" role="dialog" aria-label="연월 선택" hidden>
-      <div class="ymWheels">
-        <div class="ymBand" aria-hidden="true"></div>
-        <div class="ymWheel" id="ymYearWheel" aria-label="연도"></div>
-        <div class="ymWheel" id="ymMonthWheel" aria-label="월"></div>
+      <div class="ymTop">
+        <button class="ymArrow" id="ymPrevY" type="button" aria-label="이전 해"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+        <button class="ymYearLabel" id="ymYearLabel" type="button" aria-label="연도 선택" aria-expanded="false" aria-controls="ymYears"><span id="ymYearTxt">2027년</span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+        <button class="ymArrow" id="ymNextY" type="button" aria-label="다음 해"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
       </div>
-      <div class="ymFoot">
-        <button class="ymFootBtn ymCancel" id="ymCloseBtn" type="button">닫기</button>
-        <button class="ymFootBtn ymApply" id="ymApplyBtn" type="button">이동</button>
-      </div>
+      <div class="ymGrid" id="ymGrid" role="group" aria-label="월"></div>
+      <div class="ymGrid" id="ymYears" role="group" aria-label="연도" hidden></div>
+      <div class="ymFoot"><button class="ymFootBtn" id="ymTodayBtn" type="button">오늘</button></div>
     </div>
   </div>
   <div class="calSummary" id="calSummary" hidden></div>
@@ -1980,28 +1984,20 @@
     else setTimeout(run, 1200);
   }
 
-  /* v.056: 연·월 인라인 드럼 휠 피커 — 제목 아래 플로팅 팝오버, 두 개의 세로 스냅 휠 */
+  /* v.067: iOS 달력식 연·월 팝오버 — ‹ 2027년 › 연도 스텝퍼 + 3×4 월 버튼 그리드.
+     연도를 누르면 같은 자리에 연도 그리드(2017~2027년)가 열려 먼 해도 두 번에 이동하고,
+     월을 한 번 누르면 그 달로 바로 이동하며 팝오버를 닫는다. */
   /* v.061: 달력 범위 단일 기준 — 2017-04 ~ 이번 달. 이전·다음 버튼, 스와이프, 연월 피커가 모두 이 값을 쓴다 */
   const MIN_Y = 2017, MIN_M = 4;
   const MIN_YM = MIN_Y * 12 + (MIN_M - 1); // 2017-04
   const MAX_Y = Number(todayStr.slice(0, 4));
   const MAX_M = Number(todayStr.slice(5, 7));
   const MAX_YM = MAX_Y * 12 + (MAX_M - 1); // 이번 달
-  const minY = MIN_Y;
-  const maxY = MAX_Y;
-  const YM_ITEM_H = 36;
-  let pickY = viewY;
-  let pickM = viewM;
+  let pickY = viewY; // v.067: 팝오버가 보여 주는 해
+  let ymYearMode = false; // v.067: true면 월 그리드 대신 연도 그리드
   let ymBuilt = false;
-  let ymYearItems = [], ymMonthItems = [];
-  let ymYearIdx = 0, ymMonthIdx = 0;
-  let ymMonthLo = MIN_M, ymMonthHi = 12; // v.061: 월 휠에 채워진 월 범위
-  let ymSuppressTick = false; // 여는 순간의 프로그래밍 스크롤에는 진동을 울리지 않는다
-  let ymRaf = { y: 0, m: 0 };
   let ymSwallowClick = false;
   let ymClosedAt = 0; // v.060: 바깥 탭으로 닫힌 그 제스처로 달력 스와이프가 이어지지 않게
-  const ymClampIdx = (i, n) => Math.max(0, Math.min(n - 1, i));
-  const ymTick = () => { try { if (navigator.vibrate) navigator.vibrate(6); } catch (e) {} };
 
   /* v.061: 연도별로 고를 수 있는 월 범위 — 2017년은 4~12월, 이번 달이 있는 해는 1~MAX_M월, 그 사이 해는 1~12월 */
   function ymMonthRange(y) {
@@ -2009,152 +2005,67 @@
   }
 
   function buildYmPicker() {
-    const yw = $('ymYearWheel'), mw = $('ymMonthWheel');
-    yw.innerHTML = ''; mw.innerHTML = '';
-    ymYearItems = [];
-    const top = document.createElement('div'); top.className = 'ymSpacer'; yw.appendChild(top);
-    for (let y = minY; y <= maxY; y++) {
+    const grid = $('ymGrid'), years = $('ymYears');
+    grid.innerHTML = ''; years.innerHTML = '';
+    for (let m = 1; m <= 12; m++) {
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = 'ymItem';
-      b.dataset.v = String(y);
-      b.textContent = `${y}년`;
-      b.addEventListener('click', () => ymSnapTo(yw, y - minY));
-      yw.appendChild(b);
-      ymYearItems.push(b);
+      b.className = 'ymBtn ymMonth';
+      b.dataset.m = String(m);
+      b.textContent = `${m}월`;
+      b.addEventListener('click', () => ymJump(pickY, m));
+      grid.appendChild(b);
     }
-    const bot = document.createElement('div'); bot.className = 'ymSpacer'; yw.appendChild(bot);
-    ymBuildMonthWheel(MIN_Y);
-    yw.addEventListener('scroll', () => ymOnScroll('y'), { passive: true });
-    mw.addEventListener('scroll', () => ymOnScroll('m'), { passive: true });
+    for (let y = MIN_Y; y <= MAX_Y; y++) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ymBtn ymYear';
+      b.dataset.y = String(y);
+      b.textContent = `${y}년`;
+      b.addEventListener('click', () => { ymSetYear(y); ymSetYearMode(false); });
+      years.appendChild(b);
+    }
     ymBuilt = true;
   }
 
-  /* v.061: 선택한 해에 맞는 월만 월 휠에 채운다 (2017 → 4~12월, 이번 해 → 1~MAX_M월) */
-  function ymBuildMonthWheel(y) {
-    const [lo, hi] = ymMonthRange(y);
-    const mw = $('ymMonthWheel');
-    if (ymRaf.m) { cancelAnimationFrame(ymRaf.m); ymRaf.m = 0; }
-    ymMonthLo = lo; ymMonthHi = hi;
-    ymMonthItems = [];
-    mw.innerHTML = '';
-    const mtop = document.createElement('div'); mtop.className = 'ymSpacer'; mw.appendChild(mtop);
-    for (let m = lo; m <= hi; m++) {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'ymItem';
-      b.dataset.v = String(m);
-      b.textContent = `${m}월`;
-      b.addEventListener('click', () => ymSnapTo(mw, m - ymMonthLo));
-      mw.appendChild(b);
-      ymMonthItems.push(b);
-    }
-    const mbot = document.createElement('div'); mbot.className = 'ymSpacer'; mw.appendChild(mbot);
-    mw.scrollTop = 0;
-  }
-
-  /* v.061: 해가 바뀌면 월 휠을 그 해의 범위로 다시 채우고, 고르던 월을 가장 가까운 유효 월로 맞춘다 */
-  function ymSyncMonthWheel(y, wantM) {
-    const [lo, hi] = ymMonthRange(y);
-    if (lo !== ymMonthLo || hi !== ymMonthHi) ymBuildMonthWheel(y);
-    const m = Math.max(lo, Math.min(hi, wantM));
-    const mi = m - lo;
-    const mw = $('ymMonthWheel');
-    pickM = m; ymMonthIdx = mi;
-    if (ymRaf.m) { cancelAnimationFrame(ymRaf.m); ymRaf.m = 0; }
-    ymSuppressTick = true;
-    mw.scrollTop = mi * YM_ITEM_H;
-    ymPaint(ymMonthItems, mw);
-    ymSetActive(ymMonthItems, mi);
-    requestAnimationFrame(() => requestAnimationFrame(() => { ymSuppressTick = false; }));
-  }
-
-  function ymPaint(items, wheel) {
-    const center = wheel.scrollTop / YM_ITEM_H;
-    for (let i = 0; i < items.length; i++) {
-      const d = i - center;
-      const ad = Math.abs(d);
-      const el = items[i];
-      el.style.opacity = ad < 0.01 ? '' : Math.max(0.25, 1 - ad * 0.30).toFixed(2);
-      if (ad < 0.01) {
-        el.style.transform = '';
-      } else {
-        const sc = Math.max(0.80, 1 - ad * 0.08);
-        const rx = Math.max(-60, Math.min(60, -d * 20));
-        el.style.transform = `rotateX(${rx.toFixed(1)}deg) scale(${sc.toFixed(3)})`;
-      }
-    }
-    return ymClampIdx(Math.round(center), items.length);
-  }
-
-  function ymSetActive(items, idx) {
-    for (let i = 0; i < items.length; i++) items[i].classList.toggle('active', i === idx);
-  }
-
-  function ymOnScroll(which) {
-    if (which === 'y') {
-      if (ymRaf.y) return;
-      ymRaf.y = requestAnimationFrame(() => {
-        ymRaf.y = 0;
-        const yw = $('ymYearWheel');
-        const idx = ymPaint(ymYearItems, yw);
-        if (idx !== ymYearIdx) {
-          ymYearIdx = idx;
-          const prevY = pickY;
-          pickY = minY + idx;
-          ymSetActive(ymYearItems, idx);
-          if (pickY !== prevY) ymSyncMonthWheel(pickY, pickM);
-          if (!ymSuppressTick) ymTick();
-        }
-      });
-    } else {
-      if (ymRaf.m) return;
-      ymRaf.m = requestAnimationFrame(() => {
-        ymRaf.m = 0;
-        const mw = $('ymMonthWheel');
-        const idx = ymPaint(ymMonthItems, mw);
-        if (idx !== ymMonthIdx) {
-          ymMonthIdx = idx;
-          pickM = ymMonthLo + idx;
-          ymSetActive(ymMonthItems, idx);
-          if (!ymSuppressTick) ymTick();
-        }
-      });
-    }
-  }
-
-  function ymSnapTo(wheel, idx) {
-    wheel.scrollTo({ top: idx * YM_ITEM_H, behavior: 'smooth' });
-  }
-
-  function ymPosition(y, m) {
+  /* v.067: 팝오버의 해·활성 월(지금 보고 있는 달)·범위 밖 비활성·연도 그리드 표시를 한 번에 맞춘다 */
+  function ymRender() {
     if (!ymBuilt) buildYmPicker();
-    const yw = $('ymYearWheel');
-    const yi = ymClampIdx(y - minY, ymYearItems.length);
-    y = minY + yi;
-    const [lo, hi] = ymMonthRange(y);
-    m = Math.max(lo, Math.min(hi, m));
-    const mi = m - lo;
-    if (lo !== ymMonthLo || hi !== ymMonthHi) ymBuildMonthWheel(y);
-    const mw = $('ymMonthWheel');
-    pickY = y; pickM = m;
-    ymYearIdx = yi; ymMonthIdx = mi;
-    if (ymRaf.y) { cancelAnimationFrame(ymRaf.y); ymRaf.y = 0; }
-    if (ymRaf.m) { cancelAnimationFrame(ymRaf.m); ymRaf.m = 0; }
-    ymSuppressTick = true;
-    yw.scrollTop = yi * YM_ITEM_H;
-    mw.scrollTop = mi * YM_ITEM_H;
-    ymPaint(ymYearItems, yw);
-    ymPaint(ymMonthItems, mw);
-    ymSetActive(ymYearItems, yi);
-    ymSetActive(ymMonthItems, mi);
-    requestAnimationFrame(() => requestAnimationFrame(() => { ymSuppressTick = false; }));
+    $('ymYearTxt').textContent = `${pickY}년`;
+    $('ymPrevY').disabled = pickY <= MIN_Y;
+    $('ymNextY').disabled = pickY >= MAX_Y;
+    $('ymYearLabel').setAttribute('aria-expanded', ymYearMode ? 'true' : 'false');
+    $('ymGrid').hidden = ymYearMode;
+    $('ymYears').hidden = !ymYearMode;
+    const [lo, hi] = ymMonthRange(pickY);
+    const months = $('ymGrid').children;
+    for (let i = 0; i < months.length; i++) {
+      const m = i + 1, b = months[i];
+      b.disabled = m < lo || m > hi;
+      b.classList.toggle('active', pickY === viewY && m === viewM);
+    }
+    const years = $('ymYears').children;
+    for (let i = 0; i < years.length; i++) {
+      years[i].classList.toggle('active', MIN_Y + i === pickY);
+    }
+  }
+
+  function ymSetYear(y) {
+    pickY = Math.max(MIN_Y, Math.min(MAX_Y, y));
+    ymRender();
+  }
+
+  function ymSetYearMode(on) {
+    ymYearMode = !!on;
+    ymRender();
   }
 
   function openYmPicker() {
+    pickY = viewY;
+    ymYearMode = false;
+    ymRender();
     $('ymPicker').hidden = false;
     $('calTitleBtn').setAttribute('aria-expanded', 'true');
-    ymPosition(viewY, viewM);
   }
 
   function closeYmPicker() {
@@ -2163,8 +2074,9 @@
     $('calTitleBtn').setAttribute('aria-expanded', 'false');
   }
 
-  function applyYmPicker() {
-    const ym = Math.max(MIN_YM, Math.min(MAX_YM, pickY * 12 + (pickM - 1))); // v.061: 마지막 안전장치
+  /* v.067: 월을 누르면 그 달로 바로 이동하고 닫는다 */
+  function ymJump(y, m) {
+    const ym = Math.max(MIN_YM, Math.min(MAX_YM, y * 12 + (m - 1))); // v.061: 마지막 안전장치
     viewY = Math.floor(ym / 12);
     viewM = (ym % 12) + 1;
     closeYmPicker();
@@ -2175,8 +2087,10 @@
   $('calTitleBtn').addEventListener('click', () => {
     if ($('ymPicker').hidden) openYmPicker(); else closeYmPicker();
   });
-  $('ymCloseBtn').addEventListener('click', closeYmPicker);
-  $('ymApplyBtn').addEventListener('click', applyYmPicker);
+  $('ymPrevY').addEventListener('click', () => ymSetYear(pickY - 1));
+  $('ymNextY').addEventListener('click', () => ymSetYear(pickY + 1));
+  $('ymYearLabel').addEventListener('click', () => ymSetYearMode(!ymYearMode));
+  $('ymTodayBtn').addEventListener('click', () => ymJump(MAX_Y, MAX_M));
 
   // 바깥 탭 / Esc 닫기 — 이번 탭의 클릭이 달력 뒤쪽 버튼(이전·다음 달 등)에 전달되지 않게 삼킨다
   document.addEventListener('pointerdown', (e) => {
