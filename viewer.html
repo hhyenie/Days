@@ -698,6 +698,21 @@
   #tr2.navFloat.isFit .trOn,#tr2.navFloat.isFit .trOff{display:none}
   #tr2.navFloat.isFit{color:#111}
   #tr2.navFloat.isFit svg{stroke:currentColor}
+  /* v.704: #tr2 탭 피드백 — 스프링 눌림(:active scale) + 전체경로(isFit) 상태에서 파란 링 리플·아이콘 바운스(.fitPulse)
+     · #tr2의 transform은 바텀시트 회피용 인라인 translateY가 쓰므로 눌림은 개별 속성 `scale`로 합성(레이아웃 이동 0) */
+  #tr2{-webkit-tap-highlight-color:transparent;
+    transition:color .2s ease,background .2s ease,border-color .2s ease,transform var(--sheet-dur) var(--sheet-ease),opacity .18s ease,scale .16s cubic-bezier(.34,1.56,.64,1)}
+  #tr2:active{opacity:1;scale:.9;background:#eef3ff}
+  #tr2::after{content:'';position:absolute;inset:0;border-radius:50%;border:2px solid rgba(47,109,246,.35);opacity:0;pointer-events:none;z-index:1}
+  #tr2 svg{position:relative;z-index:2;transform-origin:50% 50%}
+  #tr2.fitPulse::after{animation:tr2FitRing .42s cubic-bezier(.22,.68,.32,1) both}
+  #tr2.fitPulse .trRoute{animation:tr2FitIcon .42s cubic-bezier(.22,.68,.32,1) both}
+  @keyframes tr2FitRing{0%{opacity:0;transform:scale(.86)}16%{opacity:1;transform:scale(.98)}100%{opacity:0;transform:scale(1.3)}}
+  @keyframes tr2FitIcon{0%{transform:scale(1);color:#111}30%{transform:scale(1.14);color:#2f6df6}62%{transform:scale(.96);color:#2f6df6}100%{transform:scale(1);color:#111}}
+  @media (prefers-reduced-motion:reduce){
+    #tr2{transition:color .2s ease,background .2s ease,border-color .2s ease,transform var(--sheet-dur) var(--sheet-ease),opacity .18s ease}
+    #tr2.fitPulse::after,#tr2.fitPulse .trRoute{animation:none}
+  }
   .navFloat[hidden]{display:none}
   /* 고속도로 녹색 거리 이정표 (탑시트 아래 · 왼쪽에서 슬라이드 인/아웃) */
   #hwySign{position:absolute;top:calc(64px + env(safe-area-inset-top));left:8px;z-index:890;pointer-events:none;
@@ -743,7 +758,7 @@
   <div id="mapArea">
     <div id="topSheet">
       <a id="topBackCal" href="index.html" aria-label="달력으로" title="달력으로"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-range" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M16 2v3"/><path d="M3 9h18"/><path d="M8 2v3"/><path d="M17 13h-6"/><path d="M13 17H7"/><path d="M7 13h.01"/><path d="M17 17h.01"/></svg></a>
-      <div id="topSheetTitle"><span>Days 지도</span><span class="ver">v.703</span></div>
+      <div id="topSheetTitle"><span>Days 지도</span><span class="ver">v.704</span></div>
       <div class="topRight">
       <button id="menuTop" class="topBtn" type="button" aria-label="설정" title="설정" aria-haspopup="true" aria-expanded="false" aria-controls="topMenu"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="menuDots"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></g><g class="menuX"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></g></svg></button>
       <div id="topMenu" hidden>
@@ -4417,6 +4432,15 @@ function updateTrackBtn() {
   b.setAttribute('aria-label', label);
   b.title = label;
 }
+/* v.704: 전체경로(isFit) 상태 #tr2 탭 피드백 — .fitPulse를 잠깐 붙여 파란 링 리플·아이콘 바운스를 재생 */
+function pulseFitBtn() {
+  const b = $('tr2'); if (!b || !b.classList.contains('isFit')) return;
+  b.classList.remove('fitPulse');
+  void b.offsetWidth; // 리플로 — 연타해도 애니메이션이 매번 처음부터 재생
+  b.classList.add('fitPulse');
+  clearTimeout(b.__fitPulseT);
+  b.__fitPulseT = setTimeout(() => b.classList.remove('fitPulse'), 480);
+}
 
 /* ================= 평면모드 MP4 저장 (재생 화면과 동일하게 통일) =================
    - 재생(draw2D)과 같은 계산을 씁니다: 거리 기준 위치(posAtSegs), 운행 건별
@@ -7569,6 +7593,7 @@ function bindUI() {
     });
   }
   $('tr2').addEventListener('click', () => {
+    pulseFitBtn(); // v.704: 전체경로 상태에서 탭하면 링 리플 + 아이콘 바운스
     // v.702: 자유 보기 ↔ 차량 추적 2단계 + 정지(시작 전/종료 후) 상태에서도 차량/전체 경로로 복귀
     if (state.mode === '3d') {
       const mid3 = isMidTrack3D();
