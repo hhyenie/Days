@@ -576,6 +576,7 @@
     transition:opacity .12s ease,transform .24s cubic-bezier(.22,1,.36,1),background .16s ease,box-shadow .16s ease,visibility 0s linear 0s}
   #ptrHint.armed{background:#2563eb;box-shadow:0 6px 22px rgba(37,99,235,.4),inset 0 0 0 1px rgba(255,255,255,.22)}
   #ptrHint .ptrIc{display:inline-block;font-size:13px;line-height:1}
+  #ptrHint.busy{transition:top .22s cubic-bezier(.22,1,.36,1),opacity .12s ease,transform .24s cubic-bezier(.22,1,.36,1),background .16s ease,box-shadow .16s ease,visibility 0s linear 0s}
   #ptrHint.busy .ptrIc{animation:ptrSpin .7s linear infinite}
   @keyframes ptrSpin{to{transform:rotate(360deg)}}
   #menuTop svg{width:21px;height:21px;display:block}
@@ -757,7 +758,7 @@
   <div id="mapArea">
     <div id="topSheet">
       <a id="topBackCal" href="index.html" aria-label="달력으로" title="달력으로"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-range" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M16 2v3"/><path d="M3 9h18"/><path d="M8 2v3"/><path d="M17 13h-6"/><path d="M13 17H7"/><path d="M7 13h.01"/><path d="M17 17h.01"/></svg></a>
-      <div id="topSheetTitle"><span>Days 지도</span><span class="ver">v.714</span></div>
+      <div id="topSheetTitle"><span>Days 지도</span><span class="ver">v.715</span></div>
       <div class="topRight">
       <button id="menuTop" class="topBtn" type="button" aria-label="설정" title="설정" aria-haspopup="true" aria-expanded="false" aria-controls="topMenu"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="menuDots"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></g><g class="menuX"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></g></svg></button>
       <div id="topMenu" hidden>
@@ -8056,7 +8057,7 @@ function bindUI() {
     let dragM = null, startT = 0, dragDocked = false, dragFromBg = false;
     // v674: 0단계(접힘)에서 시작한 아래 당김 = 당겨서 새로고침
     const PTR_DY = 80; // 발동 손가락 이동 임계(px)
-    let dragStartStage = 0, dragFromCtrl = false, bgFromCtrl = false, ptrArmed = false;
+    let dragStartStage = 0, dragFromCtrl = false, bgFromCtrl = false, ptrArmed = false, ptrRestTop = 0;
     const ptrHintEl = $('ptrHint');
     const hidePtr = () => { if (ptrHintEl) ptrHintEl.classList.remove('show', 'armed', 'busy'); };
     const updatePtr = dy => {
@@ -8107,6 +8108,7 @@ function bindUI() {
       dragStartStage = sheetStage;
       dragFromCtrl = fromBg ? bgFromCtrl : false;
       ptrArmed = false;
+      ptrRestTop = dragStartStage === 0 ? upperEl.getBoundingClientRect().top : 0;
       dragM = getSheetMetrics();
       dragDocked = panelEl.classList.contains('docked');
       startT = [0, dragM.statH, dragM.fullH][sheetStage];
@@ -8159,6 +8161,7 @@ function bindUI() {
           if (ic) ic.textContent = '↻';
           if (tx) tx.textContent = '새로고침 중…';
           ptrHintEl.classList.add('show', 'armed', 'busy');
+          if (ptrRestTop > 0) ptrHintEl.style.top = Math.max(64, Math.round(ptrRestTop - 12)) + 'px';
         }
         ptrArmed = false;
         setTimeout(() => {
