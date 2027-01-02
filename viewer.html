@@ -738,7 +738,7 @@
   <div id="mapArea">
     <div id="topSheet">
       <a id="topBackCal" href="index.html" aria-label="달력으로" title="달력으로"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-range" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M16 2v3"/><path d="M3 9h18"/><path d="M8 2v3"/><path d="M17 13h-6"/><path d="M13 17H7"/><path d="M7 13h.01"/><path d="M17 17h.01"/></svg></a>
-      <div id="topSheetTitle"><span>Days 지도</span><span class="ver">v.701</span></div>
+      <div id="topSheetTitle"><span>Days 지도</span><span class="ver">v.702</span></div>
       <div class="topRight">
       <button id="menuTop" class="topBtn" type="button" aria-label="설정" title="설정" aria-haspopup="true" aria-expanded="false" aria-controls="topMenu"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="menuDots"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></g><g class="menuX"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></g></svg></button>
       <div id="topMenu" hidden>
@@ -2467,9 +2467,10 @@ function setupGmapInputGuards(map) {
         dragStartXY = skip ? null : lastDownXY;
       }
     }
-    if (state.__mapDragging && dragStartXY && state.track && state.playing && !document.hidden && Date.now() >= appSwitchUntil) {
+    // v.702: 재생 중·일시정지(0<p<1) — 지도를 50px 이상 끌면 자유 보기로 전환(정지 상태 p=0/1에서는 전체 경로 유지)
+    if (state.__mapDragging && dragStartXY && state.track && (state.playing || (state.p > 0 && state.p < 1)) && !document.hidden && Date.now() >= appSwitchUntil) {
       const dx = cur[0] - dragStartXY[0], dy = cur[1] - dragStartXY[1];
-      if (dx * dx + dy * dy >= 2500) { state.track = false; dragStartXY = null; updateTrackBtn(); } // 50px 이상 드래그 시 추적 해제
+      if (dx * dx + dy * dy >= 2500) { state.track = false; dragStartXY = null; updateTrackBtn(); } // 50px 이상 드래그 시 추적 해제(자유 보기)
     }
   };
   const onUp = () => {
@@ -3064,6 +3065,29 @@ function returnToFit2D() {
   state.returning = true;
   applyFit2D(true, () => { state.returning = false; });
   setTimeout(() => { state.returning = false; }, 1400);
+}
+/* v.702: 자유 보기 → 차량 추적 복귀 — 현재 차량 위치·추적 줌으로 부드럽게 이동 */
+function returnToCar2D() {
+  if (!state.map || !state.car) return;
+  const st = posAt2(state.p);
+  const pt = (st && st.pt) || state.car.getLatLng();
+  if (!pt) return;
+  const z2 = followZoom2D(st);
+  const dz = Math.abs(z2 - gmGetZoom());
+  const ms = Math.round(Math.max(320, Math.min(1400, 320 + dz * 180)));
+  state.returning = false;
+  gmAnimateCamera(centerForSheet2D(pt, z2), z2, ms);
+}
+/* v.702: 3D 재생을 시작하면 자유 보기여도 차량 추적으로 복귀(팬·핀치 오프셋 초기화) */
+function ensureTrack3DOnPlay() {
+  if (state.mode !== '3d') return;
+  try { if (state.__cancelPan3Inertia) state.__cancelPan3Inertia(); } catch { /* noop */ }
+  state.track3 = true;
+  state.pan3 = { x: 0, y: 0 };
+  state.pinchAdj3 = 0;
+  postTo3D({ type: 'days:setZoom', panX: 0, panY: 0, pinchAdj: 0 });
+  postTo3D({ type: 'days:setOpts', track: true });
+  updateTrackBtn();
 }
 function escHtml2(x) {
   return String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -4134,6 +4158,7 @@ function initView2D() {
     requestAnimationFrame(() => { try { layoutStopLabels2D(); updateLabelVisibility2D(0, true); } catch { /* noop */ } });
   }
   updateMeta();
+  updateTrackBtn();
 }
 function setPb2Icon(kind) {
   const el = $('pb2');
@@ -4158,6 +4183,7 @@ function pause2D() {
   setPb2Icon(state.p >= 1 ? 'replay' : 'play');
   clearAutoHide2D();
   document.body.classList.remove('uiHidden');
+  updateTrackBtn();
 }
 function clearAutoHide2D() {
   if (state.autoHideTimer) { clearTimeout(state.autoHideTimer); state.autoHideTimer = 0; }
@@ -4279,11 +4305,16 @@ function play2D() {
     state.__wpHoldUntil = 0;
     state.__lastHoldSeg = -1;
   }
+  const wasFreeView = !state.track; // v.702: 재생 시작 시 자유 보기였는지
   state.playing = true;
   state.returning = false;
+  state.track = true; // v.702: 재생(Play)을 시작하면 항상 차량 추적으로 복귀
   state.lastTs = performance.now();
   startSunWaveAnim_(); // 재생 시작과 동시에 파도 rAF 재개(이미 돌고 있으면 중복 예약 없음)
   setPb2Icon('pause');
+  updateTrackBtn();
+  // 중간 지점(0<p<1)의 자유 보기에서 재생: 첫 프레임에 튀지 않게 차량으로 부드럽게 이동 후 추적
+  if (wasFreeView && state.p > 0 && state.p < 1 && state.car && state.map) returnToCar2D();
   if (state.car) state.car.setOpacity(1);
   cancelAnimationFrame(state.raf2);
   const runId = (state.__playRun = (state.__playRun || 0) + 1);
@@ -4327,6 +4358,7 @@ function play2D() {
         stopBattBreathe();
         const tbE = $('tpmsBox'); if (tbE) tbE.classList.remove('playing', 'live');
         setPb2Icon('replay');
+        updateTrackBtn();
         if (state.track) returnToFit2D();
         return;
       }
@@ -4363,11 +4395,21 @@ function play2D() {
   }
   startLoop();
 }
+/* v.702: 추적 버튼 = 자유 보기 ↔ 차량 추적 2단계 (+ 정지 상태에서는 전체 경로 복귀) */
+function isMidTrack2D() { return !!(state.playing || (state.p > 0 && state.p < 1)); }
+function isMidTrack3D() { return !!(state.threeState && state.threeState.playing) || (state.p > 0 && state.p < 1); }
 function updateTrackBtn() {
-  const b = $('tr2');
+  const b = $('tr2'); if (!b) return;
   const on = state.mode === '3d' ? state.track3 !== false : state.track;
+  const mid = state.mode === '3d' ? isMidTrack3D() : isMidTrack2D();
+  const sig = (on ? '1' : '0') + (mid ? 'm' : 's') + state.mode;
+  if (b.__trSig === sig) return;
+  b.__trSig = sig;
   b.classList.toggle('on', on);
   b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  const label = !mid ? '전체 경로 보기' : (on ? '차량 추적 중' : '차량 추적으로 복귀');
+  b.setAttribute('aria-label', label);
+  b.title = label;
 }
 
 /* ================= 평면모드 MP4 저장 (재생 화면과 동일하게 통일) =================
@@ -6975,6 +7017,7 @@ function update3DPanel(st) {
     const v = Math.max(CAR_SIZE_MIN, Math.min(CAR_SIZE_MAX, Math.round(+st.carSize / 5) * 5));
     if (v !== state.carSize) applyCarSize(v, { from3D: true });
   }
+  updateTrackBtn();
 }
 function updateExportProgress(d) {
   // 공통 패널 진행바(#exWrap2)와 입체 백업(#exWrap) 모두 동기화
@@ -7249,6 +7292,8 @@ function initPinch3D() {
     }
   });
   let lastPan = null, vel = { x: 0, y: 0 }, lastMoveT = 0, inertiaRaf = 0;
+  // v.702: 추적 복귀(tr2 탭) 시 남아 있는 팬 관성 이동을 즉시 멈춥니다
+  state.__cancelPan3Inertia = () => { cancelAnimationFrame(inertiaRaf); vel = { x: 0, y: 0 }; };
   let downT = 0, downPos = null, lastTapT = 0, lastTapPos = null;
   el.addEventListener('pointerdown', e => {
     cancelAnimationFrame(inertiaRaf);
@@ -7272,6 +7317,12 @@ function initPinch3D() {
         vel = { x: dx * k / dt * 16, y: dy * k / dt * 16 };
         lastMoveT = now;
         postTo3D({ type: 'days:setZoom', panX: state.pan3.x, panY: state.pan3.y });
+        // v.702: 재생 중·일시정지(0<p<1)에서 지도를 끌어 옮기면 자유 보기로 전환(아이콘 회색)
+        if (isMidTrack3D() && state.track3 !== false) {
+          state.track3 = false;
+          updateTrackBtn();
+          postTo3D({ type: 'days:setOpts', track: false });
+        }
       }
       return;
     }
@@ -7383,6 +7434,7 @@ function bindUI() {
   $('pb2').addEventListener('click', () => {
     if (state.mode === '3d') {
       const playing3 = !!(state.threeState && state.threeState.playing);
+      if (!playing3) ensureTrack3DOnPlay(); // v.702: 3D 재생 시작 시 차량 추적 자동 복귀
       if (!playing3 && state.preloadOn) {
         showExportOverlay('지도 타일 미리 불러오는 중…', 0, false, true);
         postTo3D({ type: 'days:preloadAndPlay' });
@@ -7441,6 +7493,7 @@ function bindUI() {
     }
     draw2D(state.p);
     if (targetU >= 1 && state.playing) pause2D();
+    updateTrackBtn();
   };
   if ($('prevSeg2')) $('prevSeg2').addEventListener('click', () => jumpSeg2(-1));
   if ($('nextSeg2')) $('nextSeg2').addEventListener('click', () => jumpSeg2(1));
@@ -7510,30 +7563,49 @@ function bindUI() {
     });
   }
   $('tr2').addEventListener('click', () => {
+    // v.702: 자유 보기 ↔ 차량 추적 2단계 + 정지(시작 전/종료 후) 상태에서도 차량/전체 경로로 복귀
     if (state.mode === '3d') {
-      const offCenter = (state.pan3 && (state.pan3.x || state.pan3.y)) || state.pinchAdj3;
-      if (offCenter) {
-        // 이동해 둔 상태에서는 먼저 차를 중앙으로 복귀
+      const mid3 = isMidTrack3D();
+      const offCenter = !!(state.pan3 && (state.pan3.x || state.pan3.y)) || !!state.pinchAdj3;
+      if (!mid3 || offCenter) {
+        // 정지 상태이거나 자유 보기로 이동해 둔 상태 → 추적을 켜고 차량 중앙(정지 시 전체 개요)으로 복귀
+        try { if (state.__cancelPan3Inertia) state.__cancelPan3Inertia(); } catch { /* noop */ }
         state.track3 = true;
         state.pan3 = { x: 0, y: 0 }; state.pinchAdj3 = 0;
         postTo3D({ type: 'days:setZoom', panX: 0, panY: 0, pinchAdj: 0 });
+        postTo3D({ type: 'days:setOpts', track: true });
       } else {
-        state.track3 = state.track3 === false ? true : false;
+        // 중앙 추적 중 → 자유 보기로 전환(그 자리에 고정)
+        state.track3 = !(state.track3 !== false);
+        postTo3D({ type: 'days:setOpts', track: state.track3 });
       }
       updateTrackBtn();
-      postTo3D({ type: 'days:setOpts', track: state.track3 });
       return;
     }
-    state.track = !state.track;
-    updateTrackBtn();
-    if (state.track && state.car && (state.playing || (state.p > 0 && state.p < 1))) {
-      const z2 = followZoom2D();
-      gmSetView(centerForSheet2D(state.car.getLatLng(), z2), z2);
+    if (!isMidTrack2D()) {
+      // 시작 전·종료 후(p<=0 또는 p>=1): 항상 전체 경로(fit)로 부드럽게 복귀 + 추적 켜기
+      state.track = true;
+      updateTrackBtn();
+      returnToFit2D();
+      return;
     }
+    if (state.track) {
+      // 차량 추적 중 → 자유 보기(현재 화면 유지)
+      state.track = false;
+      updateTrackBtn();
+      return;
+    }
+    // 자유 보기 → 차량 추적: 켜고 현재 차량 위치로 부드럽게 이동
+    state.track = true;
+    updateTrackBtn();
+    returnToCar2D();
   });
 
   // 3D 컨트롤
-  $('pb3').addEventListener('click', () => postTo3D({ type: 'days:playPause' }));
+  $('pb3').addEventListener('click', () => {
+    if (!(state.threeState && state.threeState.playing)) ensureTrack3DOnPlay(); // v.702: 3D 재생 시작 시 차량 추적 자동 복귀
+    postTo3D({ type: 'days:playPause' });
+  });
   $('rs3').addEventListener('click', () => postTo3D({ type: 'days:restart' }));
   const rg3 = $('rg3');
   rg3.addEventListener('pointerdown', () => { state.dragging3d.rg = true; });
@@ -10408,8 +10480,14 @@ function drawML() {
   const st = PURE.stateAt(J, tl, state.t, { introSmooth: !!state.introExport });
   let cam = PURE.cameraAt(J, tl, st, state.views, vW, vH,
                             { pxScale: 0.5, zoomOffset: -1 });
+  // v.702: 자유 보기(track=false)에서는 기준 카메라만 고정하고, 드래그 팬·핀치 줌은 고정된 화면 위에 계속 반영
+  const frozenCamOn = state.track === false && !state.exporting;
+  if (frozenCamOn) {
+    if (!state.frozenCam) state.frozenCam = cam;
+    cam = state.frozenCam;
+  } else state.frozenCam = null;
   if (state.pinchAdj) cam = { ...cam, zoom: cam.zoom + state.pinchAdj };
-  if (state.playing && state.track !== false && state.panPx) {
+  if (state.playing && !frozenCamOn && state.panPx) {
     state.panPx.x *= 0.92; state.panPx.y *= 0.92;
     if (Math.abs(state.panPx.x) < 0.5) state.panPx.x = 0;
     if (Math.abs(state.panPx.y) < 0.5) state.panPx.y = 0;
@@ -10422,10 +10500,6 @@ function drawML() {
     const lat = Math.atan(Math.sinh(Math.PI * (1 - 2 * y / size))) * 180 / Math.PI;
     cam = { ...cam, center: { lat, lng } };
   }
-  if (state.track === false && !state.exporting) {
-    if (!state.frozenCam) state.frozenCam = cam;
-    cam = state.frozenCam;
-  } else state.frozenCam = null;
   const pitch = PURE.pitchAt(st, tl, $('tilt').checked, state.introExport ? 0 : 20);
   // 주행 중 차가 화면 아래쪽(~58%)에 오도록 위쪽 패딩을 줍니다.
   const followWeight = st.phase === 'intro'
