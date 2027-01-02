@@ -690,9 +690,14 @@
   #weatherPill .wpDust.bad{background:#ff9500}
   #weatherPill .wpDust.vbad{background:#ff3b30}
   #weatherPill .wpDust[hidden]{display:none!important}
-  #tr2.navFloat .trOn{display:none}
+  #tr2.navFloat .trOn,#tr2.navFloat .trRoute{display:none}
   #tr2.navFloat.on .trOn{display:block}
   #tr2.navFloat.on .trOff{display:none}
+  /* v.703: 정지(p<=0 | p>=1) 상태 = 전체 경로 보기(lucide-route, 중립 검정) / 중간 자유 보기 = locate / 중간 추적 = locate-fixed */
+  #tr2.navFloat.isFit .trRoute{display:block}
+  #tr2.navFloat.isFit .trOn,#tr2.navFloat.isFit .trOff{display:none}
+  #tr2.navFloat.isFit{color:#111}
+  #tr2.navFloat.isFit svg{stroke:currentColor}
   .navFloat[hidden]{display:none}
   /* 고속도로 녹색 거리 이정표 (탑시트 아래 · 왼쪽에서 슬라이드 인/아웃) */
   #hwySign{position:absolute;top:calc(64px + env(safe-area-inset-top));left:8px;z-index:890;pointer-events:none;
@@ -738,7 +743,7 @@
   <div id="mapArea">
     <div id="topSheet">
       <a id="topBackCal" href="index.html" aria-label="달력으로" title="달력으로"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-range" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M16 2v3"/><path d="M3 9h18"/><path d="M8 2v3"/><path d="M17 13h-6"/><path d="M13 17H7"/><path d="M7 13h.01"/><path d="M17 17h.01"/></svg></a>
-      <div id="topSheetTitle"><span>Days 지도</span><span class="ver">v.702</span></div>
+      <div id="topSheetTitle"><span>Days 지도</span><span class="ver">v.703</span></div>
       <div class="topRight">
       <button id="menuTop" class="topBtn" type="button" aria-label="설정" title="설정" aria-haspopup="true" aria-expanded="false" aria-controls="topMenu"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="menuDots"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></g><g class="menuX"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></g></svg></button>
       <div id="topMenu" hidden>
@@ -985,7 +990,7 @@
         <div id="spdAvgPill" class="spdSign avg" hidden aria-label="평균속도"><span class="spdLbl">구간평균</span><span class="spdVal" id="spdAvgVal"></span><span class="spdUnit">km/h</span></div>
         <div id="weatherPill" hidden aria-label="주행 날씨"><span class="wpIc" id="wpIc"></span><span class="wpTemp" id="wpTemp"></span><span class="wpDust" id="wpDust" hidden>미세</span></div>
       </div>
-      <button id="tr2" class="navFloat on" type="button" aria-label="차량 추적" title="차량 추적"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-locate-off trOff" aria-hidden="true"><path d="M12 19v3"/><path d="M12 2v3"/><path d="M18.89 13.24a7 7 0 0 0-8.13-8.13"/><path d="M19 12h3"/><path d="M2 12h3"/><path d="m2 2 20 20"/><path d="M7.05 7.05a7 7 0 0 0 9.9 9.9"/></svg><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-locate-fixed trOn" aria-hidden="true"><line x1="2" x2="5" y1="12" y2="12"/><line x1="19" x2="22" y1="12" y2="12"/><line x1="12" x2="12" y1="2" y2="5"/><line x1="12" x2="12" y1="19" y2="22"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/></svg></button>
+      <button id="tr2" class="navFloat on" type="button" aria-label="차량 추적" title="차량 추적"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-route trRoute" aria-hidden="true"><path d="M9 5h8.5a1 1 0 0 1 0 7h-11a1 1 0 0 0 0 7H15"/><circle cx="18" cy="19" r="3"/><circle cx="6" cy="5" r="3"/></svg><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-locate trOff" aria-hidden="true"><line x1="2" x2="5" y1="12" y2="12"/><line x1="19" x2="22" y1="12" y2="12"/><line x1="12" x2="12" y1="2" y2="5"/><line x1="12" x2="12" y1="19" y2="22"/><circle cx="12" cy="12" r="7"/></svg><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-locate-fixed trOn" aria-hidden="true"><line x1="2" x2="5" y1="12" y2="12"/><line x1="19" x2="22" y1="12" y2="12"/><line x1="12" x2="12" y1="2" y2="5"/><line x1="12" x2="12" y1="19" y2="22"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/></svg></button>
     </div>
     <div id="panelBody">
       <div id="sheetUpper">
@@ -4406,6 +4411,7 @@ function updateTrackBtn() {
   if (b.__trSig === sig) return;
   b.__trSig = sig;
   b.classList.toggle('on', on);
+  b.classList.toggle('isFit', !mid); // v.703: 정지 상태 = 경로 아이콘(lucide-route)만 표시
   b.setAttribute('aria-pressed', on ? 'true' : 'false');
   const label = !mid ? '전체 경로 보기' : (on ? '차량 추적 중' : '차량 추적으로 복귀');
   b.setAttribute('aria-label', label);
