@@ -327,7 +327,7 @@
   <div class="hLeft">
     <a class="iconBtn iconOnly" id="statsBtn" href="stats.html" aria-label="통계" title="통계 대시보드"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></a>
   </div>
-  <div class="hTitle">Days 달력<span class="ver">v.069</span></div>
+  <div class="hTitle">Days 달력<span class="ver">v.070</span></div>
   <div class="hBtns">
     <button class="iconBtn iconOnly" id="searchBtn" type="button" aria-label="장소 검색" aria-expanded="false" title="장소 검색"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button>
     <div class="cfgWrap">
@@ -537,6 +537,22 @@
   let viewM = Number(rangeStart.slice(5, 7)); // 1-12
   let curTrips = [];
   let checkedIds = new Set();
+  /* v.070: 최신 차량 추적 — 가장 최근 주행의 차량은 경로 목록·검색 결과에서 차량 배지로 표시하지 않는다(차명 하드코딩 없음).
+     key = `${dt}|${st || ''}` 시간순 비교 문자열. 과거 날짜를 열어도 더 최신 주행이 있으면 최신 차량은 되돌아가지 않는다.
+     month 응답(일별 요약)에는 차량이 없어서 날짜·기간·검색의 주행 목록과 캐시에서만 배운다. */
+  const latestCarInfo = { key: '', car: '' };
+  // v.070: 캐시 복원 — 저장된 날짜·기간 캐시의 주행에서 가장 늦은 차량을 먼저 씨앗으로 삼는다(키마다 따로 보호).
+  // 아래 통계 복원 루프와 따로 돌아간다 — 복원 루프는 chargeDelta→hasBattVal(TDZ) 로 중간에 끊길 수 있다.
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const ck = localStorage.key(i);
+      if (!ck || !(ck.startsWith(CACHE_PREFIX) || ck.startsWith(RNG_CACHE_PREFIX))) continue;
+      try {
+        const craw = JSON.parse(localStorage.getItem(ck) || 'null');
+        if (craw && Array.isArray(craw.trips)) trackLatestCar(craw.trips);
+      } catch (e) {}
+    }
+  } catch (e) {}
   let searchOpen = false;
   let searchSeq = 0;
   let searchTimer = null;
@@ -593,6 +609,21 @@
     return o;
   }
   function slimTrips(trips) { return (Array.isArray(trips) ? trips : []).map(slimTrip); }
+  // v.070: 주행 목록에서 시간순으로 가장 늦은(dt|st) 차량을 latestCarInfo 에 기록한다. 차량이 바뀌면 true
+  function trackLatestCar(trips) {
+    const prevCar = latestCarInfo.car;
+    (Array.isArray(trips) ? trips : []).forEach(t => {
+      if (!t || typeof t !== 'object') return;
+      const car = String(t.car || '').trim();
+      if (!car) return;
+      const key = `${t.dt || ''}|${t.st || ''}`;
+      if (!latestCarInfo.key || key >= latestCarInfo.key) {
+        latestCarInfo.key = key;
+        latestCarInfo.car = car;
+      }
+    });
+    return latestCarInfo.car !== prevCar;
+  }
   function sameTrips(a, b) {
     try { return JSON.stringify(slimTrips(a)) === JSON.stringify(slimTrips(b)); } catch (e) { return false; }
   }
@@ -942,6 +973,7 @@
       ? readCache(fromDt)
       : (readRangeCache(fromDt, toDt) || assembleRangeCache(fromDt, toDt));
     if (cached) {
+      trackLatestCar(cached.trips); // v.070
       renderTrips(label, cached.trips, single ? fromDt : null);
       // 오늘 포함이면 짧게, 아니면 1시간 이내 캐시는 재조회를 생략한다.
       // 오래된 캐시는 스피너 없이 먼저 보여주고 아래에서 백그라운드로 갱신한다.
@@ -965,9 +997,12 @@
       const trips = res.trips || [];
       if (single) writeCache(fromDt, trips);
       else { writeRangeCache(fromDt, toDt, trips); splitRangeToDayCaches(fromDt, toDt, trips); }
+      const carChanged = trackLatestCar(trips); // v.070
       // 캐시와 내용이 같으면 다시 그리지 않아 깜빡임·체크 초기화를 피한다.
       if (stillCurrent() && !(cached && sameTrips(cached.trips, trips))) {
         renderTrips(label, trips, single ? fromDt : null);
+      } else if (carChanged) {
+        refreshCarBadges(); // v.070: 다른 요청 사이 최신 차량이 바뀌면 지금 화면의 배지를 다시 계산
       }
     } catch (err) {
       if (!cached && stillCurrent()) {
@@ -1530,6 +1565,7 @@
     body.appendChild(head);
 
     lastSearchRes = res;
+    trackLatestCar(trips); // v.070: 검색 결과에 있는 가장 늦은 주행의 차량까지 반영
     const wrap = document.createElement('div');
     wrap.className = 'trips';
     let lastDay = '';
@@ -1587,19 +1623,21 @@
         : null;
       const carStr = String(t.car || '').trim();
       const carCls = carStr.includes('테슬라') ? 'carBadge tesla' : 'carBadge';
+      const showCar = carStr && carStr !== latestCarInfo.car; // v.070: 가장 최근 차량은 배지 숨김
+      const metaBits = [
+        showCar ? `<span class="${carCls}">${esc(carStr)}</span>` : '',
+        `<span><b>${Number(t.k ?? t.km ?? 0).toFixed(1)}km</b></span>`,
+        `<span>${fmtDurHm(t.d)}</span>`,
+        battStr ? `<span>🔋 ${battStr}</span>` : '',
+        fsdVal != null && isFinite(fsdVal) ? `<span>FSD ${fsdVal}%</span>` : '',
+      ].filter(Boolean).join('');
       a.innerHTML = `
         <div class="tTop">
           <div class="tRoute">${hlText(fromTxt, qTxt)} → ${hlText(toTxt, qTxt)}</div>
           <div class="tTime">${esc(timeStr)}</div>
         </div>
         ${addrHtml}
-        <div class="tMeta">
-          ${carStr ? `<span class="${carCls}">${esc(carStr)}</span>` : ''}
-          <span><b>${Number(t.k ?? t.km ?? 0).toFixed(1)}km</b></span>
-          <span>${fmtDurHm(t.d)}</span>
-          ${battStr ? `<span>🔋 ${battStr}</span>` : ''}
-          ${fsdVal != null && isFinite(fsdVal) ? `<span>FSD ${fsdVal}%</span>` : ''}
-        </div>
+        <div class="tMeta">${metaBits}</div>
       `;
       row.appendChild(a);
       wrap.appendChild(row);
@@ -1762,6 +1800,7 @@
       const kb = `${b.dt || ''} ${b.st || b.et || ''}`;
       return ka < kb ? -1 : ka > kb ? 1 : 0;
     });
+    trackLatestCar(curTrips); // v.070: 목록을 그리기 전에 최근 차량을 먼저 갱신
     // 재렌더(캐시→갱신)해도 체크를 유지하고, 목록에서 사라진 id만 제거한다.
     const presentIds = new Set(curTrips.map(t => t.id));
     checkedIds = new Set([...checkedIds].filter(id => presentIds.has(id)));
@@ -1840,9 +1879,11 @@
 
       const carStr = String(t.car || '').trim();
       const carCls = carStr.includes('테슬라') ? 'carBadge tesla' : 'carBadge';
+      // v.070: 가장 최근 차량(최신 주행의 차량)은 배지를 표시하지 않는다 — 차명 비교는 latestCarInfo.car 하나뿐
+      const showCar = carStr && carStr !== latestCarInfo.car;
 
       const metaBits = [
-        carStr ? `<span class="${carCls}">${esc(carStr)}</span>` : '',
+        showCar ? `<span class="${carCls}">${esc(carStr)}</span>` : '',
         battStr ? `<span>🔋 ${battStr}</span>` : '',
         fsdVal != null && isFinite(fsdVal) ? `<span class="fsdTag">FSD ${fsdVal}%</span>` : '',
       ].filter(Boolean).join('');
@@ -1896,6 +1937,17 @@
 
     $('listBody').innerHTML = '';
     $('listBody').appendChild(wrap);
+  }
+
+  // v.070: 백그라운드 응답(오늘 프리페치·늦게 온 날짜 요청)으로 최신 차량이 바뀌면 지금 떠 있는 목록의 차량 배지만 다시 계산해 그린다
+  function refreshCarBadges() {
+    if (searchOpen) {
+      if (searchShownActive && lastSearchRes) renderSearchResults(searchShownQ, lastSearchRes);
+      return;
+    }
+    if (curTrips.length && $('listBody').querySelector('.trips')) {
+      renderTrips($('dayTitle').textContent, curTrips, rangeStart === rangeEnd ? rangeStart : null);
+    }
   }
 
   function updateActionBar() {
@@ -2045,6 +2097,7 @@
             const res = await fetchTrips(`day=${encodeURIComponent(todayStr)}`);
             writeCache(todayStr, res.trips || []);
             mergeDayStats(todayStr, summarizeStats(res.trips || []));
+            if (trackLatestCar(res.trips || [])) refreshCarBadges(); // v.070: 오늘 차량이 더 최신이면 배지 갱신
             renderCal();
           } catch (e) {}
         }
