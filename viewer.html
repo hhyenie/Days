@@ -766,7 +766,7 @@
   <div id="mapArea">
     <div id="topSheet">
       <a id="topBackCal" href="index.html" aria-label="달력으로" title="달력으로"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-range" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M16 2v3"/><path d="M3 9h18"/><path d="M8 2v3"/><path d="M17 13h-6"/><path d="M13 17H7"/><path d="M7 13h.01"/><path d="M17 17h.01"/></svg></a>
-      <div id="topSheetTitle"><span>Days 지도</span><span class="ver">v.723</span></div>
+      <div id="topSheetTitle"><span>Days 지도</span><span class="ver">v.724</span></div>
       <div class="topRight">
       <button id="menuTop" class="topBtn" type="button" aria-label="설정" title="설정" aria-haspopup="true" aria-expanded="false" aria-controls="topMenu"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="menuDots"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></g><g class="menuX"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></g></svg></button>
       <div id="topMenu" hidden>
@@ -4152,10 +4152,12 @@ function paintYtSunTrack2D(segs) {
    - 시드 고정 PRNG로 리사이즈·재그리기에도 파티클이 흔들리지 않음.
    - v.723: 파티클이 밴드 안을 천천히 떨어지는 rAF 애니메이션.
      · 비: 사선 빗줄기가 17–23° 방향(↘)으로 부드럽게 낙하, 밴드 위·아래 가장자리에서 알파가 0으로 페이드 후 랩.
-     · 눈: 파우더리 눈송이가 천천히 낙하 + 좌우 사인 흔들림, 가장자리 페이드 후 랩.
+     · 눈: 눈송이가 천천히 낙하 + 좌우 사인 흔들림, 가장자리 페이드 후 랩.
      · 진눈깨비: 빗줄기(빠름) + 눈송이(느림) 함께.
      · rAF는 '탭 보임 + 2D + 젖은 구간 ≥1 + prefers-reduced-motion 아님'일 때만(맑음·숨김·3D = 0틱).
-     · prefers-reduced-motion이면 위상 0의 정적 프레임 1장. */
+     · prefers-reduced-motion이면 위상 0의 정적 프레임 1장.
+     · v.724: 눈송이를 파우더리 공 모양에서 ❄ 6갈래 벡터 결정(작은 6팔 + V가지 한 쌍 달린 히어로)으로 교체,
+       낙하·좌우 흔들림은 그대로 두고 각 결정이 12–28°/s로 천천히 회전한다(빗줄기·클립·rAF 수명주기 동일). */
 const WX_BAR_PARAMS = {
   rain_day: {
     seed: 20270111,
@@ -4182,9 +4184,8 @@ const WX_BAR_PARAMS = {
     flakes: {
       env: [0.82, 1.0], ybias: 0.54,
       items: [
-        { n: 6, r: [0.80, 1.10], a: [0.88, 0.97], phase: 0.0, yoff: 0.07, haloR: 1.85 },
-        { n: 6, r: [1.45, 2.05], a: [0.98, 1.0], phase: 0.31, yoff: 0.43, haloR: 1.95 },
-        { n: 4, r: [2.35, 2.95], a: [0.98, 1.0], phase: 0.62, yoff: 0.77, haloR: 2.05 },
+        { n: 12, r: [2.0, 2.8], a: [0.86, 0.96], phase: 0.0, yoff: 0.07, tiers: 0 },
+        { n: 9, r: [3.2, 4.2], a: [0.94, 1.0], phase: 0.62, yoff: 0.77, tiers: 2 },
       ],
     },
   },
@@ -4193,8 +4194,8 @@ const WX_BAR_PARAMS = {
     flakes: {
       env: [0.82, 1.0], ybias: 0.56,
       items: [
-        { n: 4, r: [0.75, 1.05], a: [0.88, 0.96], phase: 0.10, yoff: 0.05, haloR: 1.82 },
-        { n: 5, r: [1.35, 1.95], a: [0.97, 1.0], phase: 0.36, yoff: 0.49, haloR: 1.94 },
+        { n: 7, r: [2.0, 2.6], a: [0.86, 0.95], phase: 0.10, yoff: 0.05, tiers: 0 },
+        { n: 5, r: [3.2, 3.9], a: [0.94, 1.0], phase: 0.52, yoff: 0.61, tiers: 2 },
       ],
     },
     streaks: {
@@ -4206,12 +4207,13 @@ const WX_BAR_PARAMS = {
     },
   },
 };
-/* v.723: 낙하 모션 파라미터 — dur은 밴드 1회 순환 시간(초), sway는 좌우 흔들림(px·rad/s) */
+/* v.723: 낙하 모션 파라미터 — dur은 밴드 1회 순환 시간(초), sway는 좌우 흔들림(px·rad/s)
+   v.724: spinDeg = 결정 회전 속도 범위(°/s) — 12–28°/s로 천천히 돈다 */
 const WX_BAR_MOTION = {
   rain_day:   { streakDur: [1.30, 2.00] },
   rain_night: { streakDur: [1.35, 2.05] },
-  snow:       { flakeDur: [4.4, 7.0], swayA: [0.55, 1.15], swayW: [1.05, 1.75] },
-  sleet:      { flakeDur: [4.0, 6.4], swayA: [0.50, 1.05], swayW: [1.05, 1.75], streakDur: [0.85, 1.35] },
+  snow:       { flakeDur: [4.4, 7.0], swayA: [0.45, 0.95], swayW: [1.05, 1.75], spinDeg: [12, 28] },
+  sleet:      { flakeDur: [4.0, 6.4], swayA: [0.42, 0.90], swayW: [1.05, 1.75], spinDeg: [12, 28], streakDur: [0.85, 1.35] },
 };
 const WX_BAR_EDGE_FADE_PX = 3.5; // v.723: 밴드 가장자리에서 파티클 알파가 0으로 사라지는 거리(px)
 /* v.723: 파티클 세로 범위 [topY,botY]가 밴드 [0,H] 가장자리에 닿는 순간 알파 0 — 안쪽 f px 동안 스무스 페이드 인/아웃이라 랩이 튀지 않는다 */
@@ -4246,7 +4248,7 @@ function wxBarShouldAnimate_() {
 function buildWxBarScene_(segsArr, W, H) {
   const list = [];
   const frac = v => v - Math.floor(v);
-  // --- particle descriptors (v.722 시안 bar_js.py 이식, 눈송이는 하드 외곽선 대신 부드러운 파우더리 글로우) ---
+  // --- particle descriptors (v.722 시안 bar_js.py 이식 / v.724 눈송이는 6갈래 벡터 결정) ---
   function genStreaks(seg, R, c, m) {
     const durs = (m && m.streakDur) || [1.4, 2.0];
     for (let i = 0; i < c.items.length; i++) {
@@ -4281,26 +4283,34 @@ function buildWxBarScene_(segsArr, W, H) {
     const durs = (m && m.flakeDur) || [4.5, 7.0];
     const swA = (m && m.swayA) || [0.5, 1.0];
     const swW = (m && m.swayW) || [1.0, 1.7];
+    const spDeg = (m && m.spinDeg) || [12, 28];
+    const clipL = seg.x0 + 0.8, clipR = seg.x1 - 0.8; // v.724: 실제 클립 경계
     for (let i = 0; i < c.items.length; i++) {
       const it = c.items[i];
       const n = it.n;
-      const xa = seg.x0 + 3.5, xb = seg.x1 - 3.5;
       const yoff = frac((it.yoff != null ? it.yoff : (0.211 * (i + 1))));
       for (let k = 0; k < n; k++) {
         const r = it.r[0] + R() * (it.r[1] - it.r[0]);
         const a = it.a[0] + R() * (it.a[1] - it.a[0]);
         const ph = it.phase || 0;
-        const xf = frac((k + 0.5) / n + ph + (R() - 0.5) * 0.32 / n);
-        const x = xa + r + xf * Math.max(0.01, (xb - xa - 2 * r));
-        const p0 = frac((k * 0.6180339887) + yoff + (R() - 0.5) * 0.10);
         const dur = durs[0] + R() * (durs[1] - durs[0]);
-        const amp = (swA[0] + R() * (swA[1] - swA[0])) * (0.7 + r * 0.35);
+        const amp = (swA[0] + R() * (swA[1] - swA[0])) * (0.78 + r * 0.12);
         const ww = swW[0] + R() * (swW[1] - swW[0]);
         const wph = R() * Math.PI * 2;
-        // 낙하 궤도: 몸통(ext)이 밴드 위로 완전히 빠지는 순간 → 아래로 완전히 빠지는 순간까지(양끝 알파 0)
-        const ext = r * 1.12;
+        const rot0 = R() * Math.PI * 2; // v.724: 시작 회전각
+        const spinDir = R() < 0.5 ? -1 : 1; // v.724: 시계/반시계
+        const spinSpeed = (spDeg[0] + R() * (spDeg[1] - spDeg[0])) * Math.PI / 180; // v.724: rad/s
+        // 낙하 궤도: 결정 외곽(ext = 팔 길이 + 백킹 스트로크 반폭)이 밴드 위로 완전히 빠지는 순간 → 아래로 완전히 빠지는 순간까지(양끝 알파 0)
+        const ext = r + 0.95;
         const lo = -ext - 1, hi = H + ext + 1, span = Math.max(1, hi - lo);
-        seg.flakes.push({ x: x, r: r, a: a, haloR: it.haloR, env: c.env, lo: lo, span: span, ext: ext, p0: p0, dur: dur, amp: amp, ww: ww, wph: wph });
+        // 가로 슬롯: 흔들림(amp)+외곽(ext)까지 클립 안쪽에 들어오도록 좌우 여백을 빼고 배치(v.724)
+        const mg = Math.min(ext + amp + 0.9, Math.max(0, (clipR - clipL) / 2));
+        const xa = clipL + mg, xb = clipR - mg;
+        const xf = frac((k + 0.5) / n + ph + (R() - 0.5) * 0.32 / n);
+        const x = (xb - xa > 0.5) ? (xa + xf * (xb - xa)) : ((clipL + clipR) / 2);
+        const p0 = frac((k * 0.6180339887) + yoff + (R() - 0.5) * 0.10);
+        const tiers = it.tiers || 0; // v.724: 0 = 단순 6팔 결정, 2 = 6팔 + 작은 V가지 한 쌍(히어로)
+        seg.flakes.push({ x: x, r: r, a: a, env: c.env, lo: lo, span: span, ext: ext, p0: p0, dur: dur, amp: amp, ww: ww, wph: wph, rot0: rot0, spinDir: spinDir, spinSpeed: spinSpeed, tiers: tiers });
       }
     }
   }
@@ -4331,25 +4341,51 @@ function buildWxBarScene_(segsArr, W, H) {
   }
   return list;
 }
+/* v.724: ❄ 6갈래 벡터 눈결정 — v.723의 파우더리 공 모양을 대신한다.
+   · 6개의 대칭 팔(lineCap round) + 히어로는 팔마다 작은 V가지 한 쌍(±55°), 스몰은 단순 6팔(tiers=0)
+   · 차가운 파랑 백킹 스트로크(넓게) → 아이스화이트 심(얇게): 흰 시트 위에서도, 주황 노을·라벤더 밤 파도 위에서도 또렷
+   · 호출자가 넘긴 회전각(rot)으로 중심 기준 회전 — rAF에서 12–28°/s로 천천히 돌며 낙하한다 */
 function wxBarSnowflake_(ctx, x, y, r, a, o) {
   o = o || {};
   const aa = Math.min(1, Math.max(0, a));
-  // 아주 옅은 섀도 헤일로 — 노을 파도 위에서도, 흰 시트 위에서도 또렷하지만 비눗방울 같은 링은 없음
-  const hr = r * (o.haloR || 1.95);
-  const hg = ctx.createRadialGradient(x, y, r * 0.45, x, y, hr);
-  hg.addColorStop(0, 'rgba(148,185,220,' + (0.28 * aa).toFixed(3) + ')');
-  hg.addColorStop(0.55, 'rgba(148,185,220,' + (0.28 * aa * 0.5).toFixed(3) + ')');
-  hg.addColorStop(1, 'rgba(148,185,220,0)');
-  ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(x, y, hr, 0, Math.PI * 2); ctx.fill();
-  // 포근한 흰→아이스화이트 몸통 (가장자리로 자연스럽게 사라짐)
-  const br = r * 1.12;
-  const g = ctx.createRadialGradient(x - r * 0.26, y - r * 0.30, r * 0.04, x, y, br);
-  g.addColorStop(0, 'rgba(255,255,255,' + Math.min(1, 0.95 * aa + 0.05).toFixed(3) + ')');
-  g.addColorStop(0.45, 'rgba(250,253,255,' + (0.88 * aa).toFixed(3) + ')');
-  g.addColorStop(0.78, 'rgba(226,241,255,' + (0.46 * aa).toFixed(3) + ')');
-  g.addColorStop(0.9, 'rgba(215,236,255,' + (0.35 * aa).toFixed(3) + ')');
-  g.addColorStop(1, 'rgba(215,236,255,0)');
-  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, br, 0, Math.PI * 2); ctx.fill();
+  if (aa <= 0.004) return;
+  const rot = o.rot || 0;
+  const tiers = o.tiers || 0;
+  const lw = Math.max(0.56, Math.min(0.78, r * 0.19));
+  const haloW = lw + (tiers > 0 ? 0.70 : 0.58);
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(rot);
+  // 6팔 + (히어로) V가지: 하나의 패스로 만들어 백킹/심을 두 번 stroke
+  ctx.beginPath();
+  for (let k = 0; k < 6; k++) {
+    const ang = k * Math.PI / 3;
+    const ca = Math.cos(ang), sa = Math.sin(ang);
+    ctx.moveTo(0, 0);
+    ctx.lineTo(ca * r, sa * r);
+    if (tiers > 0) {
+      // 0.60r 지점에서 팔 양옆 ±55°로 뻗는 작은 V가지 한 쌍(길이 0.44r) — 굵은 성표(※)가 아닌 ❄ 실루엣
+      const at = 0.60 * r, bl = 0.44 * r;
+      const bx = ca * at, by = sa * at;
+      for (let sg = -1; sg <= 1; sg += 2) {
+        const ba = ang + sg * 0.96;
+        ctx.moveTo(bx, by);
+        ctx.lineTo(bx + Math.cos(ba) * bl, by + Math.sin(ba) * bl);
+      }
+    }
+  }
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.globalAlpha = aa;
+  // 1) 쿨블루 백킹 스트로크 — 흰 시트 위에서도 ❄ 실루엣이 또렷하게 읽히고, 노을·밤 파도 위에선 차가운 외곽선이 된다
+  ctx.strokeStyle = 'rgba(90,148,216,0.52)';
+  ctx.lineWidth = haloW;
+  ctx.stroke();
+  // 2) 아이스화이트 심 — 노을·밤 파도 위에서 반짝이는 결정 몸통
+  ctx.strokeStyle = 'rgba(255,255,255,0.99)';
+  ctx.lineWidth = lw;
+  ctx.stroke();
+  ctx.restore();
 }
 function wxBarStreak_(ctx, x0, y0, x1, y1, w, a, rgb) {
   // (x0,y0) 꼬리(옅음) -> (x1,y1) 머리(진함)
@@ -4380,12 +4416,13 @@ function drawWxBarFrame_(tSec) {
     for (const fl of s.flakes) {
       const q = frac(fl.p0 + tSec / fl.dur);
       const y = fl.lo + q * fl.span;
-      const fade = wxBarEdgeFade_(y - fl.ext, y + fl.ext, H_, 3.0);
+      const fade = wxBarEdgeFade_(y - fl.ext, y + fl.ext, H_, 2.0); // v.724: 결정은 키가 커서 페이드 구간을 2px로 좀혀 또렷한 구간을 넓힘
       if (fade <= 0.004) continue;
       const yy = Math.max(0, Math.min(1, y / H_));
       const env = fl.env[0] + (fl.env[1] - fl.env[0]) * yy;
       const x = fl.x + fl.amp * Math.sin(fl.ww * tSec + fl.wph); // 완만한 좌우 사인 흔들림
-      wxBarSnowflake_(ctx, x, y, fl.r, Math.min(1, fl.a * env * fade), fl);
+      const rot = (fl.rot0 + fl.spinDir * fl.spinSpeed * tSec) % (Math.PI * 2); // v.724: 천천히 회전
+      wxBarSnowflake_(ctx, x, y, fl.r, Math.min(1, fl.a * env * fade), { rot: rot, tiers: fl.tiers });
     }
     for (const st of s.streaks) {
       const q = frac(st.p0 + tSec / st.dur);
