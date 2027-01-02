@@ -698,12 +698,11 @@
   #tr2.navFloat.isFit .trOn,#tr2.navFloat.isFit .trOff{display:none}
   #tr2.navFloat.isFit{color:#111}
   #tr2.navFloat.isFit svg{stroke:currentColor}
-  /* v.705: #tr2 Apple식 미니멀 눌림 — 링·바운스 제거, :active scale .92 + 옅은 회색(#f4f5f7) + 얕은 그림자
-     · #tr2의 transform은 바텀시트 회피용 인라인 translateY가 쓰므로 눌림은 개별 속성 `scale`로 합성(레이아웃 이동 0) */
+  /* v.706: #tr2 눌림 — 크기 변화(scale)·바운스 완전 제거, 옅은 회색(#eef0f3) 배경 + 얕은 그림자만 */
   #tr2{-webkit-tap-highlight-color:transparent;
-    transition:transform .25s ease,box-shadow .18s ease,scale .18s cubic-bezier(.2,.8,.2,1),background-color .16s ease}
-  #tr2:active{opacity:1;scale:.92;background:#f4f5f7;box-shadow:0 1px 4px rgba(15,23,42,.10)}
-  @media (prefers-reduced-motion:reduce){#tr2{transition:background-color .16s ease,box-shadow .16s ease}#tr2:active{scale:1}}
+    transition:transform .25s ease,box-shadow .14s ease,background-color .14s ease}
+  #tr2:active{opacity:1;background:#eef0f3;box-shadow:0 1px 4px rgba(15,23,42,.10)}
+  @media (prefers-reduced-motion:reduce){#tr2{transition:background-color .14s ease,box-shadow .14s ease}}
   .navFloat[hidden]{display:none}
   /* 고속도로 녹색 거리 이정표 (탑시트 아래 · 왼쪽에서 슬라이드 인/아웃) */
   #hwySign{position:absolute;top:calc(64px + env(safe-area-inset-top));left:8px;z-index:890;pointer-events:none;
@@ -749,7 +748,7 @@
   <div id="mapArea">
     <div id="topSheet">
       <a id="topBackCal" href="index.html" aria-label="달력으로" title="달력으로"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-range" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M16 2v3"/><path d="M3 9h18"/><path d="M8 2v3"/><path d="M17 13h-6"/><path d="M13 17H7"/><path d="M7 13h.01"/><path d="M17 17h.01"/></svg></a>
-      <div id="topSheetTitle"><span>Days 지도</span><span class="ver">v.705</span></div>
+      <div id="topSheetTitle"><span>Days 지도</span><span class="ver">v.706</span></div>
       <div class="topRight">
       <button id="menuTop" class="topBtn" type="button" aria-label="설정" title="설정" aria-haspopup="true" aria-expanded="false" aria-controls="topMenu"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="menuDots"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></g><g class="menuX"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></g></svg></button>
       <div id="topMenu" hidden>
