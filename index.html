@@ -173,15 +173,20 @@
   .cell.rangeStart{border-radius:12px 0 0 12px!important}
   .cell.rangeEnd{border-radius:0 12px 12px 0!important}
   .cell.rangeStart.rangeEnd{border-radius:12px!important}
-  .cell .dots{display:flex;gap:2.5px;height:14px;align-items:center;justify-content:center}
-  .dot{width:4.5px;height:4.5px;border-radius:999px;background:var(--blue)}
+  /* v.068: 날짜 아래 슬롯 — 파란 점 대신 일일 주행거리(.dayKm). 슬롯을 절대 배치(하단 고정)해 날짜 숫자는 칸 정중앙, 행 높이는 모든 칸 동일 */
+  .cell .dnum{line-height:1}
+  .cell .dots{position:absolute;left:0;right:0;bottom:3px;height:10px;display:flex;gap:2.5px;align-items:center;justify-content:center;pointer-events:none}
+  .dayKm{font-size:9.5px;font-weight:700;color:var(--blue);line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .cell.sel .dayKm{color:#fff}
+  .cell.inRange .dayKm{color:var(--blue)}
+  @media (max-width:360px){.dayKm{font-size:8.5px;letter-spacing:-.05em}}
   /* v.059: viewer 재생바 원형 배지와 같은 스타일 — 슈퍼차저(빨강)·일반 충전(초록) */
-  .dot.chg{width:13px;height:13px;border-radius:50%;background:#dc2626;border:1.5px solid #fff;box-sizing:border-box;color:#fff;box-shadow:0 1px 3px rgba(15,23,42,.3);display:inline-flex;align-items:center;justify-content:center;flex:0 0 13px}
+  /* v.068: 충전 배지는 날짜 셀 좌상단(12×12)으로 이동 — 날짜 숫자(정중앙)·우상단 건수와 겹치지 않는다 */
+  .dot.chg{position:absolute;top:3px;left:3px;width:12px;height:12px;border-radius:50%;background:#dc2626;border:1.5px solid #fff;box-sizing:border-box;color:#fff;box-shadow:0 1px 3px rgba(15,23,42,.3);display:inline-flex;align-items:center;justify-content:center;flex:0 0 12px}
   .dot.chg svg{width:8px;height:8px;display:block}
   .dot.chg.other{background:#16a34a}
   /* v.062: 슈퍼차저·일반 충전이 같은 날 둘 다 — 대각선 반반(빨강/초록) */
   .dot.chg.both{background:linear-gradient(135deg,#dc2626 50%,#16a34a 50%)}
-  .cell.sel .dot{background:#fff}
   .cell.sel .dot.chg{background:#dc2626;color:#fff}
   .cell.sel .dot.chg.other{background:#16a34a;color:#fff}
   .cell.sel .dot.chg.both{background:linear-gradient(135deg,#dc2626 50%,#16a34a 50%);color:#fff}
@@ -315,7 +320,7 @@
   <div class="hLeft">
     <a class="iconBtn iconOnly" id="statsBtn" href="stats.html" aria-label="통계" title="통계 대시보드"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></a>
   </div>
-  <div class="hTitle">Days 달력<span class="ver">v.067</span></div>
+  <div class="hTitle">Days 달력<span class="ver">v.068</span></div>
   <div class="hBtns">
     <button class="iconBtn iconOnly" id="searchBtn" type="button" aria-label="장소 검색" aria-expanded="false" title="장소 검색"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button>
     <div class="cfgWrap">
@@ -612,6 +617,17 @@
     return { count: trips.length, km: Math.round(km * 10) / 10, hasChg, fee, feeTesla, hasOtherChg };
   }
 
+  // v.068: 날짜 칸 아래 일일 주행거리 표기 — 1km 미만은 소수 한 자리(0.2km), 1km 이상은 반올림 정수(22km). 0은 표시하지 않는다
+  function fmtDayKm(km) {
+    const v = Number(km) || 0;
+    if (!(v > 0)) return '';
+    if (v < 1) {
+      const s = Number(v.toFixed(1));
+      return s > 0 ? `${s}km` : '';
+    }
+    return `${Math.round(v)}km`;
+  }
+
   // v.062: month 응답의 날짜 요약을 dayStats 형식으로 맞춘다 (hasOtherChg 포함)
   function monthStat(st) {
     return { count: st.count, km: Number(st.km) || 0, hasChg: !!st.hasChg, fee: Number(st.fee) || 0, feeTesla: Number(st.feeTesla) || 0, hasOtherChg: !!st.hasOtherChg };
@@ -761,9 +777,11 @@
       const isBoth = isSc && (fee > feeTesla || !!(st && st.hasOtherChg));
       const chgCls = isBoth ? ' both' : (isSc ? '' : ' other');
       const chgLabel = isBoth ? '슈퍼차저·일반 충전' : (isSc ? '슈퍼차저 충전' : '충전');
-      btn.innerHTML = `<span>${d}</span>`
+      const kmTxt = st && st.count > 0 ? fmtDayKm(st.km) : '';
+      btn.innerHTML = `<span class="dnum">${d}</span>`
         + (st && st.count > 0 ? `<span class="cnt">${Number(st.count) || 0}</span>` : '')
-        + `<span class="dots">${st && st.count > 0 ? `<span class="dot"></span>${st.hasChg ? `<span class="dot chg${chgCls}" aria-label="${chgLabel}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></span>` : ''}` : ''}</span>`;
+        + (st && st.count > 0 && st.hasChg ? `<span class="dot chg${chgCls}" aria-label="${chgLabel}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></span>` : '')
+        + `<span class="dots">${kmTxt ? `<span class="dayKm">${kmTxt}</span>` : ''}</span>`;
       btn.addEventListener('click', () => onDateTap(dt));
       grid.appendChild(btn);
     }
