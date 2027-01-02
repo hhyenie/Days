@@ -761,7 +761,7 @@
   <div id="mapArea">
     <div id="topSheet">
       <a id="topBackCal" href="index.html" aria-label="달력으로" title="달력으로"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-range" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M16 2v3"/><path d="M3 9h18"/><path d="M8 2v3"/><path d="M17 13h-6"/><path d="M13 17H7"/><path d="M7 13h.01"/><path d="M17 17h.01"/></svg></a>
-      <div id="topSheetTitle"><span>Days 지도</span><span class="ver">v.716</span></div>
+      <div id="topSheetTitle"><span>Days 지도</span><span class="ver">v.717</span></div>
       <div class="topRight">
       <button id="menuTop" class="topBtn" type="button" aria-label="설정" title="설정" aria-haspopup="true" aria-expanded="false" aria-controls="topMenu"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="menuDots"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></g><g class="menuX"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></g></svg></button>
       <div id="topMenu" hidden>
@@ -2829,6 +2829,7 @@ function createGmap2D() {
       disableDefaultUI: true,
       gestureHandling: 'none',
       clickableIcons: false,
+      headingInteractionEnabled: true, // v.717: 벡터 지도 회전 허용(첫 탭 헤딩업 즉시 반영)
       isFractionalZoomEnabled: true,
       keyboardShortcuts: false,
       mapTypeControl: false,
@@ -2847,6 +2848,7 @@ function createGmap2D() {
     disableDefaultUI: true,
     gestureHandling: 'greedy',
     clickableIcons: false,
+    headingInteractionEnabled: true, // v.717: 벡터 지도 회전 허용(첫 탭 헤딩업 즉시 반영)
     isFractionalZoomEnabled: true,
     keyboardShortcuts: false,
     mapTypeControl: false,
@@ -3018,7 +3020,8 @@ function centerForSheet2D(pt, z) {
   if (Math.abs(shiftY) < 1) return pt;
   const p = gmWorldPx(pt[0], pt[1], z);
   // v.716: 헤딩업(지도 회전)일 때도 화면 아래 시트만큼 '화면 기준 위쪽'으로 차를 올립니다.
-  const hRad = (Number(state.camHeading) || 0) * Math.PI / 180;
+  // v.717: 목표 camHeading이 아니라 실제 지도 헤딩(getHeading) 기준으로 보정합니다.
+  const hRad = actualCamHeading2D() * Math.PI / 180;
   return gmUnprojectPx(p.x - Math.sin(hRad) * shiftY, p.y + Math.cos(hRad) * shiftY, z);
 }
 function applyFit2D(animate, onDone) {
@@ -3879,7 +3882,8 @@ function draw2D(u) {
     state.__carAngT = nowAng;
     state.carAng = deg;
     // v.716: 헤딩업(지도 회전) 중에는 차량이 화면에서 항상 위(↑)를 향하도록 지도 헤딩만큼 뺍니다.
-    const dispDeg = deg - (Number(state.camHeading) || 0);
+    // v.717: 지도가 실제로 돌아간 헤딩(getHeading)만큼만 빼서, 지도가 아직 0°일 때 차만 먼저 돌아가지 않게 합니다.
+    const dispDeg = deg - actualCamHeading2D();
     const img = state.car.getElement()?.querySelector('img');
     if (img) {
       const px = carImgPx();
@@ -4533,19 +4537,50 @@ function targetHeadingDeg2D() {
   const h = heading2DAt(u);
   return normDeg360(h * 180 / Math.PI);
 }
+/* v.717: 실제 지도 헤딩(getHeading) — 벡터 지도가 아직 회전을 반영하지 않았을 때
+   차량만 먼저 위(↑)로 돌아가는 현상을 막기 위해 차량 회전·시트 보정이 이 값을 씁니다. */
+function actualCamHeading2D() {
+  const m = state.map;
+  if (m && typeof m.getHeading === 'function') {
+    try {
+      const h = Number(m.getHeading());
+      if (isFinite(h)) return normDeg360(h);
+    } catch { /* noop */ }
+  }
+  return Number(state.camHeading) || 0;
+}
 function applyCamHeading2D(deg) {
   state.camHeading = normDeg360(deg);
-  const m = state.map;
-  if (m && typeof m.setHeading === 'function') { try { m.setHeading(state.camHeading); } catch { /* noop */ } }
-  const bg = state.bgLightMap;
-  if (bg && typeof bg.setHeading === 'function') { try { bg.setHeading(state.camHeading); } catch { /* noop */ } }
+  const h = state.camHeading;
+  // v.717: setHeading은 moveCamera 줌/팬 애니메이션 중이나 초기 카메라 커밋에서 조용히 무시될 수 있어
+  // moveCamera({ heading })로 즉시 반영하고, 그래도 지도 헤딩이 안 바뀌면 현재 center·zoom을 실어 한 번 더 보냅니다.
+  const push = (m) => {
+    if (!m) return;
+    if (typeof m.moveCamera === 'function') { try { m.moveCamera({ heading: h }); } catch { /* noop */ } }
+    let got = null;
+    if (typeof m.getHeading === 'function') {
+      try { const g = Number(m.getHeading()); if (isFinite(g)) got = normDeg360(g); } catch { /* noop */ }
+    }
+    if (got != null && Math.abs(shortestDegDelta(h, got)) < 0.05) return;
+    if (typeof m.moveCamera === 'function') {
+      try {
+        const cam = { heading: h };
+        if (typeof m.getCenter === 'function') { const c = m.getCenter(); if (c) cam.center = c; }
+        if (typeof m.getZoom === 'function') { const z = Number(m.getZoom()); if (isFinite(z)) cam.zoom = z; }
+        m.moveCamera(cam);
+      } catch { /* noop */ }
+    }
+    if (typeof m.setHeading === 'function') { try { m.setHeading(h); } catch { /* noop */ } }
+  };
+  push(state.map);
+  push(state.bgLightMap);
 }
 function syncCarRotation2D() {
   if (!state.car) return;
   const img = state.car.getElement()?.querySelector('img');
   if (!img) return;
   const baseDeg = (state.carAng != null && isFinite(state.carAng)) ? state.carAng : heading2DAt(state.p) * 180 / Math.PI;
-  const disp = baseDeg - (Number(state.camHeading) || 0);
+  const disp = baseDeg - actualCamHeading2D();
   img.style.transformOrigin = '50% 50%';
   img.style.transform = 'rotate(' + disp.toFixed(1) + 'deg)';
 }
@@ -7861,6 +7896,11 @@ function bindUI() {
       state.fitHold2 = false;
       state.stopZoom2 = false;
       state.returning = false;
+      // v.717: 첫 탭 즉시 회전 시작 — rAF를 기다리지 않고 이번 프레임에 바로 heading을 지도에 반영
+      state.__camHeadT = 0;
+      tickCamHeading2D(performance.now());
+      applyCamHeading2D(Number(state.camHeading) || 0);
+      syncCarRotation2D();
       updateTrackBtn();
       ensureCamHeadingLoop2D();
       return;
