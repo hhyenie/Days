@@ -691,22 +691,25 @@
   #weatherPill .wpDust.bad{background:#ff9500}
   #weatherPill .wpDust.vbad{background:#ff3b30}
   #weatherPill .wpDust[hidden]{display:none!important}
-  /* v.712: 단일 3상 플로팅 버튼(#tr2) — 48×48 고정
-     · 자유 보기(free): 검정 locate(.trOff) → 탭 시 차량 추적(track)
-     · 차량 추적/클로즈업(track): 파랑 locate-fixed(.trOn, .on) → 탭 시 전체 경로(fit)
-     · 전체 경로 보기(fit): 검정 route(.trRoute, .isFit) → 탭 시 차량 추적(정지 시 출발/도착지 클로즈업) */
+  /* v.716: 단일 4상 플로팅 버튼(#tr2) — 48×48 고정
+     · 자유 보기(free): 검정 navigation(.trOff) → 탭 시 북쪽 위 차량 추적(track)
+     · 북쪽 위 추적(track): 파랑 navigation(.trOn, .on) → 탭 시 헤딩업 추적(heading)
+     · 헤딩업 추적(heading): 파랑 navigation-vertical(.trHead, .isHead) → 탭 시 전체 경로(fit)
+     · 전체 경로 보기(fit): 검정 map(.trRoute, .isFit) → 탭 시 차량 추적(정지 시 출발/도착지 클로즈업) */
   #rightFloatCol{position:absolute;right:8px;top:0;z-index:1;
     display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
     width:48px;height:48px;min-height:48px;pointer-events:none;will-change:transform;
     transform:translateY(var(--rf-y,0px));
     transition:opacity .18s ease,transform var(--sheet-dur) var(--sheet-ease)}
   #rightFloatCol.avoidTop{opacity:0!important;pointer-events:none!important}
-  #tr2.navFloat .trOn,#tr2.navFloat .trRoute{display:none}
+  #tr2.navFloat .trOn,#tr2.navFloat .trRoute,#tr2.navFloat .trHead{display:none}
   #tr2.navFloat .trOff{display:block;color:#111}
   #tr2.navFloat.on .trOn{display:block;color:#2f6df6;fill:#2f6df6;stroke:#2f6df6}
-  #tr2.navFloat.on .trOff,#tr2.navFloat.on .trRoute{display:none}
+  #tr2.navFloat.on .trOff,#tr2.navFloat.on .trRoute,#tr2.navFloat.on .trHead{display:none}
+  #tr2.navFloat.isHead .trHead{display:block;color:#2f6df6;fill:#2f6df6;stroke:#2f6df6}
+  #tr2.navFloat.isHead .trOff,#tr2.navFloat.isHead .trOn,#tr2.navFloat.isHead .trRoute{display:none}
   #tr2.navFloat.isFit .trRoute{display:block;color:#111}
-  #tr2.navFloat.isFit .trOff,#tr2.navFloat.isFit .trOn{display:none}
+  #tr2.navFloat.isFit .trOff,#tr2.navFloat.isFit .trOn,#tr2.navFloat.isFit .trHead{display:none}
   /* v.708 Apple식 미니멀 눌림 — 링·바운스 제거, :active scale(.92) + 옅은 회색(#f4f5f7) + 얕은 그림자 */
   #tr2{-webkit-tap-highlight-color:transparent;
     transition:transform .25s ease,box-shadow .18s ease,background-color .16s ease}
@@ -758,7 +761,7 @@
   <div id="mapArea">
     <div id="topSheet">
       <a id="topBackCal" href="index.html" aria-label="달력으로" title="달력으로"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-range" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M16 2v3"/><path d="M3 9h18"/><path d="M8 2v3"/><path d="M17 13h-6"/><path d="M13 17H7"/><path d="M7 13h.01"/><path d="M17 17h.01"/></svg></a>
-      <div id="topSheetTitle"><span>Days 지도</span><span class="ver">v.715</span></div>
+      <div id="topSheetTitle"><span>Days 지도</span><span class="ver">v.716</span></div>
       <div class="topRight">
       <button id="menuTop" class="topBtn" type="button" aria-label="설정" title="설정" aria-haspopup="true" aria-expanded="false" aria-controls="topMenu"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="menuDots"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></g><g class="menuX"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></g></svg></button>
       <div id="topMenu" hidden>
@@ -1006,7 +1009,7 @@
         <div id="weatherPill" hidden aria-label="주행 날씨"><span class="wpIc" id="wpIc"></span><span class="wpTemp" id="wpTemp"></span><span class="wpDust" id="wpDust" hidden>미세</span></div>
       </div>
       <div id="rightFloatCol" aria-label="지도 보기 전환">
-        <button id="tr2" class="navFloat isFit" type="button" aria-label="전체 경로 보기 중" title="전체 경로 보기 중"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-navigation trOff" aria-hidden="true"><path d="M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z"/></svg><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-navigation trOn" aria-hidden="true"><path d="M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z"/></svg><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-map trRoute" aria-hidden="true"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/></svg></button>
+        <button id="tr2" class="navFloat isFit" type="button" aria-label="전체 경로 보기 중" title="전체 경로 보기 중"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-navigation trOff" aria-hidden="true"><path d="M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z"/></svg><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-navigation trOn" aria-hidden="true"><path d="M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z"/></svg><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-navigation-vertical trHead" aria-hidden="true"><path d="M5.43 20.9a1 1 0 0 1-1.36-1.28l7-17a1 1 0 0 1 1.85 0l7 17a1 1 0 0 1-1.35 1.28l-5.28-2.5a3 3 0 0 0-2.58 0z"/></svg><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-map trRoute" aria-hidden="true"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/></svg></button>
       </div>
     </div>
     <div id="panelBody">
@@ -1207,9 +1210,14 @@ const state = {
   threeState: null, dragging3d: { rg: false, za: false, fa: false },
   dur3: null, exporting: false, exporting2d: false, loading: false, pendingZoom3: null, pendingScrub3: null,
   returning: false, zoomAdj: 0, fitAdj: 0, carSize: 100, carAng: null, hSm: null, labels2d: [],
+  headingUp: false, camHeading: 0, headingUp3: false, __camHeadRaf: 0, __camHeadT: 0, __autoplayIntro: false, __apZoomSmooth: null, __apZoomLastT: 0,
   loadOverlayTimer: 0, loadOverlayHideT: 0, loadOverlayShowT: 0,
   preloadStartTs: 0, tlColorTs: 0, tlColor: 'off', tlTargetF: 0, tlFlipT: 0, tlFinishP: null, ldSpeed: ''
 };
+/* v.716: ?autoplay=1 — 달력에서 연 링크일 때만 로딩 뒤 800ms 전체 경로를 보여주고 자동 재생(1회성) */
+const AUTOPLAY = new URLSearchParams(location.search).get('autoplay') === '1';
+let autoplayPending = AUTOPLAY;
+let autoplayTimer = 0, autoplayArmed = false, autoplayDone = false;
 
 /* ================= 유틸: 폴리라인 / 거리 ================= */
 function decodePolyline(str, precision = 5) {
@@ -2376,7 +2384,7 @@ function gmSetView(center, zoom) {
   state.zooming = false;
   const z = Number(zoom);
   state.__gmSetZoom = isFinite(z) ? z : gmGetZoom();
-  const cam = { center: ll, zoom: state.__gmSetZoom };
+  const cam = { center: ll, zoom: state.__gmSetZoom, heading: Number(state.camHeading) || 0 };
   try { map.moveCamera(cam); } catch { /* noop */ }
   if (state.bgLightMap) try { state.bgLightMap.moveCamera(cam); } catch { /* noop */ }
 }
@@ -2402,7 +2410,7 @@ function gmAnimateCamera(center, zoom, durMs, onDone, onCancel) {
     const lat = from[0] + (to.lat - from[0]) * k, lng = from[1] + (to.lng - from[1]) * k;
     const z = z0 + (z1 - z0) * k;
     state.__gmSetZoom = z;
-    const cam = { center: { lat, lng }, zoom: z };
+    const cam = { center: { lat, lng }, zoom: z, heading: Number(state.camHeading) || 0 };
     try { map.moveCamera(cam); } catch { /* noop */ }
     if (state.bgLightMap) try { state.bgLightMap.moveCamera(cam); } catch { /* noop */ }
     if (f < 1) { anim.raf = requestAnimationFrame(step); return; }
@@ -2469,6 +2477,7 @@ function setupGmapInputGuards(map) {
     dragStartXY = null; lastDownXY = null; lastDownY = null; state.__mapDragging = false;
   });
   const onDown = e => {
+    cancelPendingAutoplay(); // v.716: autoplay 대기 중 지도 터치·드래그 시 취소
     const t = ptOf(e); if (!t) return;
     lastDownY = t[1]; lastDownXY = t;
   };
@@ -2489,14 +2498,15 @@ function setupGmapInputGuards(map) {
         dragStartXY = skip ? null : lastDownXY;
       }
     }
-    // v.712: 지도를 50px 이상 끌면 자유 보기(free)로 전환(fitHold2/stopZoom2도 해제)
+    // v.712/v.716: 지도를 50px 이상 끌면 자유 보기(free)로 전환(fitHold2/stopZoom2/headingUp도 해제)
     if (state.__mapDragging && dragStartXY && !document.hidden && Date.now() >= appSwitchUntil) {
       const dx = cur[0] - dragStartXY[0], dy = cur[1] - dragStartXY[1];
       if (dx * dx + dy * dy >= 2500) {
-        if (state.stopZoom2 || state.fitHold2 || (state.track && (state.playing || (state.p > 0 && state.p < 1)))) {
+        if (state.stopZoom2 || state.fitHold2 || state.headingUp || (state.track && (state.playing || (state.p > 0 && state.p < 1)))) {
           state.stopZoom2 = false;
           state.fitHold2 = false;
           state.track = false;
+          if (state.headingUp) { state.headingUp = false; ensureCamHeadingLoop2D(); }
           dragStartXY = null;
           updateTrackBtn();
         }
@@ -2793,7 +2803,8 @@ function syncBgLight2D() {
   if (!m || !bg) return;
   try {
     const c = m.getCenter(), z = m.getZoom();
-    if (c && isFinite(z)) bg.moveCamera({ center: c, zoom: z });
+    if (c && isFinite(z)) bg.moveCamera({ center: c, zoom: z, heading: Number(state.camHeading) || 0 });
+    if (typeof bg.setHeading === 'function') bg.setHeading(Number(state.camHeading) || 0);
   } catch { /* noop */ }
 }
 function createGmap2D() {
@@ -3006,7 +3017,9 @@ function centerForSheet2D(pt, z) {
   const shiftY = (occ - topPad) / 2;
   if (Math.abs(shiftY) < 1) return pt;
   const p = gmWorldPx(pt[0], pt[1], z);
-  return gmUnprojectPx(p.x, p.y + shiftY, z);
+  // v.716: 헤딩업(지도 회전)일 때도 화면 아래 시트만큼 '화면 기준 위쪽'으로 차를 올립니다.
+  const hRad = (Number(state.camHeading) || 0) * Math.PI / 180;
+  return gmUnprojectPx(p.x - Math.sin(hRad) * shiftY, p.y + Math.cos(hRad) * shiftY, z);
 }
 function applyFit2D(animate, onDone) {
   const sel = selectedTrips();
@@ -3143,7 +3156,7 @@ function ensureTrack3DOnPlay() {
   state.pan3 = { x: 0, y: 0 };
   state.pinchAdj3 = 0;
   postTo3D({ type: 'days:setZoom', panX: 0, panY: 0, pinchAdj: 0 });
-  postTo3D({ type: 'days:setOpts', track: true, fitHold: false, stopZoom: false });
+  postTo3D({ type: 'days:setOpts', track: true, fitHold: false, stopZoom: false, headingUp: !!state.headingUp3 });
   updateTrackBtn();
 }
 function escHtml2(x) {
@@ -3825,7 +3838,17 @@ function draw2D(u) {
       } else {
         state.__dynSegIdx = -1;
         state.__dynLastT = 0;
-        const z2 = followZoom2D(st);
+        let z2 = followZoom2D(st);
+        // v.716: autoplay 인트로(16.0) 뒤 전체 기준은 기준 추적 줌으로 부드럽게 이어서 줌아웃
+        if (state.__apZoomSmooth != null) {
+          const nowZp = performance.now();
+          const dtZp = Math.min(0.05, Math.max(0.008, (nowZp - (state.__apZoomLastT || nowZp)) / 1000));
+          state.__apZoomLastT = nowZp;
+          const diffZp = z2 - state.__apZoomSmooth;
+          if (Math.abs(diffZp) < 0.04) state.__apZoomSmooth = null;
+          else state.__apZoomSmooth += diffZp * (1 - Math.exp(-dtZp * 1.4));
+          if (state.__apZoomSmooth != null) z2 = state.__apZoomSmooth;
+        }
         gmSetView(centerForSheet2D(st.pt, z2), z2);
         movedCam = true;
       }
@@ -3855,12 +3878,14 @@ function draw2D(u) {
     }
     state.__carAngT = nowAng;
     state.carAng = deg;
+    // v.716: 헤딩업(지도 회전) 중에는 차량이 화면에서 항상 위(↑)를 향하도록 지도 헤딩만큼 뺍니다.
+    const dispDeg = deg - (Number(state.camHeading) || 0);
     const img = state.car.getElement()?.querySelector('img');
     if (img) {
       const px = carImgPx();
       if (img.style.width !== px) { img.style.width = px; img.style.height = px; }
       img.style.transformOrigin = '50% 50%';
-      img.style.transform = 'rotate(' + deg.toFixed(1) + 'deg)';
+      img.style.transform = 'rotate(' + dispDeg.toFixed(1) + 'deg)';
     }
   }
   updateLabelVisibility2D(u, false);
@@ -4185,6 +4210,9 @@ function selBounds(sel) {
 }
 function initView2D() {
   pause2D();
+  if (state.headingUp) state.headingUp = false;
+  if (Number(state.camHeading) !== 0) applyCamHeading2D(0);
+  state.__apZoomSmooth = null;
   clearTimeout(state.__dynFlyT);
   state.zooming = false;
   state.__dynZoom = null;
@@ -4363,6 +4391,9 @@ function play2D() {
     state.__lastHoldSeg = -1;
   }
   const wasFreeView = !state.track; // v.702: 재생 시작 시 자유 보기였는지
+  const apIntro = !!state.__autoplayIntro; // v.716: autoplay 인트로는 전체 기준에서도 실행
+  state.__autoplayIntro = false;
+  if (!apIntro || state.routeMode) state.__apZoomSmooth = null;
   state.playing = true;
   state.returning = false;
   state.stopZoom2 = false;
@@ -4417,6 +4448,8 @@ function play2D() {
         stopBattBreathe();
         const tbE = $('tpmsBox'); if (tbE) tbE.classList.remove('playing', 'live');
         setPb2Icon('replay');
+        // v.716: 주행 종료(도착) 시 헤딩업이면 북쪽 위로 부드럽게 복귀
+        if (state.headingUp) { state.headingUp = false; ensureCamHeadingLoop2D(); }
         updateTrackBtn();
         if (state.track) returnToFit2D();
         return;
@@ -4425,10 +4458,10 @@ function play2D() {
     state.raf2 = requestAnimationFrame(step);
   };
   // 구간 기준 첫 출발: 주행은 멈춘 채 전체 경로 → 출발지 차량(16.0)으로 먼저 클로즈업 후 주행 시작
-  if (state.routeMode && state.p === 0 && state.map && state.segs2 && state.segs2.length) {
+  if ((state.routeMode || apIntro) && state.p === 0 && state.map && state.segs2 && state.segs2.length) {
     const st0 = posAt2(0);
     if (st0 && st0.pt && st0.seg && st0.seg.trip) {
-      const curZ0 = Math.max(9.5, Math.min(17.5, segFollowZoom2D(st0.seg.trip)));
+      const curZ0 = Math.max(9.5, Math.min(17.5, state.routeMode ? segFollowZoom2D(st0.seg.trip) : followZoom2D(st0)));
       const introZ = Math.max(16.0, curZ0);
       const fromZ = gmGetZoom();
       const dz = Math.max(0, introZ - (isFinite(fromZ) ? fromZ : introZ));
@@ -4446,6 +4479,10 @@ function play2D() {
         state.__dynZoom = introZ;
         state.__dynZoomV = 0;
         state.__dynLastT = performance.now();
+        if (!state.routeMode) {
+          state.__apZoomSmooth = introZ;
+          state.__apZoomLastT = performance.now();
+        }
         startLoop();
       };
       gmAnimateCamera(centerForSheet2D(st0.pt, introZ), introZ, introMs, resumeAfterIntro, resumeAfterIntro);
@@ -4454,40 +4491,95 @@ function play2D() {
   }
   startLoop();
 }
-/* v.712: 단일 3상 버튼(#tr2) — 현재 상태형 아이콘(A안)
-   - free  : 검정 locate       (탭 → track)
-   - track : 파랑 locate-fixed (탭 → fit)
-   - fit   : 검정 route        (탭 → track, 정지 시 출발지/도착지 클로즈업) */
+/* v.716: 단일 4상 버튼(#tr2) — 현재 상태형 아이콘
+   - free    : 검정 navigation(.trOff)          → 탭 시 track (북쪽 위 추적)
+   - track   : 파랑 navigation(.trOn, .on)      → 탭 시 heading (헤딩업 추적)
+   - heading : 파랑 navigation-vertical(.trHead, .isHead) → 탭 시 fit (전체 경로)
+   - fit     : 검정 map(.trRoute, .isFit)       → 탭 시 track (정지 시 출발·도착지 클로즈업) */
 function isMidTrack2D() { return !!(state.playing || (state.p > 0 && state.p < 1)); }
 function isMidTrack3D() { return !!(state.threeState && state.threeState.playing) || (state.p > 0 && state.p < 1); }
 function getNavViewState() {
   const is3d = state.mode === '3d';
   const mid = is3d ? isMidTrack3D() : isMidTrack2D();
-  if (mid) {
-    if (is3d ? state.fitHold3 : state.fitHold2) return 'fit';
-    return (is3d ? state.track3 !== false : state.track) ? 'track' : 'free';
-  }
+  if (is3d ? state.fitHold3 : state.fitHold2) return 'fit';
+  const tracking = is3d ? state.track3 !== false : !!state.track;
+  if (!tracking) return 'free';
+  if (is3d ? state.headingUp3 : state.headingUp) return 'heading';
+  if (mid) return 'track';
   return (is3d ? state.stopZoom3 : state.stopZoom2) ? 'track' : 'fit';
 }
 function updateTrackBtn() {
   const b = $('tr2'); if (!b) return;
   const view = getNavViewState();
-  const isEnd = state.p >= 1;
-  const is3d = state.mode === '3d';
-  const mid = is3d ? isMidTrack3D() : isMidTrack2D();
-  const label = view === 'track'
-    ? (mid ? '차량 추적 중 (누르면 전체 경로)' : (isEnd ? '도착지 확대 중 (누르면 전체 경로)' : '출발지 확대 중 (누르면 전체 경로)'))
-    : view === 'fit'
-      ? (mid ? '전체 경로 보기 중 (누르면 차량 추적)' : (isEnd ? '전체 경로 보기 중 (누르면 도착지 확대)' : '전체 경로 보기 중 (누르면 출발지 확대)'))
-      : '자유 보기 (누르면 차량 추적)';
+  const label = view === 'heading' ? '헤딩업 추적 중'
+    : view === 'track' ? '북쪽 위 추적 중'
+    : view === 'fit' ? '전체 경로 보기 중'
+    : '자유 보기';
   const sig = view + '|' + state.mode + '|' + label;
   if (b.__trSig === sig) return;
   b.__trSig = sig;
   b.classList.toggle('on', view === 'track');
+  b.classList.toggle('isHead', view === 'heading');
   b.classList.toggle('isFit', view === 'fit');
-  b.setAttribute('aria-pressed', view === 'track' ? 'true' : 'false');
+  b.setAttribute('aria-pressed', (view === 'track' || view === 'heading') ? 'true' : 'false');
   b.setAttribute('aria-label', label);
   b.title = label;
+}
+/* v.716: 헤딩업(2D) — 지도 heading을 차량 진행 방향으로 부드럽게 회전하고, 차량은 화면 위(↑)로 고정합니다. */
+function normDeg360(d) { d = Number(d) || 0; return ((d % 360) + 360) % 360; }
+function shortestDegDelta(target, cur) { return ((target - cur + 540) % 360) - 180; }
+function targetHeadingDeg2D() {
+  const u = Math.max(0, Math.min(1, Number(state.p) || 0));
+  const h = heading2DAt(u);
+  return normDeg360(h * 180 / Math.PI);
+}
+function applyCamHeading2D(deg) {
+  state.camHeading = normDeg360(deg);
+  const m = state.map;
+  if (m && typeof m.setHeading === 'function') { try { m.setHeading(state.camHeading); } catch { /* noop */ } }
+  const bg = state.bgLightMap;
+  if (bg && typeof bg.setHeading === 'function') { try { bg.setHeading(state.camHeading); } catch { /* noop */ } }
+}
+function syncCarRotation2D() {
+  if (!state.car) return;
+  const img = state.car.getElement()?.querySelector('img');
+  if (!img) return;
+  const baseDeg = (state.carAng != null && isFinite(state.carAng)) ? state.carAng : heading2DAt(state.p) * 180 / Math.PI;
+  const disp = baseDeg - (Number(state.camHeading) || 0);
+  img.style.transformOrigin = '50% 50%';
+  img.style.transform = 'rotate(' + disp.toFixed(1) + 'deg)';
+}
+function tickCamHeading2D(now) {
+  const cur = Number(state.camHeading) || 0;
+  const target = state.headingUp ? targetHeadingDeg2D() : 0;
+  const t = now || performance.now();
+  const dt = Math.min(0.1, Math.max(0.008, (t - (state.__camHeadT || (t - 16))) / 1000));
+  state.__camHeadT = t;
+  const delta = shortestDegDelta(target, cur);
+  if (Math.abs(delta) < 0.08) applyCamHeading2D(target);
+  else applyCamHeading2D(cur + delta * (1 - Math.exp(-dt * (state.headingUp ? 5.5 : 8.0))));
+  return target;
+}
+function ensureCamHeadingLoop2D() {
+  if (state.__camHeadRaf) return;
+  const loop = (now) => {
+    state.__camHeadRaf = 0;
+    if (state.mode !== '2d' || !state.map) { state.__camHeadT = 0; return; }
+    tickCamHeading2D(now);
+    syncCarRotation2D();
+    const cur = Number(state.camHeading) || 0;
+    const target = state.headingUp ? targetHeadingDeg2D() : 0;
+    const rem = shortestDegDelta(target, cur);
+    if (!state.headingUp && Math.abs(rem) <= 0.05) applyCamHeading2D(0);
+    if (state.headingUp || Math.abs(rem) > 0.05) {
+      state.__camHeadRaf = requestAnimationFrame(loop);
+    } else {
+      state.__camHeadT = 0;
+      syncCarRotation2D();
+      updateTrackBtn();
+    }
+  };
+  state.__camHeadRaf = requestAnimationFrame(loop);
 }
 
 /* ================= 평면모드 MP4 저장 (재생 화면과 동일하게 통일) =================
@@ -7008,7 +7100,7 @@ function sendTripsTo3D(force) {
     t.displayKm].join('/')).join(',') + '|' +
     (state.selectedIds ? state.selectedIds.join(',') : 'all');
   if (!force && state.lastSent3DSig === sig) {
-    postTo3D({ type: 'days:setOpts', tilt: $('tilt3').checked, terrain: $('terr3').checked, carSize: state.carSize });
+    postTo3D({ type: 'days:setOpts', tilt: $('tilt3').checked, terrain: $('terr3').checked, carSize: state.carSize, headingUp: !!state.headingUp3 });
     return;
   }
   state.lastSent3DSig = sig;
@@ -7025,7 +7117,7 @@ function sendTripsTo3D(force) {
     duration: state.dur3 || undefined
   });
   // 패널 토글 상태를 함께 맞춥니다.
-  postTo3D({ type: 'days:setOpts', tilt: $('tilt3').checked, terrain: $('terr3').checked, carSize: state.carSize });
+  postTo3D({ type: 'days:setOpts', tilt: $('tilt3').checked, terrain: $('terr3').checked, carSize: state.carSize, headingUp: !!state.headingUp3 });
 }
 function update3DPanel(st) {
   state.threeState = st;
@@ -7033,6 +7125,12 @@ function update3DPanel(st) {
   const ratio = st.outroStart > st.introEnd
     ? Math.max(0, Math.min(1, ((st.t || 0) - st.introEnd) / (st.outroStart - st.introEnd)))
     : (st.duration ? (st.t || 0) / st.duration : 0);
+  // v.716: 3D 주행 종료(도착) 시 헤딩업이면 북쪽 위로 복귀
+  if (state.headingUp3 && state.__was3DPlaying && !st.playing && ratio >= 0.99) {
+    state.headingUp3 = false;
+    setTimeout(() => { try { postTo3D({ type: 'days:setOpts', headingUp: false }); updateTrackBtn(); } catch { /* noop */ } }, 0);
+  }
+  state.__was3DPlaying = !!st.playing;
   const ps = state.pendingScrub3;
   const staleScrub = ps && now < ps.until && Math.abs(ratio - ps.ratio) > 0.008;
   if (!state.dragging3d.rg && !staleScrub) {
@@ -7197,6 +7295,53 @@ function hideLoadOverlay(fast) {
   el.classList.toggle('fast', !!fast);
   el.classList.remove('on');
   el.setAttribute('aria-hidden', 'true');
+  maybeArmAutoplay(); // v.716: 로딩 오버레이가 걷힌 뒤 autoplay 대기 시작
+}
+/* v.716: ?autoplay=1 — 로딩 완료(오버레이 걷힘) 뒤 800ms 전체 경로를 보여주고 자동 재생 */
+function stripAutoplayFromUrl() {
+  try {
+    const u = new URL(location.href);
+    if (!u.searchParams.has('autoplay')) return;
+    u.searchParams.delete('autoplay'); // api·k·id·day·from·to·ids·mode 등은 그대로 유지
+    history.replaceState(history.state, '', u.pathname + u.search + u.hash);
+  } catch { /* noop */ }
+}
+function cancelPendingAutoplay() {
+  if (!autoplayPending) return;
+  autoplayPending = false;
+  autoplayDone = true;
+  if (autoplayTimer) { clearTimeout(autoplayTimer); autoplayTimer = 0; }
+  stripAutoplayFromUrl();
+}
+function consumeAutoplay() {
+  autoplayPending = false;
+  autoplayDone = true;
+  if (autoplayTimer) { clearTimeout(autoplayTimer); autoplayTimer = 0; }
+  stripAutoplayFromUrl();
+}
+function maybeArmAutoplay() {
+  if (!AUTOPLAY || !autoplayPending || autoplayArmed || autoplayDone) return;
+  if (!state.layers || !state.layers.length) return;
+  const ov = $('loadOverlay');
+  if (!ov || ov.classList.contains('on')) return;
+  if (state.mode === '3d') {
+    if (!(state.frameReady && state.mlReadySeen)) return;
+  } else if (!(state.map && state.trips && state.trips.length)) return;
+  autoplayArmed = true;
+  autoplayTimer = setTimeout(runAutoplay, 800);
+}
+function runAutoplay() {
+  autoplayTimer = 0;
+  if (!AUTOPLAY || !autoplayPending) return;
+  if (!state.layers || !state.layers.length) return;
+  consumeAutoplay();
+  if (state.mode === '3d') {
+    ensureTrack3DOnPlay();
+    postTo3D({ type: 'days:playPause' });
+    return;
+  }
+  state.__autoplayIntro = true; // v.716: 전체 기준에서도 인트로 줌(전체 경로 → 출발지 16.0) 실행
+  play2D();
 }
 function hideInitialOverlayWhen2DReady() {
   // 초기 평면모드: 경로·라벨이 그려지고 첫 화면 타일이 올라온 뒤(늦어도 1.5초 뒤) 페이드아웃
@@ -7257,6 +7402,15 @@ function setMode(mode, opts = {}) {
   if (state.mode === mode && !opts.force) return;
   state.mode = mode;
   document.body.dataset.mode = mode;
+  if (mode === '3d' && (state.headingUp || Number(state.camHeading) !== 0)) {
+    state.headingUp = false;
+    if (state.__camHeadRaf) { cancelAnimationFrame(state.__camHeadRaf); state.__camHeadRaf = 0; state.__camHeadT = 0; }
+    applyCamHeading2D(0);
+  }
+  if (mode === '2d' && state.headingUp3) {
+    state.headingUp3 = false;
+    postTo3D({ type: 'days:setOpts', headingUp: false });
+  }
   updateDayAllLink();
   $('tab2d').classList.toggle('active', mode === '2d');
   $('tab3d').classList.toggle('active', mode === '3d');
@@ -7359,6 +7513,7 @@ function initPinch3D() {
     return Math.hypot(a.x - b.x, a.y - b.y);
   };
   el.addEventListener('pointerdown', e => {
+    cancelPendingAutoplay(); // v.716: autoplay 대기 중 3D 지도 터치·드래그 시 취소
     pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
     try { el.setPointerCapture(e.pointerId); } catch { /* noop */ }
     if (pts.size === 2) {
@@ -7394,16 +7549,21 @@ function initPinch3D() {
         vel = { x: dx * k / dt * 16, y: dy * k / dt * 16 };
         lastMoveT = now;
         postTo3D({ type: 'days:setZoom', panX: state.pan3.x, panY: state.pan3.y });
-        // v.702/v.711: 드래그 시 자유 보기로 전환하며 fitHold/stopZoom도 함께 해제
-        if (isMidTrack3D() && (state.track3 !== false || state.fitHold3)) {
+        // v.702/v.711/v.716: 드래그 시 자유 보기로 전환하며 fitHold/stopZoom/headingUp도 함께 해제
+        const midD3 = isMidTrack3D();
+        if (midD3 && (state.track3 !== false || state.fitHold3 || state.headingUp3)) {
           state.track3 = false;
           state.fitHold3 = false;
+          state.headingUp3 = false;
           updateTrackBtn();
-          postTo3D({ type: 'days:setOpts', track: false, fitHold: false });
-        } else if (!isMidTrack3D() && state.stopZoom3) {
+          postTo3D({ type: 'days:setOpts', track: false, fitHold: false, headingUp: false });
+        } else if (!midD3 && (state.stopZoom3 || state.headingUp3)) {
+          state.track3 = false;
           state.stopZoom3 = false;
+          state.fitHold3 = false;
+          state.headingUp3 = false;
           updateTrackBtn();
-          postTo3D({ type: 'days:setOpts', track: false, fitHold: false, stopZoom: false });
+          postTo3D({ type: 'days:setOpts', track: false, fitHold: false, stopZoom: false, headingUp: false });
         }
       }
       return;
@@ -7514,6 +7674,7 @@ function bindUI() {
     }, true);
   });
   $('pb2').addEventListener('click', () => {
+    cancelPendingAutoplay(); // v.716: autoplay 대기 중 재생/일시정지 누르면 취소
     if (state.mode === '3d') {
       const playing3 = !!(state.threeState && state.threeState.playing);
       if (!playing3) ensureTrack3DOnPlay(); // v.702: 3D 재생 시작 시 차량 추적 자동 복귀
@@ -7644,51 +7805,84 @@ function bindUI() {
       location.href = target;
     });
   }
-  // v.712: 단일 3상 버튼(#tr2) — A안(현재 상태형)
-  //   free  → track (차량으로 복귀 / 정지 시 출발·도착지 클로즈업)
-  //   track → fit   (전체 경로 개요, 재생 중엔 fitHold 유지)
-  //   fit   → track (차량 추적 복귀 / 정지 시 출발·도착지 클로즈업)
+  // v.716: 단일 4상 버튼(#tr2) — 현재 상태형
+  //   free → track (북쪽 위 차량 추적 / 정지 시 출발·도착지 클로즈업)
+  //   track → heading (헤딩업 추적)
+  //   heading → fit (전체 경로, 지도 헤딩 0 북쪽 위로 복귀)
+  //   fit → track (차량 추적 / 정지 시 출발·도착지 클로즈업)
   $('tr2').addEventListener('click', () => {
+    cancelPendingAutoplay();
     const view = getNavViewState();
     if (state.mode === '3d') {
       const mid3 = isMidTrack3D();
       if (view === 'track') {
+        // track → heading (헤딩업 추적)
         try { if (state.__cancelPan3Inertia) state.__cancelPan3Inertia(); } catch { /* noop */ }
         state.pan3 = { x: 0, y: 0 }; state.pinchAdj3 = 0;
-        state.track3 = !mid3;
-        state.fitHold3 = mid3;
-        state.stopZoom3 = false;
+        state.headingUp3 = true;
+        state.track3 = true;
+        state.fitHold3 = false;
+        state.stopZoom3 = mid3 ? false : !!state.stopZoom3;
         postTo3D({ type: 'days:setZoom', panX: 0, panY: 0, pinchAdj: 0 });
-        postTo3D({ type: 'days:setOpts', track: state.track3, fitHold: mid3, stopZoom: false });
+        postTo3D({ type: 'days:setOpts', track: true, fitHold: false, stopZoom: state.stopZoom3, headingUp: true });
         updateTrackBtn();
         return;
       }
-      // free 또는 fit → track
+      if (view === 'heading') {
+        // heading → fit (전체 경로, North-up)
+        try { if (state.__cancelPan3Inertia) state.__cancelPan3Inertia(); } catch { /* noop */ }
+        state.pan3 = { x: 0, y: 0 }; state.pinchAdj3 = 0;
+        state.headingUp3 = false;
+        state.track3 = true;
+        state.fitHold3 = mid3;
+        state.stopZoom3 = false;
+        postTo3D({ type: 'days:setZoom', panX: 0, panY: 0, pinchAdj: 0 });
+        postTo3D({ type: 'days:setOpts', track: true, fitHold: mid3, stopZoom: false, headingUp: false });
+        updateTrackBtn();
+        return;
+      }
+      // free 또는 fit → track (북쪽 위 추적 / 정지 시 클로즈업)
       try { if (state.__cancelPan3Inertia) state.__cancelPan3Inertia(); } catch { /* noop */ }
+      state.headingUp3 = false;
       state.track3 = true;
       state.fitHold3 = false;
       state.stopZoom3 = !mid3;
       state.pan3 = { x: 0, y: 0 }; state.pinchAdj3 = 0;
       postTo3D({ type: 'days:setZoom', panX: 0, panY: 0, pinchAdj: 0 });
-      postTo3D({ type: 'days:setOpts', track: true, fitHold: false, stopZoom: !mid3 });
+      postTo3D({ type: 'days:setOpts', track: true, fitHold: false, stopZoom: !mid3, headingUp: false });
       updateTrackBtn();
       return;
     }
     const mid2 = isMidTrack2D();
     if (view === 'track') {
-      // track → fit
-      state.track = !mid2;
+      // track → heading (헤딩업 추적)
+      state.headingUp = true;
+      state.track = true;
+      state.fitHold2 = false;
+      state.stopZoom2 = false;
+      state.returning = false;
+      updateTrackBtn();
+      ensureCamHeadingLoop2D();
+      return;
+    }
+    if (view === 'heading') {
+      // heading → fit (전체 경로, 지도 헤딩은 0으로 부드럽게 복귀)
+      state.headingUp = false;
+      state.track = true;
       state.fitHold2 = mid2;
       state.stopZoom2 = false;
       state.returning = false;
       updateTrackBtn();
+      ensureCamHeadingLoop2D();
       returnToFit2D();
       return;
     }
-    // free 또는 fit → track
+    // free 또는 fit → track (북쪽 위 추적 / 정지 시 출발·도착지 클로즈업)
+    state.headingUp = false;
     state.track = true;
     state.fitHold2 = false;
     state.returning = false;
+    ensureCamHeadingLoop2D();
     if (!mid2) {
       state.stopZoom2 = true;
       updateTrackBtn();
@@ -9498,6 +9692,7 @@ const state = {
   title: '', dateRangeLabel: '',
   t: 0, playing: false, raf: 0, lastTs: 0, carScale: 1,
   exporting: false,
+  headingUp: false, camBearing: 0, __bearingT: 0, __bearingRaf: 0,
   ml: { active: false, ready: false, map: null, styleName: 'liberty', failed: false }
 };
 const mlReady = () => state.ml.active && state.ml.ready && state.ml.map;
@@ -10626,9 +10821,24 @@ function drawML() {
     : (typeof window.__daysSheetOccH === 'function') ? window.__daysSheetOccH() : 0;
   const topPad3 = state.exporting ? vH * 0.16 * followWeight
     : sheetPadB > 20 ? Math.min(56, vH * 0.12) : vH * 0.16 * followWeight;
+  // v.716: 헤딩업 — 추적 중이고 fitHold가 아닐 때 지도 bearing을 차량 진행 방향으로 부드럽게 회전
+  const headingUpOn = !!state.headingUp && state.track !== false && !fitHoldOn && !state.exporting;
+  let bearing = 0, targetB = 0;
+  if (headingUpOn) {
+    targetB = ((st.car.heading * 180 / Math.PI) % 360 + 360) % 360;
+    const nowB = performance.now();
+    const dtB = Math.min(0.1, Math.max(0.008, (nowB - (state.__bearingT || (nowB - 16))) / 1000));
+    state.__bearingT = nowB;
+    const curB = Number(state.camBearing) || 0;
+    const dB = ((targetB - curB + 540) % 360) - 180;
+    bearing = Math.abs(dB) < 0.08 ? targetB : (((curB + dB * (1 - Math.exp(-dtB * 5.5))) % 360) + 360) % 360;
+    state.camBearing = bearing;
+  } else if (state.camBearing || state.__bearingT) {
+    state.camBearing = 0; state.__bearingT = 0;
+  }
   map.jumpTo({
     center: [cam.center.lng, cam.center.lat],
-    zoom: cam.zoom, pitch, bearing: 0,
+    zoom: cam.zoom, pitch, bearing,
     padding: { top: topPad3, bottom: sheetPadB, left: 0, right: 0 }
   });
   const gj = PURE.routeGeoJSON(J, st);
@@ -10654,7 +10864,9 @@ function drawML() {
     return { x: o.x, y: o.y, scale: 1 };
   };
   try {
-    drawOverlay(toScreen, cv.width, cv.height, st, ML_ATTR,
+    // v.716: 헤딩업 회전 중에도 차량 스프라이트는 화면 위(↑)를 향하도록 bearing만큼 뺍니다.
+    const stOv = bearing ? { ...st, car: { ...st.car, heading: st.car.heading - bearing * Math.PI / 180 } } : st;
+    drawOverlay(toScreen, cv.width, cv.height, stOv, ML_ATTR,
                 { carScale: state.carScale });
   } finally { ctx = cvCtx; }
   // 지도 렌더가 끝난 프레임으로 합성합니다 (재생·저장 동일 경로).
@@ -10663,6 +10875,13 @@ function drawML() {
   map.once('render', composite);
   map.once('idle', composite);
   map.triggerRepaint();
+  // v.716: 정지 상태에서도 헤딩업 회전이 목표 각도까지 수렴하도록 후속 프레임을 예약
+  if (headingUpOn && !state.playing && !state.exporting) {
+    const remB = ((targetB - (state.camBearing || 0) + 540) % 360) - 180;
+    if (Math.abs(remB) >= 0.08 && !state.__bearingRaf) {
+      state.__bearingRaf = requestAnimationFrame(() => { state.__bearingRaf = 0; try { draw(); } catch { /* noop */ } });
+    }
+  }
 }
 drawML.token = 0;
 // 지도 렌더/타일 로딩이 끝나기를 기다립니다 (시간 초과 시 그냥 진행).
@@ -11458,6 +11677,10 @@ function embedOnMessage(ev) {
       if (typeof d.stopZoom === 'boolean') {
         state.stopZoom = d.stopZoom; // v.711: 3D 정지 시 출발/도착지 클로즈업
         state.frozenCam = null;
+      }
+      if (typeof d.headingUp === 'boolean') {
+        state.headingUp = d.headingUp; // v.716: 3D 헤딩업 추적
+        if (!d.headingUp) { state.camBearing = 0; state.__bearingT = 0; } // 떠나면 즉시 bearing 0(북쪽 위)
       }
       if (typeof d.mapStyle === 'string' && ['liberty', 'bright', 'positron'].includes(d.mapStyle) && d.mapStyle !== state.ml.styleName) {
         $('mapStyle').value = d.mapStyle;

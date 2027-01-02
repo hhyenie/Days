@@ -326,7 +326,7 @@
   <div class="hLeft">
     <a class="iconBtn iconOnly" id="statsBtn" href="stats.html" aria-label="통계" title="통계 대시보드"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></a>
   </div>
-  <div class="hTitle">Days 달력<span class="ver">v.071</span></div>
+  <div class="hTitle">Days 달력<span class="ver">v.072</span></div>
   <div class="hBtns">
     <button class="iconBtn iconOnly" id="searchBtn" type="button" aria-label="장소 검색" aria-expanded="false" title="장소 검색"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button>
     <div class="cfgWrap">
@@ -1473,7 +1473,7 @@
     if (!isDay(dt)) return;
     saveSearchState(); // days_srch_state_v1(+ days_srch_back_v1) 에 스냅샷 보존
     try { syncUrlQuery(searchShownQ); } catch (e) {} // ?q=·필터 + history.state daysView:'search' 유지
-    location.href = viewerUrl({ src: 'days', day: dt });
+    location.href = viewerUrl({ src: 'days', day: dt, autoplay: '1' });
   }
   /* v.033/v.034: 히스토리 이동(Back/Forward) 처리 —
      검색 항목으로 돌아오면 저장 스냅샷으로 검색 결과를 API 요청 없이 그대로 복원(강조·풀주소·스크롤 포함).
@@ -2462,8 +2462,8 @@
   $('openSelBtn').addEventListener('click', () => {
     const ids = curTrips.map(t => t.id).filter(id => checkedIds.has(id));
     if (!ids.length) return;
-    if (ids.length === 1) location.href = viewerUrl({ id: ids[0] });
-    else location.href = viewerUrl({ from: rangeStart, to: rangeEnd, ids: ids.join(',') });
+    if (ids.length === 1) location.href = viewerUrl({ id: ids[0], autoplay: '1' });
+    else location.href = viewerUrl({ from: rangeStart, to: rangeEnd, ids: ids.join(','), autoplay: '1' });
   });
   let setupClosedAt = 0; // v.060: 바깥 탭으로 설정 팝오버가 닫힌 그 제스처로 스와이프하지 않는다
   function setSetupOpen(open) {
