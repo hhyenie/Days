@@ -40,6 +40,11 @@
   #threeLayer{position:absolute;inset:0;background:#000;z-index:500;transition:opacity .45s ease,transform .45s ease}
   #threeLayer.fadeOut{opacity:0;transform:scale(.985);pointer-events:none}
   #leafletMap.fadeOut{opacity:0;transform:scale(1.02)}
+  /* 날씨 효과(눈·진눈깨비·비): 지도(z1/z500) 위 · HUD(#hwySign z890, #panel z900, #topSheet z965) 아래, 터치 통과 */
+  #wxOverlay{position:absolute;inset:0;z-index:550;pointer-events:none;overflow:hidden;display:block}
+  #wxOverlay[hidden]{display:none!important}
+  #wxTint{position:absolute;inset:0;pointer-events:none}
+  #wxCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
   #stageWrap{position:absolute;inset:0;overflow:hidden;background:#000}
   #map{position:fixed;left:-10000px;top:0;width:1920px;height:1080px}
   #map .maplibregl-canvas{outline:none}
@@ -733,7 +738,7 @@
   <div id="mapArea">
     <div id="topSheet">
       <a id="topBackCal" href="index.html" aria-label="달력으로" title="달력으로"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-range" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M16 2v3"/><path d="M3 9h18"/><path d="M8 2v3"/><path d="M17 13h-6"/><path d="M13 17H7"/><path d="M7 13h.01"/><path d="M17 17h.01"/></svg></a>
-      <div id="topSheetTitle"><span>Days 지도</span><span class="ver">v.700</span></div>
+      <div id="topSheetTitle"><span>Days 지도</span><span class="ver">v.701</span></div>
       <div class="topRight">
       <button id="menuTop" class="topBtn" type="button" aria-label="설정" title="설정" aria-haspopup="true" aria-expanded="false" aria-controls="topMenu"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="menuDots"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></g><g class="menuX"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></g></svg></button>
       <div id="topMenu" hidden>
@@ -780,6 +785,7 @@
       <div id="pinchLayer"></div>
       <div id="threeLoading">입체 모드 불러오는 중…</div>
     </div>
+    <div id="wxOverlay" hidden aria-hidden="true"><div id="wxTint"></div><canvas id="wxCanvas"></canvas></div>
     <!-- 입체 엔진(index.html 통합본)이 참조하는 숨은 DOM -->
     <div id="engineHidden" hidden aria-hidden="true">
       <div id="drop"></div><input type="file" id="file" hidden>
@@ -5343,11 +5349,306 @@ function updateSpeedPillsSummary(sel) {
   }
   updateSpeedPills(wSum > 0 ? wAvg / wSum : null, maxV);
 }
+/* ================= 날씨 효과(눈·진눈깨비·비) — 지도 위·UI 아래 캔버스 =================
+   승인 시안(work/days/wx_mock)의 파티클 수치를 그대로 사용한다.
+   · #wxOverlay(z-index 550): #leafletMap(z1)·#threeLayer(z500) 위, #hwySign(z890)·#panel(z900)·#topSheet(z965) 아래
+   · pointer-events:none — 지도 드래그·줌·탭에 영향 없음
+   · weatherOfTrip().kind가 snow/sleet/rain일 때만 rAF를 돌리고,
+     그 외(맑음·부분 흐림·흐림·안개·뇌우·날씨 없음)는 캔버스를 비우고 즉시 정지(0% CPU)
+   · 탭 숨김(visibilitychange) 시 정지, 창 크기/DPR(최대 2) 변화 시 재배치, prefers-reduced-motion이면 정지 프레임 1장 */
+const WXFX_TINT = {
+  snow: 'rgba(220,232,248,0.16)',
+  sleet: 'rgba(195,212,232,0.18)',
+  rain: 'rgba(148,163,184,0.18)'
+};
+const WXFX_T0 = { snow: 4.2, sleet: 3.6, rain: 3.8 };
+let _wxFxKind = null;
+let _wxFxRaf = 0;
+let _wxFxLast = 0;
+let _wxFxT = 0;
+let _wxFxW = 390, _wxFxH = 844, _wxFxDpr = 1;
+let _wxFxData = null;
+let _wxFxResizeT = 0;
+let _wxFxMq = null;
+try { _wxFxMq = (typeof window !== 'undefined' && window.matchMedia) ? window.matchMedia('(prefers-reduced-motion: reduce)') : null; } catch (e) { _wxFxMq = null; }
+function _wxFxReduced() { return !!(_wxFxMq && _wxFxMq.matches); }
+function _wxFxMod(v, m) { return ((v % m) + m) % m; }
+function _wxFxRng(seed) {
+  let a = seed | 0;
+  return function () {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function _wxFxBuild(kind, W, H) {
+  const d = { kind: kind, W: W, H: H, snowBg: [], snowMid: [], snowFg: [], flakes: [], bokeh: [], streaks: [] };
+  if (kind === 'snow') {
+    const R = _wxFxRng(20270102);
+    for (let i = 0; i < 120; i++) {
+      const x0 = R() * W, y0 = R() * H, r = 1.0 + R() * 0.8, a = 0.42 + R() * 0.24;
+      const vy = 11 + R() * 14, amp = 2.5 + R() * 4.5, wl = 0.55 + R() * 0.7, ph = R() * Math.PI * 2;
+      d.snowBg.push({ x0: x0, y0: y0, r: r, a: a, vy: vy, amp: amp, wl: wl, ph: ph });
+    }
+    for (let i = 0; i < 66; i++) {
+      const x0 = R() * W, y0 = R() * H, r = 2.2 + R() * 1.6, a = 0.90 + R() * 0.08;
+      const vy = 26 + R() * 20, amp = 5 + R() * 9, wl = 0.65 + R() * 0.75, ph = R() * Math.PI * 2;
+      d.snowMid.push({ x0: x0, y0: y0, r: r, a: a, vy: vy, amp: amp, wl: wl, ph: ph });
+    }
+    for (let i = 0; i < 20; i++) {
+      const x0 = R() * W, y0 = R() * H, r = 5.5 + R() * 5.2, a = 0.48 + R() * 0.24;
+      const vy = 38 + R() * 28, amp = 11 + R() * 13, wl = 0.45 + R() * 0.45, ph = R() * Math.PI * 2;
+      d.snowFg.push({ x0: x0, y0: y0, r: r, a: a, vy: vy, amp: amp, wl: wl, ph: ph });
+    }
+  } else if (kind === 'sleet') {
+    const R = _wxFxRng(20270103);
+    const ang = 12 * Math.PI / 180, sx = Math.sin(ang), sy = Math.cos(ang);
+    for (let i = 0; i < 68; i++) {
+      const x0 = R() * W, y0 = R() * H, r = 1.8 + R() * 1.6, a = 0.78 + R() * 0.20;
+      const vy = 17 + R() * 18, amp = 3 + R() * 5, wl = 0.6 + R() * 0.7, ph = R() * Math.PI * 2;
+      d.flakes.push({ x0: x0, y0: y0, r: r, a: a, vy: vy, amp: amp, wl: wl, ph: ph });
+    }
+    for (let i = 0; i < 9; i++) {
+      const x0 = R() * W, y0 = R() * H, r = 4.4 + R() * 3.6, a = 0.34 + R() * 0.18;
+      const vy = 30 + R() * 20, amp = 8 + R() * 9, wl = 0.5 + R() * 0.5, ph = R() * Math.PI * 2;
+      d.bokeh.push({ x0: x0, y0: y0, r: r, a: a, vy: vy, amp: amp, wl: wl, ph: ph });
+    }
+    for (let i = 0; i < 104; i++) {
+      const x0 = R() * W, y0 = R() * H, len = 11 + R() * 9, w = 1.25 + R() * 0.6, a = 0.55 + R() * 0.25;
+      const sp = 225 + R() * 115;
+      const rgb = R() < 0.40 ? '255,255,255' : '160,190,228';
+      d.streaks.push({ x0: x0, y0: y0, vx: sx * sp, vy: sy * sp, len: len, w: w, a: a, rgb: rgb });
+    }
+    for (let i = 0; i < 16; i++) {
+      const x0 = R() * W, y0 = R() * H, len = 17 + R() * 8, w = 1.9 + R() * 0.5, a = 0.60 + R() * 0.18;
+      const sp = 290 + R() * 70;
+      d.streaks.push({ x0: x0, y0: y0, vx: sx * sp, vy: sy * sp, len: len, w: w, a: a, rgb: '204,224,248' });
+    }
+  } else if (kind === 'rain') {
+    const R = _wxFxRng(20270104);
+    const ang = 15 * Math.PI / 180, sx = Math.sin(ang), sy = Math.cos(ang);
+    for (let i = 0; i < 132; i++) {
+      const x0 = R() * W, y0 = R() * H, len = 16 + R() * 18, w = 1.3 + R() * 0.8, a = 0.60 + R() * 0.24;
+      const sp = 430 + R() * 240;
+      const rgb = R() < 0.40 ? '255,255,255' : '162,196,238';
+      d.streaks.push({ x0: x0, y0: y0, vx: sx * sp, vy: sy * sp, len: len, w: w, a: a, rgb: rgb });
+    }
+    for (let i = 0; i < 18; i++) {
+      const x0 = R() * W, y0 = R() * H, len = 32 + R() * 16, w = 2.0 + R() * 0.6, a = 0.62 + R() * 0.18;
+      const sp = 560 + R() * 160;
+      d.streaks.push({ x0: x0, y0: y0, vx: sx * sp, vy: sy * sp, len: len, w: w, a: a, rgb: '198,222,248' });
+    }
+  }
+  return d;
+}
+function _wxFxSoftFlake(ctx, x, y, r, alpha) {
+  const rg = ctx.createRadialGradient(x, y, 0, x, y, r);
+  rg.addColorStop(0, 'rgba(255,255,255,' + alpha + ')');
+  rg.addColorStop(0.55, 'rgba(255,255,255,' + (alpha * 0.55) + ')');
+  rg.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = rg;
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fill();
+}
+function _wxFxCrispFlake(ctx, x, y, r, alpha, blur) {
+  ctx.save();
+  if (blur) { ctx.shadowColor = 'rgba(255,255,255,' + (alpha * 0.55) + ')'; ctx.shadowBlur = blur; }
+  const rg = ctx.createRadialGradient(x - r * 0.25, y - r * 0.25, r * 0.1, x, y, r);
+  rg.addColorStop(0, 'rgba(255,255,255,' + Math.min(1, alpha * 1.05) + ')');
+  rg.addColorStop(0.7, 'rgba(255,255,255,' + alpha + ')');
+  rg.addColorStop(1, 'rgba(255,255,255,' + (alpha * 0.15) + ')');
+  ctx.fillStyle = rg;
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+function _wxFxStreak(ctx, W, H, s, T) {
+  const x = _wxFxMod(s.x0 + s.vx * T, W + 50) - 25;
+  const y = _wxFxMod(s.y0 + s.vy * T, H + 70) - 35;
+  const hyp = Math.hypot(s.vx, s.vy) || 1;
+  const dx = s.vx / hyp * s.len, dy = s.vy / hyp * s.len;
+  const tx = x - dx, ty = y - dy;
+  const g = ctx.createLinearGradient(tx, ty, x, y);
+  g.addColorStop(0, 'rgba(' + s.rgb + ',0)');
+  g.addColorStop(0.22, 'rgba(' + s.rgb + ',' + (s.a * 0.55) + ')');
+  g.addColorStop(0.75, 'rgba(' + s.rgb + ',' + (s.a * 0.95) + ')');
+  g.addColorStop(1, 'rgba(' + s.rgb + ',' + s.a + ')');
+  ctx.save();
+  ctx.shadowColor = 'rgba(48,72,108,' + (s.a * 0.55) + ')';
+  ctx.shadowBlur = 2.0;
+  ctx.shadowOffsetX = 0.5;
+  ctx.shadowOffsetY = 0.8;
+  ctx.strokeStyle = g;
+  ctx.lineWidth = s.w;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(tx, ty);
+  ctx.lineTo(x, y);
+  ctx.stroke();
+  ctx.restore();
+  ctx.strokeStyle = g;
+  ctx.lineWidth = s.w;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(tx, ty);
+  ctx.lineTo(x, y);
+  ctx.stroke();
+}
+function _wxFxDraw(T) {
+  const cv = $('wxCanvas');
+  const d = _wxFxData;
+  if (!cv || !d) return;
+  const ctx = cv.getContext('2d');
+  if (!ctx) return;
+  const W = _wxFxW, H = _wxFxH;
+  ctx.setTransform(_wxFxDpr, 0, 0, _wxFxDpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  ctx.globalCompositeOperation = 'source-over';
+  if (d.kind === 'snow') {
+    for (let i = 0; i < d.snowBg.length; i++) {
+      const p = d.snowBg[i];
+      const y = _wxFxMod(p.y0 + p.vy * T, H + 30) - 15;
+      const x = p.x0 + Math.sin(T * p.wl + p.ph) * p.amp + Math.sin(T * 0.31 + p.ph) * 1.5;
+      _wxFxSoftFlake(ctx, x, y, p.r * 2.0, p.a);
+    }
+    for (let i = 0; i < d.snowMid.length; i++) {
+      const p = d.snowMid[i];
+      const y = _wxFxMod(p.y0 + p.vy * T, H + 36) - 18;
+      const x = p.x0 + Math.sin(T * p.wl + p.ph) * p.amp + Math.sin(T * 0.27 + p.ph) * 2.5;
+      _wxFxCrispFlake(ctx, x, y, p.r, p.a, 2.2);
+    }
+    for (let i = 0; i < d.snowFg.length; i++) {
+      const p = d.snowFg[i];
+      const y = _wxFxMod(p.y0 + p.vy * T, H + 60) - 30;
+      const x = p.x0 + Math.sin(T * p.wl + p.ph) * p.amp + Math.sin(T * 0.22 + p.ph) * 4;
+      _wxFxSoftFlake(ctx, x, y, p.r, p.a);
+      _wxFxSoftFlake(ctx, x, y, p.r * 0.46, Math.min(0.78, p.a * 1.7));
+    }
+  } else if (d.kind === 'sleet' || d.kind === 'rain') {
+    for (let i = 0; i < d.flakes.length; i++) {
+      const p = d.flakes[i];
+      const y = _wxFxMod(p.y0 + p.vy * T, H + 30) - 15;
+      const x = p.x0 + Math.sin(T * p.wl + p.ph) * p.amp;
+      if (p.r > 2.3) _wxFxCrispFlake(ctx, x, y, p.r, p.a, 2.2);
+      else _wxFxSoftFlake(ctx, x, y, p.r * 2.0, Math.min(0.95, p.a));
+    }
+    for (let i = 0; i < d.bokeh.length; i++) {
+      const p = d.bokeh[i];
+      const y = _wxFxMod(p.y0 + p.vy * T, H + 50) - 25;
+      const x = p.x0 + Math.sin(T * p.wl + p.ph) * p.amp;
+      _wxFxSoftFlake(ctx, x, y, p.r, p.a);
+    }
+    for (let i = 0; i < d.streaks.length; i++) _wxFxStreak(ctx, W, H, d.streaks[i], T);
+  }
+}
+function _wxFxStopRaf() {
+  if (_wxFxRaf) { cancelAnimationFrame(_wxFxRaf); _wxFxRaf = 0; }
+}
+function _wxFxMeasure() {
+  const ma = $('mapArea');
+  const W = Math.max(1, (ma && ma.clientWidth) || window.innerWidth || 390);
+  const H = Math.max(1, (ma && ma.clientHeight) || window.innerHeight || 844);
+  const dpr = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
+  let changed = false;
+  if (W !== _wxFxW || H !== _wxFxH || dpr !== _wxFxDpr) {
+    _wxFxW = W; _wxFxH = H; _wxFxDpr = dpr;
+    const cv = $('wxCanvas');
+    if (cv) {
+      const pw = Math.round(W * dpr), ph = Math.round(H * dpr);
+      if (cv.width !== pw) cv.width = pw;
+      if (cv.height !== ph) cv.height = ph;
+    }
+    changed = true;
+  }
+  return changed;
+}
+function _wxFxFrame(ts) {
+  _wxFxRaf = 0;
+  if (!_wxFxKind || !_wxFxData) return;
+  if (document.hidden || _wxFxReduced()) return;
+  if (!_wxFxLast) _wxFxLast = ts;
+  let dt = (ts - _wxFxLast) / 1000;
+  _wxFxLast = ts;
+  if (!(dt > 0)) dt = 0;
+  else if (dt > 0.1) dt = 0.1;
+  _wxFxT += dt;
+  _wxFxDraw(_wxFxT);
+  _wxFxRaf = requestAnimationFrame(_wxFxFrame);
+}
+function _wxFxKick() {
+  if (!_wxFxKind || !_wxFxData) return;
+  if (document.hidden || _wxFxReduced()) return;
+  if (_wxFxRaf) return;
+  _wxFxLast = 0;
+  _wxFxRaf = requestAnimationFrame(_wxFxFrame);
+}
+function setWeatherFx(kind) {
+  const k = (kind === 'snow' || kind === 'sleet' || kind === 'rain') ? kind : null;
+  const ov = $('wxOverlay'), cv = $('wxCanvas'), tn = $('wxTint');
+  if (!ov || !cv || !tn) return;
+  if (!k) {
+    if (_wxFxKind === null) return;
+    _wxFxStopRaf();
+    _wxFxKind = null;
+    _wxFxData = null;
+    ov.hidden = true;
+    tn.style.background = '';
+    try {
+      const ctx = cv.getContext('2d');
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, cv.width, cv.height);
+    } catch (e) { /* noop */ }
+    return;
+  }
+  if (_wxFxKind === k) return;
+  _wxFxStopRaf();
+  _wxFxKind = k;
+  _wxFxMeasure();
+  _wxFxData = _wxFxBuild(k, _wxFxW, _wxFxH);
+  _wxFxT = 0;
+  tn.style.background = WXFX_TINT[k];
+  ov.hidden = false;
+  if (_wxFxReduced()) { _wxFxDraw(WXFX_T0[k]); return; }
+  _wxFxDraw(0);
+  _wxFxKick();
+}
+function _wxFxOnResize() {
+  if (!_wxFxKind) return;
+  const changed = _wxFxMeasure();
+  if (changed || !_wxFxData) _wxFxData = _wxFxBuild(_wxFxKind, _wxFxW, _wxFxH);
+  if (_wxFxReduced()) { _wxFxDraw(WXFX_T0[_wxFxKind]); return; }
+  _wxFxDraw(_wxFxT);
+  _wxFxKick();
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { _wxFxStopRaf(); return; }
+  if (!_wxFxKind || !_wxFxData) return;
+  if (_wxFxReduced()) { _wxFxDraw(WXFX_T0[_wxFxKind]); return; }
+  _wxFxKick();
+});
+window.addEventListener('resize', () => {
+  if (!_wxFxKind) return;
+  clearTimeout(_wxFxResizeT);
+  _wxFxResizeT = setTimeout(_wxFxOnResize, 80);
+});
+if (_wxFxMq) {
+  const _wxFxOnMq = () => {
+    if (!_wxFxKind || !_wxFxData) return;
+    if (_wxFxReduced()) { _wxFxStopRaf(); _wxFxDraw(WXFX_T0[_wxFxKind]); }
+    else { _wxFxKick(); }
+  };
+  if (_wxFxMq.addEventListener) _wxFxMq.addEventListener('change', _wxFxOnMq);
+  else if (_wxFxMq.addListener) _wxFxMq.addListener(_wxFxOnMq);
+}
 function updateWeatherPill(t, force) {
   const el = $('weatherPill');
   if (!el) return;
-  if (!t) { el.hidden = true; _wpLastTripId = null; return; }
+  if (!t) { el.hidden = true; _wpLastTripId = null; setWeatherFx(null); return; }
   const info = weatherOfTrip(t);
+  setWeatherFx(info ? info.kind : null);
   if (!info) { el.hidden = true; _wpLastTripId = String(t.id || ''); return; }
   const tid = String(t.id || '');
   const dust = t.__dustGrade;
