@@ -121,8 +121,8 @@
     --sheet-ease:cubic-bezier(.32,.72,0,1);--sheet-dur:.32s;
     transition:opacity .35s ease,transform .35s ease,visibility 0s linear 0s}
   #panel.dragging,#panel.noAnim{transition:none!important}
-  #panel.dragging #sheetUpper,#panel.dragging #sheetFooter,#panel.dragging #panelBody,#panel.dragging #leftFloatCol,#panel.dragging #tr2,
-  #panel.noAnim #sheetUpper,#panel.noAnim #sheetFooter,#panel.noAnim #panelBody,#panel.noAnim #leftFloatCol,#panel.noAnim #tr2{transition:none!important}
+  #panel.dragging #sheetUpper,#panel.dragging #sheetFooter,#panel.dragging #panelBody,#panel.dragging #leftFloatCol,#panel.dragging #rightFloatCol,
+  #panel.noAnim #sheetUpper,#panel.noAnim #sheetFooter,#panel.noAnim #panelBody,#panel.noAnim #leftFloatCol,#panel.noAnim #rightFloatCol{transition:none!important}
   #floatDock{position:absolute;inset:0;z-index:1;margin:0 auto;max-width:560px;pointer-events:none}
   /* 클리핑 창: 화면 상단 여유(그림자)부터 푸터 윗변까지. 안쪽 #sheetUpper가 translateY로 오르내린다 */
   #panelBody{position:absolute;left:0;right:0;top:54px;bottom:200px;overflow:hidden;pointer-events:none;z-index:2}
@@ -624,7 +624,7 @@
     border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.22);transition:transform .18s ease}
   .menuSwitch input:checked + .swTrack{background:#2563eb}
   .menuSwitch input:checked + .swTrack::after{transform:translateX(15px)}
-  .navFloat{position:absolute;right:8px;top:0;z-index:1;pointer-events:auto;
+  .navFloat{flex:0 0 auto;pointer-events:auto;
     width:48px;height:48px;padding:0;border-radius:50%;
     display:inline-flex;align-items:center;justify-content:center;
     background:#fff;border:0;
@@ -690,23 +690,26 @@
   #weatherPill .wpDust.bad{background:#ff9500}
   #weatherPill .wpDust.vbad{background:#ff3b30}
   #weatherPill .wpDust[hidden]{display:none!important}
-  #tr2.navFloat .trOn,#tr2.navFloat .trRoute{display:none}
+  /* v.709(2): 우측 플로팅 열(#rightFloatCol) — 위 #fitBtn(전체 경로) + 아래 #tr2(차량 추적) 둘 다 항상 표시
+     · 정지/주행 어느 상태에서도 두 버튼의 자리가 고정이라 #fitBtn이 움직이지 않는다
+     · 바텀시트 회피 이동은 열 컨테이너의 translateY(--rf-y)가 맡는다 (왼쪽 #leftFloatCol과 같은 방식)
+     · 버튼 자신은 translateY가 없어 :active scale(.92)는 제자리에서 줄어든다(세로 이동 0px) */
+  #rightFloatCol{position:absolute;right:8px;top:0;z-index:1;
+    display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;
+    width:48px;height:104px;min-height:104px;pointer-events:none;will-change:transform;
+    transform:translateY(var(--rf-y,0px));
+    transition:opacity .18s ease,transform var(--sheet-dur) var(--sheet-ease)}
+  #rightFloatCol.avoidTop{opacity:0!important;pointer-events:none!important}
+  /* v.703: 중간 자유 보기 = locate(#111) / 중간 추적 = locate-fixed(파랑 .on) */
+  #tr2.navFloat .trOn{display:none}
   #tr2.navFloat.on .trOn{display:block}
   #tr2.navFloat.on .trOff{display:none}
-  /* v.703: 정지(p<=0 | p>=1) 상태 = 전체 경로 보기(lucide-route, 중립 검정) / 중간 자유 보기 = locate / 중간 추적 = locate-fixed */
-  #tr2.navFloat.isFit .trRoute{display:block}
-  #tr2.navFloat.isFit .trOn,#tr2.navFloat.isFit .trOff{display:none}
-  #tr2.navFloat.isFit{color:#111}
-  #tr2.navFloat.isFit svg{stroke:currentColor}
-  /* v.708: #tr2 Apple식 미니멀 눌림 — 링·바운스 제거, :active scale(.92) + 옅은 회색(#f4f5f7) + 얕은 그림자
-     · 개별 속성 `scale`는 transform보다 먼저 합성돼(translate→rotate→scale→transform) 인라인 translateY(534px)가 0.92배(491px)로 줄며 43px 위로 튀었다
-     · 그래서 바텀시트 회피용 이동은 CSS 변수 --tr-y로 넘기고, 눌림 스케일은 transform 안에서 translateY(var(--tr-y)) 뒤에 합성한다(중심 고정, 세로 이동 0px) */
-  #tr2{-webkit-tap-highlight-color:transparent;
-    transform:translateY(var(--tr-y,0px));
+  /* v.708 Apple식 미니멀 눌림 — 링·바운스 제거, :active scale(.92) + 옅은 회색(#f4f5f7) + 얕은 그림자 */
+  #fitBtn,#tr2{-webkit-tap-highlight-color:transparent;
     transition:transform .25s ease,box-shadow .18s ease,background-color .16s ease}
-  #tr2:active{opacity:1;transform:translateY(var(--tr-y,0px)) scale(.92);background:#f4f5f7;box-shadow:0 1px 4px rgba(15,23,42,.10);
+  #fitBtn:active,#tr2:active{opacity:1;transform:scale(.92);background:#f4f5f7;box-shadow:0 1px 4px rgba(15,23,42,.10);
     transition:transform .12s cubic-bezier(.2,.8,.2,1),box-shadow .12s ease,background-color .12s ease}
-  @media (prefers-reduced-motion:reduce){#tr2:active{transform:translateY(var(--tr-y,0px))}}
+  @media (prefers-reduced-motion:reduce){#fitBtn:active,#tr2:active{transform:none}}
   .navFloat[hidden]{display:none}
   /* 고속도로 녹색 거리 이정표 (탑시트 아래 · 왼쪽에서 슬라이드 인/아웃) */
   #hwySign{position:absolute;top:calc(64px + env(safe-area-inset-top));left:8px;z-index:890;pointer-events:none;
@@ -752,7 +755,7 @@
   <div id="mapArea">
     <div id="topSheet">
       <a id="topBackCal" href="index.html" aria-label="달력으로" title="달력으로"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-range" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M16 2v3"/><path d="M3 9h18"/><path d="M8 2v3"/><path d="M17 13h-6"/><path d="M13 17H7"/><path d="M7 13h.01"/><path d="M17 17h.01"/></svg></a>
-      <div id="topSheetTitle"><span>Days 지도</span><span class="ver">v.708</span></div>
+      <div id="topSheetTitle"><span>Days 지도</span><span class="ver">v.709</span></div>
       <div class="topRight">
       <button id="menuTop" class="topBtn" type="button" aria-label="설정" title="설정" aria-haspopup="true" aria-expanded="false" aria-controls="topMenu"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="menuDots"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></g><g class="menuX"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></g></svg></button>
       <div id="topMenu" hidden>
@@ -999,7 +1002,10 @@
         <div id="spdAvgPill" class="spdSign avg" hidden aria-label="평균속도"><span class="spdLbl">구간평균</span><span class="spdVal" id="spdAvgVal"></span><span class="spdUnit">km/h</span></div>
         <div id="weatherPill" hidden aria-label="주행 날씨"><span class="wpIc" id="wpIc"></span><span class="wpTemp" id="wpTemp"></span><span class="wpDust" id="wpDust" hidden>미세</span></div>
       </div>
-      <button id="tr2" class="navFloat on" type="button" aria-label="차량 추적" title="차량 추적"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-route trRoute" aria-hidden="true"><path d="M9 5h8.5a1 1 0 0 1 0 7h-11a1 1 0 0 0 0 7H15"/><circle cx="18" cy="19" r="3"/><circle cx="6" cy="5" r="3"/></svg><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-locate trOff" aria-hidden="true"><line x1="2" x2="5" y1="12" y2="12"/><line x1="19" x2="22" y1="12" y2="12"/><line x1="12" x2="12" y1="2" y2="5"/><line x1="12" x2="12" y1="19" y2="22"/><circle cx="12" cy="12" r="7"/></svg><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-locate-fixed trOn" aria-hidden="true"><line x1="2" x2="5" y1="12" y2="12"/><line x1="19" x2="22" y1="12" y2="12"/><line x1="12" x2="12" y1="2" y2="5"/><line x1="12" x2="12" y1="19" y2="22"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/></svg></button>
+      <div id="rightFloatCol" aria-label="전체 경로 및 차량 추적">
+        <button id="fitBtn" class="navFloat" type="button" aria-label="전체 경로 보기" title="전체 경로 보기"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-route" aria-hidden="true"><path d="M9 5h8.5a1 1 0 0 1 0 7h-11a1 1 0 0 0 0 7H15"/><circle cx="18" cy="19" r="3"/><circle cx="6" cy="5" r="3"/></svg></button>
+        <button id="tr2" class="navFloat on" type="button" aria-label="차량 추적" title="차량 추적"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-locate trOff" aria-hidden="true"><line x1="2" x2="5" y1="12" y2="12"/><line x1="19" x2="22" y1="12" y2="12"/><line x1="12" x2="12" y1="2" y2="5"/><line x1="12" x2="12" y1="19" y2="22"/><circle cx="12" cy="12" r="7"/></svg><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-locate-fixed trOn" aria-hidden="true"><line x1="2" x2="5" y1="12" y2="12"/><line x1="19" x2="22" y1="12" y2="12"/><line x1="12" x2="12" y1="2" y2="5"/><line x1="12" x2="12" y1="19" y2="22"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/></svg></button>
+      </div>
     </div>
     <div id="panelBody">
       <div id="sheetUpper">
@@ -2473,10 +2479,10 @@ function setupGmapInputGuards(map) {
       if (document.hidden || Date.now() < appSwitchUntil) dragStartXY = null;
       else {
         let skip = false;
-        const trBtn = $('tr2');
-        if (!document.body.classList.contains('uiHidden') && trBtn && trBtn.offsetParent !== null) {
-          const trRect = trBtn.getBoundingClientRect();
-          if (lastDownY > trRect.bottom) skip = true;
+        const rfCol = $('rightFloatCol');
+        if (!document.body.classList.contains('uiHidden') && rfCol && rfCol.offsetParent !== null) {
+          const rfRect = rfCol.getBoundingClientRect();
+          if (lastDownY > rfRect.bottom) skip = true;
         }
         dragStartXY = skip ? null : lastDownXY;
       }
@@ -3100,7 +3106,7 @@ function ensureTrack3DOnPlay() {
   state.pan3 = { x: 0, y: 0 };
   state.pinchAdj3 = 0;
   postTo3D({ type: 'days:setZoom', panX: 0, panY: 0, pinchAdj: 0 });
-  postTo3D({ type: 'days:setOpts', track: true });
+  postTo3D({ type: 'days:setOpts', track: true, fitHold: false });
   updateTrackBtn();
 }
 function escHtml2(x) {
@@ -4409,20 +4415,19 @@ function play2D() {
   }
   startLoop();
 }
-/* v.702: 추적 버튼 = 자유 보기 ↔ 차량 추적 2단계 (+ 정지 상태에서는 전체 경로 복귀) */
+/* v.709: 버튼 분리 — #fitBtn(전체 경로) + #tr2(차량 추적) 둘 다 항상 표시, 위치 고정
+   #tr2 아이콘: 추적 켜짐 = locate-fixed(파랑 .on) / 꺼짐 = locate(#111) — 정지 상태에서도 동일 */
 function isMidTrack2D() { return !!(state.playing || (state.p > 0 && state.p < 1)); }
 function isMidTrack3D() { return !!(state.threeState && state.threeState.playing) || (state.p > 0 && state.p < 1); }
 function updateTrackBtn() {
   const b = $('tr2'); if (!b) return;
   const on = state.mode === '3d' ? state.track3 !== false : state.track;
-  const mid = state.mode === '3d' ? isMidTrack3D() : isMidTrack2D();
-  const sig = (on ? '1' : '0') + (mid ? 'm' : 's') + state.mode;
+  const sig = (on ? '1' : '0') + state.mode;
   if (b.__trSig === sig) return;
   b.__trSig = sig;
   b.classList.toggle('on', on);
-  b.classList.toggle('isFit', !mid); // v.703: 정지 상태 = 경로 아이콘(lucide-route)만 표시
   b.setAttribute('aria-pressed', on ? 'true' : 'false');
-  const label = !mid ? '전체 경로 보기' : (on ? '차량 추적 중' : '차량 추적으로 복귀');
+  const label = on ? '차량 추적 중' : '차량 추적 꺼짐';
   b.setAttribute('aria-label', label);
   b.title = label;
 }
@@ -7202,7 +7207,6 @@ function setMode(mode, opts = {}) {
   // 단일 공통 패널: 평면·입체 모두 #pane2d를 그대로 공유하고 모드별 전용 버튼만 표시/숨김
   $('pane2d').hidden = false;
   $('pane3d').hidden = true;
-  if ($('tr2')) $('tr2').hidden = false;
   updateTrackBtn();
   if ($('set3dOnly')) $('set3dOnly').hidden = mode !== '3d';
   if ($('mapTypeRow')) $('mapTypeRow').hidden = mode === '3d';
@@ -7272,7 +7276,7 @@ function initUiToggle() {
   // 드래그/핀치 및 버튼·패널 주변 18px 안전 여백(오터치 방지)과 구분합니다.
   const PAD = 18;
   const inDeadzone = (x, y) => {
-    const sels = ['#topSheet', '#topMenu', '#tr2', '#sheetUpper', '#sheetFooter'];
+    const sels = ['#topSheet', '#topMenu', '#rightFloatCol', '#fitBtn', '#tr2', '#sheetUpper', '#sheetFooter'];
     for (const s of sels) {
       const el = document.querySelector(s);
       if (!el || el.hidden) continue;
@@ -7577,31 +7581,39 @@ function bindUI() {
       location.href = target;
     });
   }
-  $('tr2').addEventListener('click', () => {
-    // v.702: 자유 보기 ↔ 차량 추적 2단계 + 정지(시작 전/종료 후) 상태에서도 차량/전체 경로로 복귀
+  // v.709: #fitBtn(전체 경로) — 언제나 보이는 위쪽 버튼
+  //   2D: 항상 전체 경로로 부드럽게 복귀. 주행 중(0<p<1)에는 추적을 꺼서 전체 경로가 다음 프레임에 차로 되돌아가지 않게
+  //   3D: 팬·핀치 초기화 + 주행 중이면 전체 개요(fitHold)로 고정(재생은 계속)
+  $('fitBtn').addEventListener('click', () => {
     if (state.mode === '3d') {
+      try { if (state.__cancelPan3Inertia) state.__cancelPan3Inertia(); } catch { /* noop */ }
+      state.pan3 = { x: 0, y: 0 }; state.pinchAdj3 = 0;
       const mid3 = isMidTrack3D();
-      const offCenter = !!(state.pan3 && (state.pan3.x || state.pan3.y)) || !!state.pinchAdj3;
-      if (!mid3 || offCenter) {
-        // 정지 상태이거나 자유 보기로 이동해 둔 상태 → 추적을 켜고 차량 중앙(정지 시 전체 개요)으로 복귀
-        try { if (state.__cancelPan3Inertia) state.__cancelPan3Inertia(); } catch { /* noop */ }
-        state.track3 = true;
-        state.pan3 = { x: 0, y: 0 }; state.pinchAdj3 = 0;
-        postTo3D({ type: 'days:setZoom', panX: 0, panY: 0, pinchAdj: 0 });
-        postTo3D({ type: 'days:setOpts', track: true });
-      } else {
-        // 중앙 추적 중 → 자유 보기로 전환(그 자리에 고정)
-        state.track3 = !(state.track3 !== false);
-        postTo3D({ type: 'days:setOpts', track: state.track3 });
-      }
+      state.track3 = !mid3; // 주행 중 = 전체 개요 고정(fitHold) / 정지 = 개요 보기(추적 켜짐)
+      postTo3D({ type: 'days:setZoom', panX: 0, panY: 0, pinchAdj: 0 });
+      postTo3D({ type: 'days:setOpts', track: state.track3, fitHold: mid3 });
       updateTrackBtn();
       return;
     }
-    if (!isMidTrack2D()) {
-      // 시작 전·종료 후(p<=0 또는 p>=1): 항상 전체 경로(fit)로 부드럽게 복귀 + 추적 켜기
-      state.track = true;
+    const mid2 = isMidTrack2D();
+    state.track = !mid2; // 주행 중이면 추적을 꺼서 전체 경로를 유지(재생은 계속) / 정지 상태면 추적 켜기
+    state.returning = false;
+    updateTrackBtn();
+    returnToFit2D();
+  });
+  // v.709: #tr2(차량 추적) — #fitBtn 아래 고정. 정지 상태에서도 항상 보이며 토글 가능
+  $('tr2').addEventListener('click', () => {
+    if (state.mode === '3d') {
+      const on3 = state.track3 !== false;
+      state.track3 = !on3;
+      if (state.track3) {
+        // 자유 보기 → 차량 추적: 관성 정지 + 팬·핀치 초기화로 차량 중앙 복귀
+        try { if (state.__cancelPan3Inertia) state.__cancelPan3Inertia(); } catch { /* noop */ }
+        state.pan3 = { x: 0, y: 0 }; state.pinchAdj3 = 0;
+        postTo3D({ type: 'days:setZoom', panX: 0, panY: 0, pinchAdj: 0 });
+      }
+      postTo3D({ type: 'days:setOpts', track: state.track3, fitHold: false });
       updateTrackBtn();
-      returnToFit2D();
       return;
     }
     if (state.track) {
@@ -7610,10 +7622,10 @@ function bindUI() {
       updateTrackBtn();
       return;
     }
-    // 자유 보기 → 차량 추적: 켜고 현재 차량 위치로 부드럽게 이동
+    // 자유 보기 → 차량 추적: 켜고(주행 중일 때만) 현재 차량 위치로 부드럽게 이동. 정지 상태에선 화면 그대로
     state.track = true;
     updateTrackBtn();
-    returnToCar2D();
+    if (isMidTrack2D()) returnToCar2D();
   });
 
   // 3D 컨트롤
@@ -7756,7 +7768,7 @@ function bindUI() {
     if (state.mode === '2d' && state.map) setTimeout(() => { try { gmResize2D(); } catch { /* noop */ } }, 40);
     if (state.mode === '3d') postTo3D({ type: 'days:resize' });
   };
-  const d2 = $('details2'), panelEl = $('panel'), clipEl = $('panelBody'), upperEl = $('sheetUpper'), footerEl = $('sheetFooter'), tr2El = $('tr2');
+  const d2 = $('details2'), panelEl = $('panel'), clipEl = $('panelBody'), upperEl = $('sheetUpper'), footerEl = $('sheetFooter');
   // 4단계 바텀시트
   //  0: 접힘(플로팅 카드)  1: statH(FSD·배터리·공기압까지)  2: midH(챕터까지)  3: fullH(전체 도킹, 상단 탭 아래 10px)
   //  #details2 높이는 fullH로 고정해 두고 #sheetUpper 전체를 transform:translateY로만 움직인다(합성 전용 60fps).
@@ -7855,7 +7867,9 @@ function bindUI() {
     const topLeftBottom = 56;
     const lcEl0 = $('leftFloatCol');
     const lcH = lcEl0 ? (lcEl0.offsetHeight || 232) : 232;
-    sheetM = { vh, sheetTop, maxPanelH, safeB, topChromeD, topChromeF, footerD, footerF, fullH, baseF, statH, midH, midNatural, statNatural, topLeftBottom, lcH };
+    const rfEl0 = $('rightFloatCol');
+    const rfH = rfEl0 ? (rfEl0.offsetHeight || 104) : 104;
+    sheetM = { vh, sheetTop, maxPanelH, safeB, topChromeD, topChromeF, footerD, footerF, fullH, baseF, statH, midH, midNatural, statNatural, topLeftBottom, lcH, rfH };
     return sheetM;
   };
   const getSheetMetrics = () => sheetM || measureSheetMetrics();
@@ -7878,16 +7892,17 @@ function bindUI() {
     );
     const lcH = m.lcH || 232;
     const lcY = pinTopY - 10 - lcH;
-    const trY = pinTopY - 10 - 48;
     const topLim = (m.topLeftBottom || 64) + 10;
     const lcEl = $('leftFloatCol');
     if (lcEl) {
       lcEl.style.transform = 'translateY(' + lcY.toFixed(2) + 'px)';
       lcEl.classList.toggle('avoidTop', !!docked || dy <= SHEET_SHADOW_PAD + 2 || lcY < topLim);
     }
-    if (tr2El) {
-      tr2El.style.setProperty('--tr-y', trY.toFixed(2) + 'px');
-      tr2El.classList.toggle('avoidTop', !!docked || dy <= SHEET_SHADOW_PAD + 2 || trY < topLim);
+    const rfEl = $('rightFloatCol');
+    if (rfEl) {
+      const rfY = pinTopY - 10 - (m.rfH || 104);
+      rfEl.style.setProperty('--rf-y', rfY.toFixed(2) + 'px');
+      rfEl.classList.toggle('avoidTop', !!docked || dy <= SHEET_SHADOW_PAD + 2 || rfY < topLim);
     }
   };
   const applySheetTarget = (m, T, docked) => {
@@ -9856,7 +9871,9 @@ function draw() {
 function drawRaster() {
   const W = cv.width, H = cv.height, J = state.journey, tl = state.timeline;
   const st = PURE.stateAt(J, tl, state.t);
-  const cam = PURE.cameraAt(J, tl, st, state.views, W, H);
+  // v.709: 전체 경로 고정(fitHold)이면 3D도 전체 경로 fit 카메라로 보여줍니다
+  const cam = (state.fitHold && state.views && state.views.fit)
+    ? state.views.fit : PURE.cameraAt(J, tl, st, state.views, W, H);
   const tiltOn = $('tilt').checked;
   const ext = sceneExtent(W, H, tiltOn);
   const persp = ext.persp;
@@ -10493,11 +10510,15 @@ function drawML() {
   const map = state.ml.map, J = state.journey, tl = state.timeline;
   const { W: vW, H: vH } = viewSize();
   const st = PURE.stateAt(J, tl, state.t, { introSmooth: !!state.introExport });
-  let cam = PURE.cameraAt(J, tl, st, state.views, vW, vH,
-                            { pxScale: 0.5, zoomOffset: -1 });
+  // v.709: fitHold — 주행 중에도 3D 카메라를 전체 경로(fit) 개요로 고정합니다(재생은 계속)
+  const fitHoldOn = !!state.fitHold && !!state.views && !state.exporting;
+  let cam = fitHoldOn
+    ? { center: { lat: state.views.fit.center.lat, lng: state.views.fit.center.lng }, zoom: state.views.fit.zoom }
+    : PURE.cameraAt(J, tl, st, state.views, vW, vH, { pxScale: 0.5, zoomOffset: -1 });
   // v.702: 자유 보기(track=false)에서는 기준 카메라만 고정하고, 드래그 팬·핀치 줌은 고정된 화면 위에 계속 반영
-  const frozenCamOn = state.track === false && !state.exporting;
-  if (frozenCamOn) {
+  const frozenCamOn = (state.track === false || fitHoldOn) && !state.exporting;
+  if (fitHoldOn) state.frozenCam = null;
+  else if (frozenCamOn) {
     if (!state.frozenCam) state.frozenCam = cam;
     cam = state.frozenCam;
   } else state.frozenCam = null;
@@ -10515,7 +10536,7 @@ function drawML() {
     const lat = Math.atan(Math.sinh(Math.PI * (1 - 2 * y / size))) * 180 / Math.PI;
     cam = { ...cam, center: { lat, lng } };
   }
-  const pitch = PURE.pitchAt(st, tl, $('tilt').checked, state.introExport ? 0 : 20);
+  const pitch = fitHoldOn ? 0 : PURE.pitchAt(st, tl, $('tilt').checked, state.introExport ? 0 : 20);
   // 주행 중 차가 화면 아래쪽(~58%)에 오도록 위쪽 패딩을 줍니다.
   const followWeight = st.phase === 'intro'
     ? Math.max(0, Math.min(1, (st.frac - tl.wideHold / tl.introEnd) /
@@ -11351,6 +11372,10 @@ function embedOnMessage(ev) {
         state.track = d.track;
         if (!d.track) state.frozenCam = null; // 다음 draw에서 현재 카메라를 고정
       }
+      if (typeof d.fitHold === 'boolean') {
+        state.fitHold = d.fitHold; // v.709: 3D 전체 경로 개요 고정
+        state.frozenCam = null;
+      }
       if (typeof d.mapStyle === 'string' && ['liberty', 'bright', 'positron'].includes(d.mapStyle) && d.mapStyle !== state.ml.styleName) {
         $('mapStyle').value = d.mapStyle;
         switchMapStyle(d.mapStyle);
@@ -11372,6 +11397,8 @@ function embedOnMessage(ev) {
         state.zoomAdj = 0;
         state.fitAdj = 0;
         state.pinchAdj = 0;
+        state.fitHold = false; // v.709: 모드 전환 시 전체 경로 고정 해제
+        state.frozenCam = null;
       }
       if (state.journey) {
         rebuildTimeline();
