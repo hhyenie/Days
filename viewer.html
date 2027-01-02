@@ -766,7 +766,7 @@
   <div id="mapArea">
     <div id="topSheet">
       <a id="topBackCal" href="index.html" aria-label="달력으로" title="달력으로"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-range" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M16 2v3"/><path d="M3 9h18"/><path d="M8 2v3"/><path d="M17 13h-6"/><path d="M13 17H7"/><path d="M7 13h.01"/><path d="M17 17h.01"/></svg></a>
-      <div id="topSheetTitle"><span>Days 지도</span><span class="ver">v.722</span></div>
+      <div id="topSheetTitle"><span>Days 지도</span><span class="ver">v.723</span></div>
       <div class="topRight">
       <button id="menuTop" class="topBtn" type="button" aria-label="설정" title="설정" aria-haspopup="true" aria-expanded="false" aria-controls="topMenu"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="menuDots"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></g><g class="menuX"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></g></svg></button>
       <div id="topMenu" hidden>
@@ -4077,8 +4077,9 @@ function syncSunWaveAnim_() {
 }
 /* 탭이 숨겨지면 즉시 정지, 돌아오면 재생 중일 때만 재개(정지 상태면 정적 프레임 1장만 갱신) */
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) stopSunWaveAnim_();
-  else syncSunWaveAnim_();
+  // v.723: 재생바 날씨 파티클 rAF도 함께 — 숨김=즉시 정지(0틱), 복귀 시 조건 맞으면 재개
+  if (document.hidden) { stopSunWaveAnim_(); stopWxBarAnim_(false); }
+  else { syncSunWaveAnim_(); syncWxBarAnim_(); }
 });
 /* v.722: 진행바 위치 u에서의 태양 고도(el)·밤 정도(nightT). 파도(v.721)와 날씨 파티클 밴드가 함께 씁니다. */
 function sunSkyAtU_(segs, u) {
@@ -4148,7 +4149,13 @@ function paintYtSunTrack2D(segs) {
 /* v.722: 재생바 위 날씨 미세 파티클 밴드 (Option 3 승인 시안)
    - #ytWxBar 캔버스: 파도 위(y -1px) ~ 재생바 윗변, z-index 1로 .ytTrack 바로 앞에 둠(트랙·경계 점은 그대로 위에 선명하게).
    - 날씨 구간(trip의 날씨가 비/눈/진눈깨비)의 정확한 [from,to] 폭 안에서만 ctx.clip() → 맑음/흐림 구간은 0픽셀.
-   - 시드 고정 PRNG로 리사이즈·재그리기에도 파티클이 흔들리지 않음. 정지 상태에선 rAF 없음(정적 1회 드로잉). */
+   - 시드 고정 PRNG로 리사이즈·재그리기에도 파티클이 흔들리지 않음.
+   - v.723: 파티클이 밴드 안을 천천히 떨어지는 rAF 애니메이션.
+     · 비: 사선 빗줄기가 17–23° 방향(↘)으로 부드럽게 낙하, 밴드 위·아래 가장자리에서 알파가 0으로 페이드 후 랩.
+     · 눈: 파우더리 눈송이가 천천히 낙하 + 좌우 사인 흔들림, 가장자리 페이드 후 랩.
+     · 진눈깨비: 빗줄기(빠름) + 눈송이(느림) 함께.
+     · rAF는 '탭 보임 + 2D + 젖은 구간 ≥1 + prefers-reduced-motion 아님'일 때만(맑음·숨김·3D = 0틱).
+     · prefers-reduced-motion이면 위상 0의 정적 프레임 1장. */
 const WX_BAR_PARAMS = {
   rain_day: {
     seed: 20270111,
@@ -4199,6 +4206,21 @@ const WX_BAR_PARAMS = {
     },
   },
 };
+/* v.723: 낙하 모션 파라미터 — dur은 밴드 1회 순환 시간(초), sway는 좌우 흔들림(px·rad/s) */
+const WX_BAR_MOTION = {
+  rain_day:   { streakDur: [1.30, 2.00] },
+  rain_night: { streakDur: [1.35, 2.05] },
+  snow:       { flakeDur: [4.4, 7.0], swayA: [0.55, 1.15], swayW: [1.05, 1.75] },
+  sleet:      { flakeDur: [4.0, 6.4], swayA: [0.50, 1.05], swayW: [1.05, 1.75], streakDur: [0.85, 1.35] },
+};
+const WX_BAR_EDGE_FADE_PX = 3.5; // v.723: 밴드 가장자리에서 파티클 알파가 0으로 사라지는 거리(px)
+/* v.723: 파티클 세로 범위 [topY,botY]가 밴드 [0,H] 가장자리에 닿는 순간 알파 0 — 안쪽 f px 동안 스무스 페이드 인/아웃이라 랩이 튀지 않는다 */
+function wxBarEdgeFade_(topY, botY, H, f) {
+  f = f || WX_BAR_EDGE_FADE_PX;
+  const fi = Math.min(1, Math.max(0, topY / f));
+  const fo = Math.min(1, Math.max(0, (H - botY) / f));
+  return (fi * fi * (3 - 2 * fi)) * (fo * fo * (3 - 2 * fo));
+}
 function wxBarRng_(seed) {
   let a = seed | 0;
   return function () {
@@ -4208,6 +4230,204 @@ function wxBarRng_(seed) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
+let __wxBarScene = null; // v.723: { W, H, dpr, cv, ctx, list:[{x0,x1,kind,variant,nightT,flakes:[],streaks:[]}] }
+let __wxBarRaf = 0;
+let __wxBarMq = null;
+try { __wxBarMq = (typeof window !== 'undefined' && window.matchMedia) ? window.matchMedia('(prefers-reduced-motion: reduce)') : null; } catch (e) { __wxBarMq = null; }
+function wxBarReducedMotion_() { return !!(__wxBarMq && __wxBarMq.matches); }
+function wxBarHasWet_() { return !!(__wxBarScene && __wxBarScene.list && __wxBarScene.list.length); }
+function wxBarShouldAnimate_() {
+  if (typeof document !== 'undefined' && document.hidden) return false;
+  if (typeof state === 'undefined' || !state) return false;
+  if (state.mode === '3d') return false;
+  if (wxBarReducedMotion_()) return false;
+  return wxBarHasWet_();
+}
+function buildWxBarScene_(segsArr, W, H) {
+  const list = [];
+  const frac = v => v - Math.floor(v);
+  // --- particle descriptors (v.722 시안 bar_js.py 이식, 눈송이는 하드 외곽선 대신 부드러운 파우더리 글로우) ---
+  function genStreaks(seg, R, c, m) {
+    const durs = (m && m.streakDur) || [1.4, 2.0];
+    for (let i = 0; i < c.items.length; i++) {
+      const it = c.items[i];
+      const n = it.n;
+      const xa = seg.x0 + 5.5;
+      // v.723: 낙하하며 deg 방향(↘)만큼 오른쪽으로 흐르므로 오른쪽 여유를 그만큼 빼 둔다(클리핑 경계 침범 방지)
+      const degMax = it.deg[1] * Math.PI / 180;
+      const driftMax = Math.tan(degMax) * (H + 2 - Math.cos(degMax) * it.len[0]);
+      const xb = seg.x1 - 5.5 - Math.max(0, driftMax);
+      const yoff = frac((it.yoff != null ? it.yoff : (0.137 * (i + 1))));
+      for (let k = 0; k < n; k++) {
+        const len = it.len[0] + R() * (it.len[1] - it.len[0]);
+        const w = it.w[0] + R() * (it.w[1] - it.w[0]);
+        const a = it.a[0] + R() * (it.a[1] - it.a[0]);
+        const deg = (it.deg[0] + R() * (it.deg[1] - it.deg[0])) * Math.PI / 180;
+        const dx = Math.sin(deg) * len, dy = Math.cos(deg) * len;
+        const ph = it.phase || 0;
+        const xf = frac((k + 0.5) / n + ph + (R() - 0.5) * 0.30 / n);
+        const hx = xa + xf * Math.max(1, (xb - xa));
+        const p0 = frac((k * 0.7548776662) + yoff + (R() - 0.5) * 0.10);
+        const rgb = it.rgb[(R() * it.rgb.length) | 0];
+        // 낙하 궤도: 꼬리가 밴드 위로 빠질 때(lo) → 머리가 아래로 빠질 때(hi). 양끝은 알파 0이라 랩이 보이지 않는다.
+        const lo = dy - 1.0, hi = H + 1.0, span = Math.max(1, hi - lo);
+        const drift = Math.tan(deg) * span;
+        const dur = durs[0] + R() * (durs[1] - durs[0]);
+        seg.streaks.push({ hx: hx, w: w, a: a, dx: dx, dy: dy, deg: deg, rgb: rgb, env: c.env, lo: lo, span: span, drift: drift, p0: p0, dur: dur });
+      }
+    }
+  }
+  function genFlakes(seg, R, c, m) {
+    const durs = (m && m.flakeDur) || [4.5, 7.0];
+    const swA = (m && m.swayA) || [0.5, 1.0];
+    const swW = (m && m.swayW) || [1.0, 1.7];
+    for (let i = 0; i < c.items.length; i++) {
+      const it = c.items[i];
+      const n = it.n;
+      const xa = seg.x0 + 3.5, xb = seg.x1 - 3.5;
+      const yoff = frac((it.yoff != null ? it.yoff : (0.211 * (i + 1))));
+      for (let k = 0; k < n; k++) {
+        const r = it.r[0] + R() * (it.r[1] - it.r[0]);
+        const a = it.a[0] + R() * (it.a[1] - it.a[0]);
+        const ph = it.phase || 0;
+        const xf = frac((k + 0.5) / n + ph + (R() - 0.5) * 0.32 / n);
+        const x = xa + r + xf * Math.max(0.01, (xb - xa - 2 * r));
+        const p0 = frac((k * 0.6180339887) + yoff + (R() - 0.5) * 0.10);
+        const dur = durs[0] + R() * (durs[1] - durs[0]);
+        const amp = (swA[0] + R() * (swA[1] - swA[0])) * (0.7 + r * 0.35);
+        const ww = swW[0] + R() * (swW[1] - swW[0]);
+        const wph = R() * Math.PI * 2;
+        // 낙하 궤도: 몸통(ext)이 밴드 위로 완전히 빠지는 순간 → 아래로 완전히 빠지는 순간까지(양끝 알파 0)
+        const ext = r * 1.12;
+        const lo = -ext - 1, hi = H + ext + 1, span = Math.max(1, hi - lo);
+        seg.flakes.push({ x: x, r: r, a: a, haloR: it.haloR, env: c.env, lo: lo, span: span, ext: ext, p0: p0, dur: dur, amp: amp, ww: ww, wph: wph });
+      }
+    }
+  }
+  for (const seg of segsArr) {
+    if (!seg || !seg.trip) continue;
+    const kind = weatherKindOf(seg.trip.raw ? seg.trip.raw['날씨'] : '');
+    if (kind !== 'rain' && kind !== 'snow' && kind !== 'sleet') continue;
+    const f0 = Number(seg.from) || 0, f1 = Number(seg.to) || 0;
+    const x0 = f0 * W, x1 = f1 * W;
+    if (!(x1 - x0 > 1.5)) continue;
+    const nightT = sunSkyAtU_(segsArr, (f0 + f1) / 2).nightT;
+    let cfg, variant;
+    if (kind === 'rain') {
+      const night = nightT >= 0.45;
+      cfg = night ? WX_BAR_PARAMS.rain_night : WX_BAR_PARAMS.rain_day;
+      variant = night ? 'rain_night' : 'rain_day';
+    } else if (kind === 'snow') {
+      cfg = WX_BAR_PARAMS.snow; variant = 'snow';
+    } else {
+      cfg = WX_BAR_PARAMS.sleet; variant = 'sleet';
+    }
+    const motion = WX_BAR_MOTION[variant];
+    const s = { x0: x0, x1: x1, kind: kind, variant: variant, nightT: nightT, flakes: [], streaks: [] };
+    const R = wxBarRng_(cfg.seed);
+    if (cfg.flakes) genFlakes(s, R, cfg.flakes, motion);
+    if (cfg.streaks) genStreaks(s, R, cfg.streaks, motion);
+    list.push(s);
+  }
+  return list;
+}
+function wxBarSnowflake_(ctx, x, y, r, a, o) {
+  o = o || {};
+  const aa = Math.min(1, Math.max(0, a));
+  // 아주 옅은 섀도 헤일로 — 노을 파도 위에서도, 흰 시트 위에서도 또렷하지만 비눗방울 같은 링은 없음
+  const hr = r * (o.haloR || 1.95);
+  const hg = ctx.createRadialGradient(x, y, r * 0.45, x, y, hr);
+  hg.addColorStop(0, 'rgba(148,185,220,' + (0.28 * aa).toFixed(3) + ')');
+  hg.addColorStop(0.55, 'rgba(148,185,220,' + (0.28 * aa * 0.5).toFixed(3) + ')');
+  hg.addColorStop(1, 'rgba(148,185,220,0)');
+  ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(x, y, hr, 0, Math.PI * 2); ctx.fill();
+  // 포근한 흰→아이스화이트 몸통 (가장자리로 자연스럽게 사라짐)
+  const br = r * 1.12;
+  const g = ctx.createRadialGradient(x - r * 0.26, y - r * 0.30, r * 0.04, x, y, br);
+  g.addColorStop(0, 'rgba(255,255,255,' + Math.min(1, 0.95 * aa + 0.05).toFixed(3) + ')');
+  g.addColorStop(0.45, 'rgba(250,253,255,' + (0.88 * aa).toFixed(3) + ')');
+  g.addColorStop(0.78, 'rgba(226,241,255,' + (0.46 * aa).toFixed(3) + ')');
+  g.addColorStop(0.9, 'rgba(215,236,255,' + (0.35 * aa).toFixed(3) + ')');
+  g.addColorStop(1, 'rgba(215,236,255,0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, br, 0, Math.PI * 2); ctx.fill();
+}
+function wxBarStreak_(ctx, x0, y0, x1, y1, w, a, rgb) {
+  // (x0,y0) 꼬리(옅음) -> (x1,y1) 머리(진함)
+  const g = ctx.createLinearGradient(x0, y0, x1, y1);
+  g.addColorStop(0, 'rgba(' + rgb + ',0)');
+  g.addColorStop(0.28, 'rgba(' + rgb + ',' + (a * 0.40) + ')');
+  g.addColorStop(0.72, 'rgba(' + rgb + ',' + (a * 0.90) + ')');
+  g.addColorStop(1, 'rgba(' + rgb + ',' + a + ')');
+  ctx.strokeStyle = g; ctx.lineWidth = w; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+}
+/* v.723: 시각 tSec(초)의 한 프레임을 그린다. 파티클은 q=frac(p0 + t/dur)로 위→아래 순환하고 가장자리에서 알파 0. */
+function drawWxBarFrame_(tSec) {
+  const sc = __wxBarScene;
+  if (!sc) return;
+  const ctx = sc.ctx;
+  if (!ctx) return;
+  const W = sc.W, H_ = sc.H, dpr = sc.dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H_);
+  const frac = v => v - Math.floor(v);
+  for (const s of sc.list) {
+    ctx.save();
+    ctx.beginPath();
+    // 정확히 젖은 구간 [x0+0.8, x1-0.8] 안에서만 그린다(어느 프레임에도 맑은 구간 0픽셀)
+    ctx.rect(s.x0 + 0.8, -2, Math.max(0, (s.x1 - s.x0) - 1.6), H_ + 4);
+    ctx.clip();
+    for (const fl of s.flakes) {
+      const q = frac(fl.p0 + tSec / fl.dur);
+      const y = fl.lo + q * fl.span;
+      const fade = wxBarEdgeFade_(y - fl.ext, y + fl.ext, H_, 3.0);
+      if (fade <= 0.004) continue;
+      const yy = Math.max(0, Math.min(1, y / H_));
+      const env = fl.env[0] + (fl.env[1] - fl.env[0]) * yy;
+      const x = fl.x + fl.amp * Math.sin(fl.ww * tSec + fl.wph); // 완만한 좌우 사인 흔들림
+      wxBarSnowflake_(ctx, x, y, fl.r, Math.min(1, fl.a * env * fade), fl);
+    }
+    for (const st of s.streaks) {
+      const q = frac(st.p0 + tSec / st.dur);
+      const hy = st.lo + q * st.span;
+      const fade = wxBarEdgeFade_(hy - st.dy, hy, H_);
+      if (fade <= 0.004) continue;
+      const hx = st.hx + q * st.drift; // 사선(↘) 방향으로 함께 흐름
+      const yy = Math.max(0, Math.min(1, hy / H_));
+      const env = st.env[0] + (st.env[1] - st.env[0]) * Math.pow(yy, 0.9);
+      wxBarStreak_(ctx, hx - st.dx, hy - st.dy, hx, hy, st.w, st.a * env * fade, st.rgb);
+    }
+    ctx.restore();
+  }
+}
+function stopWxBarAnim_(paintStatic) {
+  if (__wxBarRaf) { cancelAnimationFrame(__wxBarRaf); __wxBarRaf = 0; }
+  // 정지 사유로 멈췄을 때도 마지막 한 장은 현재(리듀스드 모션이면 위상 0) 위상으로 남긴다
+  if (paintStatic && __wxBarScene) { try { drawWxBarFrame_(wxBarReducedMotion_() ? 0 : performance.now() * 0.001); } catch { /* noop */ } }
+}
+function startWxBarAnim_() {
+  if (__wxBarRaf || !wxBarShouldAnimate_()) return; // 중복 rAF 금지
+  const tick = (now) => {
+    if (!__wxBarScene) { __wxBarRaf = 0; return; }
+    if (!wxBarShouldAnimate_()) {
+      // 숨김·3D·리듀스드 모션 전환: 루프를 끝내고 현재 위상 한 장만 남긴다
+      __wxBarRaf = 0;
+      try { drawWxBarFrame_(now * 0.001); } catch { /* noop */ }
+      return;
+    }
+    drawWxBarFrame_(now * 0.001);
+    __wxBarRaf = requestAnimationFrame(tick);
+  };
+  __wxBarRaf = requestAnimationFrame(tick);
+}
+function syncWxBarAnim_() {
+  if (!wxBarHasWet_()) { stopWxBarAnim_(false); return; }
+  if (wxBarShouldAnimate_()) startWxBarAnim_();
+  else stopWxBarAnim_(true);
+}
+try {
+  if (__wxBarMq && __wxBarMq.addEventListener) __wxBarMq.addEventListener('change', () => { try { syncWxBarAnim_(); } catch { /* noop */ } });
+} catch { /* noop */ }
 function paintWxBar2D(segs) {
   const row = document.getElementById('ytProgRow2');
   const cv = document.getElementById('ytWxBar');
@@ -4221,6 +4441,7 @@ function paintWxBar2D(segs) {
   const info = { W: Math.round(W * 10) / 10, H: 0, dpr: 0, top: 0, segs: [] };
   if (!(W > 0)) {
     cv.width = 1; cv.height = 1;
+    __wxBarScene = null; stopWxBarAnim_(false);
     window.__wxBarInfo = info;
     return info;
   }
@@ -4237,123 +4458,24 @@ function paintWxBar2D(segs) {
   cv.style.height = H + 'px';
   info.H = Math.round(H * 10) / 10; info.dpr = Math.round(dpr * 100) / 100; info.top = Math.round((bandTop - rr.top) * 10) / 10;
   const ctx = cv.getContext('2d');
-  if (!ctx) { window.__wxBarInfo = info; return info; }
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.clearRect(0, 0, W, H);
+  if (!ctx) { __wxBarScene = null; stopWxBarAnim_(false); window.__wxBarInfo = info; return info; }
   const segsArr = (segs && segs.length) ? segs : ((state && state.segs2) || []);
-  const list = [];
-  for (const seg of segsArr) {
-    if (!seg || !seg.trip) continue;
-    const kind = weatherKindOf(seg.trip.raw ? seg.trip.raw['날씨'] : '');
-    if (kind !== 'rain' && kind !== 'snow' && kind !== 'sleet') continue;
-    const f0 = Number(seg.from) || 0, f1 = Number(seg.to) || 0;
-    const x0 = f0 * W, x1 = f1 * W;
-    if (!(x1 - x0 > 1.5)) continue;
-    const nightT = sunSkyAtU_(segsArr, (f0 + f1) / 2).nightT;
-    list.push({ x0, x1, kind, nightT });
-  }
-  if (!list.length) { window.__wxBarInfo = info; return info; }
-
-  const H_ = H;
-  const frac = v => v - Math.floor(v);
-  // --- particle painters (시안 bar_js.py 이식, 눈송이는 하드 외곽선 대신 부드러운 파우더리 글로우) ---
-  function snowflake(x, y, r, a, o) {
-    o = o || {};
-    const aa = Math.min(1, Math.max(0, a));
-    // 아주 옅은 섀도 헤일로 — 노을 파도 위에서도, 흰 시트 위에서도 또렷하지만 비눗방울 같은 링은 없음
-    const hr = r * (o.haloR || 1.95);
-    const hg = ctx.createRadialGradient(x, y, r * 0.45, x, y, hr);
-    hg.addColorStop(0, 'rgba(148,185,220,' + (0.28 * aa).toFixed(3) + ')');
-    hg.addColorStop(0.55, 'rgba(148,185,220,' + (0.28 * aa * 0.5).toFixed(3) + ')');
-    hg.addColorStop(1, 'rgba(148,185,220,0)');
-    ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(x, y, hr, 0, Math.PI * 2); ctx.fill();
-    // 포근한 흰→아이스화이트 몸통 (가장자리로 자연스럽게 사라짐)
-    const br = r * 1.12;
-    const g = ctx.createRadialGradient(x - r * 0.26, y - r * 0.30, r * 0.04, x, y, br);
-    g.addColorStop(0, 'rgba(255,255,255,' + Math.min(1, 0.95 * aa + 0.05).toFixed(3) + ')');
-    g.addColorStop(0.45, 'rgba(250,253,255,' + (0.88 * aa).toFixed(3) + ')');
-    g.addColorStop(0.78, 'rgba(226,241,255,' + (0.46 * aa).toFixed(3) + ')');
-    g.addColorStop(0.9, 'rgba(215,236,255,' + (0.35 * aa).toFixed(3) + ')');
-    g.addColorStop(1, 'rgba(215,236,255,0)');
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, br, 0, Math.PI * 2); ctx.fill();
-  }
-  function streak(x0, y0, x1, y1, w, a, rgb) {
-    // (x0,y0) 꼬리(옅음) -> (x1,y1) 머리(진함)
-    const g = ctx.createLinearGradient(x0, y0, x1, y1);
-    g.addColorStop(0, 'rgba(' + rgb + ',0)');
-    g.addColorStop(0.28, 'rgba(' + rgb + ',' + (a * 0.40) + ')');
-    g.addColorStop(0.72, 'rgba(' + rgb + ',' + (a * 0.90) + ')');
-    g.addColorStop(1, 'rgba(' + rgb + ',' + a + ')');
-    ctx.strokeStyle = g; ctx.lineWidth = w; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
-  }
-  // 층화 x 슬롯 + 저불일치 y 배치
-  function genStreaks(seg, R, cfg) {
-    for (let i = 0; i < cfg.items.length; i++) {
-      const it = cfg.items[i];
-      const n = it.n;
-      const xa = seg.x0 + 5.5, xb = seg.x1 - 5.5;
-      const yoff = frac((it.yoff != null ? it.yoff : (0.137 * (i + 1))));
-      for (let k = 0; k < n; k++) {
-        const len = it.len[0] + R() * (it.len[1] - it.len[0]);
-        const w = it.w[0] + R() * (it.w[1] - it.w[0]);
-        const a = it.a[0] + R() * (it.a[1] - it.a[0]);
-        const deg = (it.deg[0] + R() * (it.deg[1] - it.deg[0])) * Math.PI / 180;
-        const dx = Math.sin(deg) * len, dy = Math.cos(deg) * len;
-        const ph = it.phase || 0;
-        const xf = frac((k + 0.5) / n + ph + (R() - 0.5) * 0.30 / n);
-        const hx = xa + xf * (xb - xa);
-        const yMin = dy + 0.55, yMax = H_ - 0.55;
-        const yf = frac((k * 0.7548776662) + yoff + (R() - 0.5) * 0.10);
-        const hy = yMin + yf * (yMax - yMin);
-        const env = cfg.env[0] + (cfg.env[1] - cfg.env[0]) * Math.pow(hy / H_, 0.9);
-        const rgb = it.rgb[(R() * it.rgb.length) | 0];
-        streak(hx - dx, hy - dy, hx, hy, w, a * env, rgb);
-      }
-    }
-  }
-  function genFlakes(seg, R, cfg) {
-    for (let i = 0; i < cfg.items.length; i++) {
-      const it = cfg.items[i];
-      const n = it.n;
-      const xa = seg.x0 + 3.5, xb = seg.x1 - 3.5;
-      const yoff = frac((it.yoff != null ? it.yoff : (0.211 * (i + 1))));
-      for (let k = 0; k < n; k++) {
-        const r = it.r[0] + R() * (it.r[1] - it.r[0]);
-        const a = it.a[0] + R() * (it.a[1] - it.a[0]);
-        const ph = it.phase || 0;
-        const xf = frac((k + 0.5) / n + ph + (R() - 0.5) * 0.32 / n);
-        const x = xa + r + xf * Math.max(0.01, (xb - xa - 2 * r));
-        const yMin = 1.0 + r, yMax = H_ - 1.1 - r;
-        const yf = Math.pow(frac((k * 0.6180339887) + yoff + (R() - 0.5) * 0.10), (cfg.ybias || 0.8));
-        const y = yMin + yf * Math.max(0.01, (yMax - yMin));
-        const env = cfg.env[0] + (cfg.env[1] - cfg.env[0]) * (y / H_);
-        snowflake(x, y, r, Math.min(1, a * env), it);
-      }
-    }
+  const list = buildWxBarScene_(segsArr, W, H);
+  if (!list.length) {
+    __wxBarScene = null; stopWxBarAnim_(false);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    window.__wxBarInfo = info;
+    return info;
   }
   for (const s of list) {
-    let cfg, variant;
-    if (s.kind === 'rain') {
-      const night = s.nightT >= 0.45;
-      cfg = night ? WX_BAR_PARAMS.rain_night : WX_BAR_PARAMS.rain_day;
-      variant = night ? 'rain_night' : 'rain_day';
-    } else if (s.kind === 'snow') {
-      cfg = WX_BAR_PARAMS.snow; variant = 'snow';
-    } else {
-      cfg = WX_BAR_PARAMS.sleet; variant = 'sleet';
-    }
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(s.x0 + 0.8, -2, Math.max(0, (s.x1 - s.x0) - 1.6), H_ + 4);
-    ctx.clip();
-    const R = wxBarRng_(cfg.seed);
-    if (cfg.flakes) genFlakes(s, R, cfg.flakes);
-    if (cfg.streaks) genStreaks(s, R, cfg.streaks);
-    ctx.restore();
-    info.segs.push({ kind: s.kind, variant, x0: Math.round(s.x0 * 10) / 10, x1: Math.round(s.x1 * 10) / 10, nightT: Math.round(s.nightT * 1000) / 1000 });
+    info.segs.push({ kind: s.kind, variant: s.variant, x0: Math.round(s.x0 * 10) / 10, x1: Math.round(s.x1 * 10) / 10, nightT: Math.round(s.nightT * 1000) / 1000 });
   }
+  __wxBarScene = { W: W, H: H, dpr: dpr, cv: cv, ctx: ctx, list: list };
   window.__wxBarInfo = info;
+  // 첫 프레임: 정지 폴백(리듀스드 모션)은 위상 0, 애니메이션이면 현재 시각
+  drawWxBarFrame_(wxBarShouldAnimate_() ? performance.now() * 0.001 : 0);
+  syncWxBarAnim_();
   return info;
 }
 function solarElevationDeg(ms, lat, lng) {
@@ -7666,6 +7788,8 @@ function setMode(mode, opts = {}) {
   if (state.mode === mode && !opts.force) return;
   state.mode = mode;
   document.body.dataset.mode = mode;
+  // v.723: 재생바 날씨 파티클 rAF — 3D에선 정지, 2D로 돌아오면 재개
+  try { syncWxBarAnim_(); } catch { /* noop */ }
   if (mode === '3d' && (state.headingUp || Number(state.camHeading) !== 0)) {
     state.headingUp = false;
     if (state.__camHeadRaf) { cancelAnimationFrame(state.__camHeadRaf); state.__camHeadRaf = 0; state.__camHeadT = 0; }
