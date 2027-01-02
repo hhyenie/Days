@@ -761,7 +761,7 @@
   <div id="mapArea">
     <div id="topSheet">
       <a id="topBackCal" href="index.html" aria-label="달력으로" title="달력으로"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-range" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M16 2v3"/><path d="M3 9h18"/><path d="M8 2v3"/><path d="M17 13h-6"/><path d="M13 17H7"/><path d="M7 13h.01"/><path d="M17 17h.01"/></svg></a>
-      <div id="topSheetTitle"><span>Days 지도</span><span class="ver">v.719</span></div>
+      <div id="topSheetTitle"><span>Days 지도</span><span class="ver">v.720</span></div>
       <div class="topRight">
       <button id="menuTop" class="topBtn" type="button" aria-label="설정" title="설정" aria-haspopup="true" aria-expanded="false" aria-controls="topMenu"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="menuDots"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></g><g class="menuX"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></g></svg></button>
       <div id="topMenu" hidden>
@@ -1204,7 +1204,7 @@ const CAR_SIZE_MIN = 50, CAR_SIZE_MAX = 160, CAR_BASE_PX = 57;
 const state = {
   trips: [], selectedIds: null, title: '', api: '', k: '', speedMode: false, routeMode: true, segSpeedMult: 5,
   map: null, mapInitPromise: null, layers: [], car: null, segs2: null, totalKm2: 0,
-  __gmSetZoom: null, __gmAnim: null, __mapDragging: false, __gmapPinch: false, __gmUserZoomT: 0, __playRun: 0, __gmSyncRaf: 0, __gmTouching: false,
+  __gmSetZoom: null, __gmAnim: null, __mapDragging: false, __gmapPinch: false, __gmUserZoomT: 0, __playRun: 0,
   p: 0, playing: false, dur: 60, lastTs: 0, raf2: 0, track: true, zooming: false,
   mode: '2d', frame: null, frameReady: false, frameTimer: 0, send3DTs: 0,
   threeState: null, dragging3d: { rg: false, za: false, fa: false },
@@ -2458,11 +2458,8 @@ function onGmapZoomChanged() {
     }
     return;
   }
-  // v.719: 실제 줌이 내가 지정한 값(state.__gmSetZoom)과 다르면 사용자 줌이므로 낡은 기준값을 버립니다.
-  state.__gmSetZoom = null;
   if (state.__gmapPinch) return;   // 핀치 중에는 손가락을 뗄 때 정리
   state.zooming = true;
-  ensureGmapGestureSync2D(); // v.719: 사용자 줌(휠·더블클릭 등) 동안에도 배경 지도·오버레이를 매 프레임 고정
   clearTimeout(state.__gmUserZoomT);
   state.__gmUserZoomT = setTimeout(() => { if (state.__gmapPinch) return; state.zooming = false; onGmapUserZoomEnd(); }, 220);
 }
@@ -2477,11 +2474,10 @@ function setupGmapInputGuards(map) {
   };
   document.addEventListener('visibilitychange', () => {
     appSwitchUntil = Date.now() + 450;
-    dragStartXY = null; lastDownXY = null; lastDownY = null; state.__mapDragging = false; state.__gmTouching = false;
+    dragStartXY = null; lastDownXY = null; lastDownY = null; state.__mapDragging = false;
   });
   const onDown = e => {
     cancelPendingAutoplay(); // v.716: autoplay 대기 중 지도 터치·드래그 시 취소
-    state.__gmTouching = true; ensureGmapGestureSync2D(); // v.719: 터치 중 배경 지도·오버레이 매 프레임 고정
     const t = ptOf(e); if (!t) return;
     lastDownY = t[1]; lastDownXY = t;
   };
@@ -2491,7 +2487,6 @@ function setupGmapInputGuards(map) {
     const mx = cur[0] - lastDownXY[0], my = cur[1] - lastDownXY[1];
     if (!state.__mapDragging && (mx * mx + my * my) >= 16) {
       state.__mapDragging = true;
-      ensureGmapGestureSync2D(); // v.719: 드래그로 카메라가 옮겨지는 동안 배경 지도·오버레이 고정
       if (document.hidden || Date.now() < appSwitchUntil) dragStartXY = null;
       else {
         let skip = false;
@@ -2519,31 +2514,25 @@ function setupGmapInputGuards(map) {
     }
   };
   const onUp = () => {
-    lastDownXY = null; lastDownY = null; dragStartXY = null; state.__mapDragging = false; state.__gmTouching = false;
+    lastDownXY = null; lastDownY = null; dragStartXY = null; state.__mapDragging = false;
   };
   cont.addEventListener('touchstart', onDown, { passive: true, capture: true });
   cont.addEventListener('pointerdown', e => {
     try { ptrs.set(e.pointerId, 1); } catch { /* noop */ }
     if (ptrs.size >= 2) {
       pinch = true; state.__gmapPinch = true; state.zooming = true;
-      state.__gmSetZoom = null; // v.719: 핀치가 바꾸는 줌은 내가 지시한 줌이 아님 — 낡은 캐시 무효화
       clearTimeout(state.__gmUserZoomT);
-      ensureGmapGestureSync2D();
     }
     onDown(e);
   }, { passive: true, capture: true });
   cont.addEventListener('touchstart', e => {
     if (e.touches && e.touches.length >= 2) {
       pinch = true; state.__gmapPinch = true; state.zooming = true;
-      state.__gmSetZoom = null; // v.719: 낡은 캐시 무효화
       clearTimeout(state.__gmUserZoomT);
-      ensureGmapGestureSync2D();
     }
   }, { passive: true, capture: true });
   // 휠·더블클릭 줌: Google이 줌을 바꾸기 전에 먼저 재생 루프의 카메라 추적을 멈춰 사용자 줌을 덮어쓰지 않게 한다
   const preUserZoom = () => {
-    state.__gmSetZoom = null; // v.719: 사용자 줌 시작 — 낡은 캐시 무효화
-    ensureGmapGestureSync2D();
     if (!state.playing) return;
     state.zooming = true;
     clearTimeout(state.__gmUserZoomT);
@@ -2812,57 +2801,11 @@ const GMAP_VECTOR_MAP_ID = '71140bcf2dc26f89b6284291';
 function syncBgLight2D() {
   const m = state.map, bg = state.bgLightMap;
   if (!m || !bg) return;
-  // v.719: 라이트 배경 지도는 메인 지도의 '실시간' 카메라를 그대로 따라갑니다.
-  //        핀치·드래그 중에도 매 프레임 같은 카메라로 맞춰야 마커(HTML 오버레이, 메인 지도 좌표계)와
-  //        배경 지도·미러 경로선(bgLightMap)이 서로 어긋나지 않습니다.
   try {
-    const c = m.getCenter(), z = Number(m.getZoom());
-    if (!c || !isFinite(z)) return;
-    let hd = Number(state.camHeading) || 0;
-    if (typeof m.getHeading === 'function') {
-      try { const gh = Number(m.getHeading()); if (isFinite(gh)) hd = gh; } catch { /* noop */ }
-    }
-    bg.moveCamera({ center: c, zoom: z, heading: hd });
-    if (typeof bg.setHeading === 'function') bg.setHeading(hd);
+    const c = m.getCenter(), z = m.getZoom();
+    if (c && isFinite(z)) bg.moveCamera({ center: c, zoom: z, heading: Number(state.camHeading) || 0 });
+    if (typeof bg.setHeading === 'function') bg.setHeading(Number(state.camHeading) || 0);
   } catch { /* noop */ }
-}
-/* v.719: 메인 지도 위 HTML 마커(출발·도착·충전·라벨·차량)를 지금 투영으로 즉시 다시 그립니다. */
-function redrawOverlays2D() {
-  if (!state.map) return;
-  try {
-    for (const lr of (state.layers || [])) {
-      if (lr.start && lr.start._ov) lr.start._ov.draw();
-      if (lr.end && lr.end._ov) lr.end._ov.draw();
-    }
-  } catch { /* noop */ }
-  try { for (const m of (state.labels2d || [])) { if (m && m._ov) m._ov.draw(); } } catch { /* noop */ }
-  try {
-    if (state.car && state.car._ov) {
-      state.car._ov.draw();
-      if (state.car._badgeOv) state.car._badgeOv.draw();
-    }
-  } catch { /* noop */ }
-}
-function bgNeedsSync2D() {
-  // 재생 중 프로그램 카메라 이동(gmSetView)은 두 지도를 함께 옮기므로 중복 동기화를 건너뜁니다.
-  // 사용자 제스처(핀치·드래그·터치·휠) 중에는 재생 중이라도 항상 따라갑니다.
-  return !state.playing || !!state.__gmapPinch || !!state.__mapDragging || !!state.zooming || !!state.__gmTouching;
-}
-/* v.719: 사용자 제스처 동안 매 프레임 배경 지도·오버레이를 메인 지도에 고정.
-   Google Maps가 핀치·드래그 도중에는 zoom_changed/center_changed를 늦게(제스처가 끝날 때) 보내므로,
-   이벤트만 기다리면 배경 지도와 미러 경로선이 제스처 전 카메라에 멈춰 마커만 따로 떠다닙니다. */
-function ensureGmapGestureSync2D() {
-  if (state.__gmSyncRaf) return;
-  const t0 = performance.now();
-  const loop = () => {
-    state.__gmSyncRaf = 0;
-    if (!state.map || state.mode !== '2d') return;
-    syncBgLight2D();
-    redrawOverlays2D();
-    const active = !!(state.__gmapPinch || state.__mapDragging || state.zooming || state.__gmUserZoomT || state.__gmTouching);
-    if (active && performance.now() - t0 < 15000) state.__gmSyncRaf = requestAnimationFrame(loop);
-  };
-  state.__gmSyncRaf = requestAnimationFrame(loop);
 }
 function createGmap2D() {
   const el = $('leafletMap');
@@ -2916,13 +2859,9 @@ function createGmap2D() {
   state.map = map;
   window.__lastGmapTone = -1;
   window.__lastNightAlpha = -1;
-  // v.719: 카메라가 바뀌는 모든 경로(핀치·드래그·휠·프로그램 이동)에서 배경 지도와 오버레이를 같은 프레임에 고정
-  const onMapCamChange2D = () => { if (bgNeedsSync2D()) { syncBgLight2D(); redrawOverlays2D(); } };
-  map.addListener('center_changed', onMapCamChange2D);
-  map.addListener('zoom_changed', () => { onGmapZoomChanged(); onMapCamChange2D(); });
-  map.addListener('bounds_changed', onMapCamChange2D);
-  map.addListener('projection_changed', onMapCamChange2D);
-  map.addListener('idle', () => { syncBgLight2D(); redrawOverlays2D(); try { layoutStopLabels2D(); } catch { /* noop */ } });
+  map.addListener('center_changed', () => { if (!state.playing || state.__mapDragging) syncBgLight2D(); });
+  map.addListener('zoom_changed', () => { onGmapZoomChanged(); if (!state.playing || state.__mapDragging) syncBgLight2D(); });
+  map.addListener('idle', () => { syncBgLight2D(); try { layoutStopLabels2D(); } catch { /* noop */ } });
   setupGmapInputGuards(map);
 }
 function initMap() {
